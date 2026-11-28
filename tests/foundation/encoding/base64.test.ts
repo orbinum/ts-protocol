@@ -1,3 +1,6 @@
+import { describe, it, expect } from 'vitest';
+import { toBase64, fromBase64 } from '../../../src/foundation';
+
 /**
  * `toBase64` / `fromBase64` — the encoding the vault envelope is stored in.
  *
@@ -13,12 +16,8 @@
  * unopenable — which is why the round-trip against the native implementation is
  * asserted rather than assumed.
  */
-import { describe, it, expect } from 'vitest';
-import { toBase64, fromBase64 } from '../../../src/foundation/encoding/base64';
-
 const bytes = (...n: number[]) => new Uint8Array(n);
 
-/** What the previous `btoa`-based implementation produced, for comparison. */
 function nativeToBase64(buf: Uint8Array): string {
     let str = '';
     for (const b of buf) str += String.fromCharCode(b);
@@ -27,8 +26,6 @@ function nativeToBase64(buf: Uint8Array): string {
 
 describe('agreement with the native implementation', () => {
     it('matches btoa on every input length modulo 3', () => {
-        // The tail is where padding is decided and where a hand-rolled encoder
-        // goes wrong: 1 leftover byte takes '==', 2 take '='.
         for (let len = 0; len <= 32; len++) {
             const input = new Uint8Array(len).map((_, i) => (i * 37 + len) & 0xff);
             expect(toBase64(input)).toBe(nativeToBase64(input));
@@ -58,8 +55,6 @@ describe('known vectors', () => {
     });
 
     it('uses the standard alphabet, not the URL-safe one', () => {
-        // 0xfb 0xff produces the two characters that differ between alphabets.
-        // Emitting '-' or '_' here would write vaults no standard decoder reads.
         expect(toBase64(bytes(0xfb, 0xff))).toBe('+/8=');
     });
 });
@@ -78,8 +73,6 @@ describe('round trip', () => {
     });
 
     it('accepts an ArrayBuffer as well as a view', () => {
-        // `crypto.subtle.encrypt` resolves to an ArrayBuffer, which is what
-        // `encryptJson` passes straight in.
         const view = bytes(1, 2, 3, 4, 5);
         expect(toBase64(view.buffer as ArrayBuffer)).toBe(toBase64(view));
     });
@@ -87,9 +80,6 @@ describe('round trip', () => {
 
 describe('portability', () => {
     it('does not call btoa or atob', async () => {
-        // The guarantee is structural: shadowing both globals must change
-        // nothing. A future refactor that reaches for them fails here rather
-        // than on a phone.
         const globals = globalThis as Record<string, unknown>;
         const realBtoa = globals['btoa'];
         const realAtob = globals['atob'];
@@ -111,9 +101,16 @@ describe('portability', () => {
 
 describe('malformed input', () => {
     it('rejects a character outside the alphabet', () => {
-        // Silent garbage would surface as an AES-GCM authentication failure far
-        // from the record that was actually corrupt.
-        expect(() => fromBase64('Zm9v!')).toThrow(/Invalid base64 character/);
+        expect(() => fromBase64('Zm9v!A')).toThrow(/Invalid base64 character/);
+    });
+
+    it('refuses non-canonical spellings: a dangling character, set unused bits, bad padding', () => {
+        expect(() => fromBase64('Zm9vY')).toThrow(/length/);
+        expect(() => fromBase64('Zh==')).toThrow(/unused bits/);
+        expect(() => fromBase64('Zg==Zg==')).toThrow(/padding/);
+        expect(() => fromBase64('Zg=')).toThrow(/padding/);
+        expect(() => fromBase64('Zg===')).toThrow(/padding/);
+        expect(fromBase64('Zg')).toEqual(bytes(0x66));
     });
 
     it('tolerates whitespace, which transit sometimes inserts', () => {

@@ -1,11 +1,3 @@
-/**
- * What a developer's backend gets from payment verification — and what it must
- * never get. Results carry only checked facts (commitment, amount, asset,
- * declared sender); no key material, memo, blinding or shared secret ever
- * reaches a result, an error message or the WASI module's output, where it
- * would end up in logs. And one payment has exactly one identity to key an
- * order on.
- */
 import { describe, expect, it } from 'vitest';
 import {
     BN254_R,
@@ -27,16 +19,25 @@ import {
     readPaymentSlip,
     verifyPayment,
     verifyPaymentProof,
-} from '../../../../src/protocol/payment';
+} from '../../../../src/protocol';
 import { handle } from '../../../../wasm/handle';
-import { ADDRESS, KEY, RECIPIENT_IVK, VECTORS, proofVector, vector } from '../vectors';
+import { chainMemo, ADDRESS, KEY, RECIPIENT_IVK, VECTORS, proofVector, vector } from '../vectors';
 
+/**
+ * What a developer's backend gets from payment verification — and what it must
+ * never get. Results carry only checked facts (commitment, amount, asset,
+ * declared sender); no key material, memo, blinding or shared secret ever
+ * reaches a result, an error message or the WASI module's output, where it
+ * would end up in logs. The one exception is the module's `memoStorageValue`:
+ * the memo as the chain already publishes it, which the host compares with its
+ * node's answer. And one payment has exactly one identity to key an order on.
+ */
 const tree = {
     getFinalizedLeafIndex: async () => 3,
+    getCommitmentMemo: chainMemo,
     getMerkleProofByCommitment: async () => ({ leafIndex: 3 }),
 };
 const IVSK_HEX = toHex(KEY.viewingSecretKey).slice(2);
-/** The same field element, written as c + r: a different 32-byte string. */
 const aliasOf = (commitmentHex: string) =>
     toHex(bigintTo32Le(bytesToBigintLE(fromHex(commitmentHex)) + BN254_R));
 const throwsMessage = async (run: () => unknown) => {
@@ -135,8 +136,16 @@ describe('Threat: verification output leaks secrets into the developer’s logs'
                 tree,
                 expected: { value: 2500n, assetId: 0n },
             }),
-            handle({ proof: proofVector('pseudonym').proof, address: ADDRESS, value: '2500' }),
+            (({ memoStorageValue: _published, ...rest }) => rest)(
+                handle({
+                    proof: proofVector('pseudonym').proof,
+                    address: ADDRESS,
+                    value: '2500',
+                    assetId: '0',
+                }) as Record<string, unknown>
+            ),
         ];
+        expect(outputs[3]).toMatchObject({ ok: true });
         for (const out of outputs) {
             const text = JSON.stringify(out, (_, x) => (typeof x === 'bigint' ? x.toString() : x));
             expect(text).not.toContain(p.ephemeralSecretKey.slice(2));

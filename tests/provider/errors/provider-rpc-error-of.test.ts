@@ -5,6 +5,7 @@ import {
     providerRpcErrorOf,
 } from '../../../src/provider/errors/index';
 
+/** Tests for providerRpcErrorOf. */
 describe('providerRpcErrorOf', () => {
     it('reads the class, and the plain shape a message channel delivers', () => {
         const thrown = new ProviderRpcError(PROVIDER_ERROR_CODES.userRejected, 'rejected');
@@ -22,6 +23,12 @@ describe('providerRpcErrorOf', () => {
             'x',
             { code: '4001', message: 'x' },
             { code: 1.5, message: '' },
+            {
+                get code(): never {
+                    throw new Error('trap');
+                },
+                message: 'x',
+            },
         ]) {
             expect(providerRpcErrorOf(other)).toBeNull();
         }

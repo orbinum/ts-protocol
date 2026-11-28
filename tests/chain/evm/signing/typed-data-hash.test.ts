@@ -1,17 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { toHex } from '../../../../src/foundation';
+import type { TypedData } from '../../../../src/chain/evm';
+import { typedDataHash } from '../../../../src/chain/evm';
+import { typedDataStructHash } from '../../../../src/chain/evm';
+import { encodeTypedDataType, typedDataTypeHash } from '../../../../src/chain/evm/signing';
+
 /**
  * EIP-712 against the specification's own example (`Mail`), whose type hash,
  * domain separator, struct hash and digest the EIP publishes.
  */
-import { describe, expect, it } from 'vitest';
-import { toHex } from '../../../../src/foundation/encoding/hex';
-import type { TypedData } from '../../../../src/chain/evm/signing/typed-data';
-import { typedDataHash } from '../../../../src/chain/evm/signing/typed-data-hash';
-import { typedDataStructHash } from '../../../../src/chain/evm/signing/typed-data-struct-hash';
-import {
-    encodeTypedDataType,
-    typedDataTypeHash,
-} from '../../../../src/chain/evm/signing/typed-data-type-hash';
-
 const MAIL: TypedData = {
     types: {
         EIP712Domain: [
@@ -85,6 +82,28 @@ describe('EIP-712', () => {
         const bad = { ...MAIL, message: { ...MAIL.message, to: { name: 'Bob', wallet: '0x12' } } };
         expect(() => typedDataHash(bad)).toThrow('typedData.message.to.wallet');
         expect(() => typedDataHash({ ...MAIL, primaryType: 'Nope' })).toThrow('Nope');
+    });
+
+    it('refuses a member the types do not declare, in the message or the domain', () => {
+        const extraMessage = { ...MAIL, message: { ...MAIL.message, amount: '1000000' } };
+        expect(() => typedDataHash(extraMessage)).toThrow('"amount" is not a member of Mail');
+        const nested = {
+            ...MAIL,
+            message: { ...MAIL.message, to: { ...(MAIL.message['to'] as object), admin: true } },
+        };
+        expect(() => typedDataHash(nested)).toThrow('"admin" is not a member of Person');
+        const { EIP712Domain: _omitted, ...types } = MAIL.types;
+        const extraDomain = { ...MAIL, types, domain: { ...MAIL.domain, spender: '0x00' } };
+        expect(() => typedDataHash(extraDomain)).toThrow(
+            '"spender" is not a member of EIP712Domain'
+        );
+    });
+
+    it('refuses an integer string too long for any uint256', () => {
+        const huge = { ...MAIL, domain: { ...MAIL.domain, chainId: '1'.repeat(79) } };
+        expect(() => typedDataHash(huge)).toThrow('typedData.domain.chainId');
+        const hex = { ...MAIL, domain: { ...MAIL.domain, chainId: '0x' + 'f'.repeat(65) } };
+        expect(() => typedDataHash(hex)).toThrow('typedData.domain.chainId');
     });
 
     it('hashes arrays and fixed bytes', () => {

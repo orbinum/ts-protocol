@@ -1,61 +1,77 @@
-export { SubstrateClient } from './SubstrateClient';
-export type { DynamicBuilder, ExtrinsicDecoder } from './SubstrateClient';
-export { guardedMetadataCache, type MetadataCache } from './metadataCache';
-export type {
-    ChainInfo,
-    SystemHealth,
-    EventRecord,
-    EventPhase,
-    EventData,
-    RawBlockHeader,
-    RawBlock,
-    BlockInfo,
-} from './types';
-// Decoding an extrinsic's arguments and the events it emitted.
-export * from './extrinsic/index';
-
-// ─── SCALE primitives, re-exported ───────────────────────────────────────────
-// A consumer decoding storage or building a call needs these, and pinning them
-// here means they cannot drift from the polkadot-api version this SDK compiles
-// against.
+/**
+ * The Substrate side of the chain: the PAPI-backed client, blocks and events decoded
+ * under their own runtime, metadata caching, browser wallet extensions, signers, and
+ * the SCALE primitives a consumer decoding storage or building a call needs (pinned
+ * here so they cannot drift from the polkadot-api version this SDK compiles against).
+ * `SubstrateSigner` is polkadot-api 3's `TxCreator`, which creates the transaction and
+ * owns the key while doing so; `getSubstrateSigner` builds one from a raw keypair
+ * (servers, tests, any host with no extension). Browser wallet extensions are
+ * `@orbinum/protocol/browser`.
+ */
 export {
-    Blake2256,
     AccountId,
+    Blake2256,
+    Keccak256,
+    Storage,
     u128,
     u64,
-    Storage,
-    Keccak256,
 } from '@polkadot-api/substrate-bindings';
 export { base58 } from '@scure/base';
 export { getSs58AddressInfo } from 'polkadot-api';
-/**
- * What signs a transaction.
- *
- * polkadot-api 3 replaced `PolkadotSigner` with a `TxCreator`: the object no
- * longer just signs bytes handed to it, it CREATES the transaction and owns the
- * key while doing so. The SDK's own name is unchanged, so a consumer typed
- * against `SubstrateSigner` keeps compiling — what it must change is how it
- * BUILDS one (`getSubstrateSigner`, below, has the same signature).
- */
-export type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-
-// ─── Signers ─────────────────────────────────────────────────────────────────
-// Browser wallet extensions are `@orbinum/protocol/browser`.
-
-/**
- * From a raw keypair — servers, tests, and any host with no extension.
- *
- * Same `(publicKey, signingType, sign)` signature it always had; in
- * polkadot-api 3 it comes from the tx-creator side, since what it returns now
- * creates the transaction rather than only signing it.
- */
 export { getTxCreator as getSubstrateSigner } from 'polkadot-api/tx-creator';
-/**
- * An ed25519 account's signer: it signs the readable transaction text, the only ed25519
- * signature the runtime accepts. Extension accounts from `connectInjectedExtension`
- * already carry one; a keypair host builds it with its own `sign`.
- */
-export * from './ed25519Text/index';
-
-/** Block authorship and time, from raw block bytes. */
-export { auraSlot, authorFromSlot, timestampFromExtrinsics } from './blockInfo';
+export type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
+export { auraSlot, authorFromSlot, timestampFromExtrinsics } from './reads';
+export { SubstrateClient } from './client';
+export type { SubstrateConnectOptions } from './client';
+export type { DynamicBuilder, ExtrinsicDecoder } from './decoders';
+export {
+    assertTextSignable,
+    callNameFrom,
+    callNameIn,
+    ecdsaTextSignPayload,
+    Ed25519TextSignatureError,
+    eip191Message,
+    formatOrb,
+    formatPercent,
+    getEcdsaTextSigner,
+    getEd25519TextSigner,
+    isTextSignable,
+    MAX_LISTED_ACCOUNTS,
+    parseTransactionText,
+    recoverEip191,
+    shieldTextLines,
+    SIGNED_EXTENSIONS,
+    signingPayload,
+    summaryLines,
+    TAG_ECDSA_TEXT,
+    TAG_ED25519_TEXT,
+    TAG_ED25519_WRAPPED_TEXT,
+    textExpiry,
+    textFingerprint,
+    textHashFingerprint,
+    textMessage,
+    textSignPayload,
+    wrapBytes,
+    ZERO_SIZED_EXTENSIONS,
+} from './text-signature';
+export type {
+    CallMetadata,
+    CallName,
+    PersonalSign,
+    PjsPayload,
+    SignEd25519,
+} from './text-signature';
+export { mapExtrinsicArgs, mapZkEventData } from './extrinsic';
+export type { FieldGet } from './extrinsic';
+export { guardedMetadataCache } from './metadata-cache';
+export type { MetadataCache } from './metadata-cache';
+export type {
+    BlockInfo,
+    ChainInfo,
+    EventData,
+    EventPhase,
+    EventRecord,
+    RawBlock,
+    RawBlockHeader,
+    SystemHealth,
+} from './types';

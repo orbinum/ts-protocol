@@ -6,6 +6,10 @@ import {
     isSwitchChainParams,
 } from '../../../src/provider/guards/index';
 
+/**
+ * Tests for isEthSendTransactionParams and isPersonalSignParams /
+ * isSignTypedDataV4Params / isSwitchChainParams.
+ */
 const FROM = '0x2c7536e3605d9c16a7a3d7b1898e529396a65c23';
 
 describe('isEthSendTransactionParams', () => {
@@ -33,6 +37,23 @@ describe('isEthSendTransactionParams', () => {
         );
         expect(isEthSendTransactionParams({ from: FROM })).toBe(false);
     });
+
+    it('takes only the declared fields, and a type of 0x0 or 0x2', () => {
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, type: '0x2' }])).toBe(true);
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, type: '0x0' }])).toBe(true);
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, type: '0x1' }])).toBe(false);
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, accessList: [] }])).toBe(false);
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, authorizationList: [] }])).toBe(
+            false
+        );
+    });
+
+    it('takes quantities only in their canonical spelling', () => {
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, value: '0x0' }])).toBe(true);
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, value: '0x01' }])).toBe(false);
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, value: '0x' }])).toBe(false);
+        expect(isEthSendTransactionParams([{ from: FROM, to: FROM, nonce: '0x00' }])).toBe(false);
+    });
 });
 
 describe('isPersonalSignParams / isSignTypedDataV4Params / isSwitchChainParams', () => {
@@ -41,12 +62,38 @@ describe('isPersonalSignParams / isSignTypedDataV4Params / isSwitchChainParams',
         expect(isPersonalSignParams([FROM])).toBe(false);
     });
 
+    it('bounds personal_sign to 16 KiB once decoded, hex or text', () => {
+        const max = 16 * 1024;
+        expect(isPersonalSignParams(['0x' + 'ab'.repeat(max), FROM])).toBe(true);
+        expect(isPersonalSignParams(['0x' + 'ab'.repeat(max + 1), FROM])).toBe(false);
+        expect(isPersonalSignParams(['a'.repeat(max), FROM])).toBe(true);
+        expect(isPersonalSignParams(['a'.repeat(max + 1), FROM])).toBe(false);
+        expect(isPersonalSignParams(['\u00e9'.repeat(max / 2 + 1), FROM])).toBe(false);
+    });
+
     it('takes typed data as JSON or an object, with the four members', () => {
         const typed = { types: {}, primaryType: 'Mail', domain: {}, message: {} };
         expect(isSignTypedDataV4Params([FROM, JSON.stringify(typed)])).toBe(true);
         expect(isSignTypedDataV4Params([FROM, typed])).toBe(true);
         expect(isSignTypedDataV4Params([FROM, '{not json'])).toBe(false);
         expect(isSignTypedDataV4Params([FROM, { types: {} }])).toBe(false);
+    });
+
+    it('measures typed data sent as an object, and refuses one that cannot be serialised', () => {
+        const typed = { types: {}, primaryType: 'Mail', domain: {}, message: {} };
+        const huge = { ...typed, message: { blob: 'x'.repeat(64 * 1024) } };
+        expect(isSignTypedDataV4Params([FROM, huge])).toBe(false);
+        const cyclic: Record<string, unknown> = { ...typed, message: {} };
+        (cyclic['message'] as Record<string, unknown>)['self'] = cyclic;
+        expect(isSignTypedDataV4Params([FROM, cyclic])).toBe(false);
+        const trap = {
+            ...typed,
+            get domain(): never {
+                throw new Error('trap');
+            },
+        };
+        expect(isSignTypedDataV4Params([FROM, trap])).toBe(false);
+        expect(isSignTypedDataV4Params([FROM, { ...typed, message: 1n }])).toBe(false);
     });
 
     it('takes a hex chain id', () => {

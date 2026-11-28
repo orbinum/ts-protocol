@@ -1,0 +1,89 @@
+import type { FieldGet } from '../../field-get';
+
+/**
+ * `ShieldedPool` call args by name, for call `m` (lowercase): shields (a batch's
+ * operations each named too when given as tuples), spends, fee claims and the asset
+ * registry. Null for a call not known here.
+ */
+export function shieldedPoolArgs(m: string, get: FieldGet): Record<string, unknown> | null {
+    const call = m.replace(/_/g, '');
+    if (call === 'shield') {
+        return {
+            asset_id: get(0, 'asset_id'),
+            amount: get(1, 'amount'),
+            commitment: get(2, 'commitment'),
+            encrypted_memo: get(3, 'encrypted_memo'),
+            proof: get(4, 'proof'),
+            circuit_version: get(5, 'circuit_version'),
+        };
+    }
+    if (call === 'shieldbatch') {
+        const ops = get(0, 'operations');
+        if (!Array.isArray(ops)) return { operations: ops };
+        return {
+            operations: ops.map((op) =>
+                Array.isArray(op)
+                    ? {
+                          asset_id: op[0],
+                          amount: op[1],
+                          commitment: op[2],
+                          encrypted_memo: op[3],
+                          proof: op[4],
+                          circuit_version: op[5],
+                      }
+                    : op
+            ),
+        };
+    }
+    if (call === 'privatetransfer') {
+        return {
+            proof: get(0, 'proof'),
+            merkle_roots: get(1, 'merkle_roots'),
+            nullifiers: get(2, 'nullifiers'),
+            commitments: get(3, 'commitments'),
+            encrypted_memos: get(4, 'encrypted_memos'),
+            asset_id: get(5, 'asset_id'),
+            fee: get(6, 'fee'),
+            circuit_version: get(7, 'circuit_version'),
+        };
+    }
+    if (call === 'unshield') {
+        return {
+            proof: get(0, 'proof'),
+            merkle_root: get(1, 'merkle_root'),
+            nullifier: get(2, 'nullifier'),
+            asset_id: get(3, 'asset_id'),
+            amount: get(4, 'amount'),
+            recipient: get(5, 'recipient'),
+            fee: get(6, 'fee'),
+            change_commitment: get(7, 'change_commitment'),
+            change_encrypted_memo: get(8, 'change_encrypted_memo'),
+            circuit_version: get(9, 'circuit_version'),
+        };
+    }
+    if (call === 'boundspend') {
+        return {
+            proof: get(0, 'proof'),
+            merkle_root: get(1, 'merkle_root'),
+            nullifier: get(2, 'nullifier'),
+            asset_id: get(3, 'asset_id'),
+            amount: get(4, 'amount'),
+            fee: get(5, 'fee'),
+            change_commitment: get(6, 'change_commitment'),
+            change_encrypted_memo: get(7, 'change_encrypted_memo'),
+            circuit_version: get(8, 'circuit_version'),
+            action: get(9, 'action'),
+        };
+    }
+    if (call === 'claimfees') return { asset_id: get(0, 'asset_id'), amount: get(1, 'amount') };
+    if (call === 'registerasset') {
+        return {
+            name: get(0, 'name'),
+            symbol: get(1, 'symbol'),
+            decimals: get(2, 'decimals'),
+            contract_address: get(3, 'contract_address'),
+        };
+    }
+    if (call === 'verifyasset' || call === 'unverifyasset') return { asset_id: get(0, 'asset_id') };
+    return null;
+}

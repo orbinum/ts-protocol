@@ -1,8 +1,3 @@
-/**
- * Security guarantees of payment verification, one test per property, grouped
- * by the threat each answers. A change that weakens a defence fails the test
- * named after it.
- */
 import { describe, expect, it, vi } from 'vitest';
 import {
     decodePaymentSlip,
@@ -12,14 +7,15 @@ import {
     toHex,
     fromHex,
 } from '../../../../src';
-import {
-    readPaymentSlip,
-    verifyPayment,
-    type NoteTreeLookup,
-} from '../../../../src/protocol/payment';
-import { ownerPkPoint } from '../../../../src/protocol/payment/owner';
-import { KEY, RECIPIENT_IVK, vector } from '../vectors';
+import { readPaymentSlip, verifyPayment, type NoteTreeLookup } from '../../../../src/protocol';
+import { ownerPkPoint } from '../../../../src/protocol';
+import { chainMemo, KEY, RECIPIENT_IVK, vector } from '../vectors';
 
+/**
+ * Security guarantees of payment verification, one test per property, grouped
+ * by the threat each answers. A change that weakens a defence fails the test
+ * named after it.
+ */
 const fieldsOf = (name: string) =>
     openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(vector(name).slip)!)!;
 const reseal = (fields: Parameters<typeof sealPaymentSlip>[1]) =>
@@ -29,6 +25,7 @@ const landed = (): NoteTreeLookup & { calls: string[] } => {
     return {
         calls,
         getFinalizedLeafIndex: async (hex) => (calls.push(hex), 1),
+        getCommitmentMemo: chainMemo,
         getMerkleProofByCommitment: async (hex) => (calls.push(hex), { leafIndex: 1 }),
     };
 };
@@ -40,7 +37,7 @@ describe('Threat: anyone with the address seals a slip for a payment never made'
             ...fieldsOf('anonymous'),
             commitmentHex: fieldsOf('pseudonym').commitmentHex,
         });
-        expect(openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(forged)!)).not.toBeNull(); // the envelope is valid
+        expect(openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(forged)!)).not.toBeNull();
         expect(readPaymentSlip(forged, KEY)).toBeNull();
     });
 
@@ -67,6 +64,7 @@ describe('Threat: anyone with the address seals a slip for a payment never made'
     it('a slip the chain does not hold is not a payment', async () => {
         const tree: NoteTreeLookup = {
             getFinalizedLeafIndex: async () => null,
+            getCommitmentMemo: chainMemo,
             getMerkleProofByCommitment: async () => {
                 throw new Error('RPC error: commitment not found');
             },
@@ -161,7 +159,7 @@ describe('Threat: something that looks paid but is not the payment', () => {
             tree: landed(),
             expected: { value: 1n, assetId: 0n },
         });
-        expect(result).toMatchObject({ ok: false, reason: 'wrong-amount' });
+        expect(result).toEqual({ ok: false, reason: 'not-accepted' });
     });
 
     it('a payment of another amount or asset does not pay the order', async () => {
@@ -172,18 +170,14 @@ describe('Threat: something that looks paid but is not the payment', () => {
                 tree,
                 expected: { value: 4199n, assetId: 0n },
             })
-        ).toMatchObject({
-            reason: 'wrong-amount',
-        });
+        ).toEqual({ ok: false, reason: 'not-accepted' });
         expect(
             await verifyPayment(vector('anonymous').slip, {
                 key: KEY,
                 tree,
                 expected: { value: 4200n, assetId: 7n },
             })
-        ).toMatchObject({
-            reason: 'wrong-asset',
-        });
+        ).toEqual({ ok: false, reason: 'not-accepted' });
     });
 
     it('a public-memo payment is still a payment (anyone could read its memo)', () => {
@@ -219,6 +213,7 @@ describe('Threat: an unreliable node decides an order', () => {
         ]) {
             const tree: NoteTreeLookup = {
                 getFinalizedLeafIndex: async () => null,
+                getCommitmentMemo: chainMemo,
                 getMerkleProofByCommitment: async () => {
                     throw new Error(message);
                 },
@@ -240,6 +235,7 @@ describe('Threat: an unreliable node decides an order', () => {
         ]) {
             const tree = {
                 getFinalizedLeafIndex: async () => null,
+                getCommitmentMemo: chainMemo,
                 getMerkleProofByCommitment: vi.fn(async () => answer as never),
             };
             await expect(

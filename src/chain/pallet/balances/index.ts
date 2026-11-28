@@ -1,2 +1,9 @@
-export { BalancesModule } from './BalancesModule';
-export type { AccountBalance } from './BalancesModule';
+/**
+ * Native ORB balances: an account's balance and nonce (`System.Account`), and
+ * transfers. Accounts are taken as SS58, AccountId32 hex or an EVM address (its
+ * mapped account).
+ */
+export type { AccountBalance } from './account-balance';
+export { BalancesModule } from './balances-module';
+export { getAccountBalance } from './get-account-balance';
+export { transferKeepAlive } from './transfer-keep-alive';

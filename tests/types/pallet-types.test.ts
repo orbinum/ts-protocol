@@ -19,8 +19,7 @@ import type {
     ShieldedPoolEvent,
 } from '../../src/chain/pallet/shielded-pool/types/index';
 
-// ─── pallet-args structural tests ────────────────────────────────────────────
-
+/** Tests for pallet-args types and pallet-events types. */
 describe('pallet-args types', () => {
     it('public private-transfer types use the hex-based module shape', () => {
         const input: PublicPrivateTransferInput = {
@@ -89,8 +88,6 @@ describe('pallet-args types', () => {
         expect(args.outputs).toHaveLength(1);
     });
 });
-
-// ─── pallet-events structural tests ──────────────────────────────────────────
 
 describe('pallet-events types', () => {
     it('ShieldedEvent holds expected fields', () => {

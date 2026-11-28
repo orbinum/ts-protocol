@@ -5,8 +5,9 @@ import {
     bigintTo32Be,
     bigintTo32LeArr,
     leHexToBigint,
-} from '../../../src/foundation/encoding/bytes';
+} from '../../../src/foundation';
 
+/** Tests for bigintTo32Le, bytesToBigintLE, bigintTo32Be, bigintTo32LeArr and leHexToBigint. */
 describe('bigintTo32Le', () => {
     it('encodes 0n as 32 zero bytes', () => {
         expect(bigintTo32Le(0n)).toEqual(new Uint8Array(32));
@@ -119,7 +120,6 @@ describe('bigintTo32Be', () => {
     });
 
     it('produces correct ABI uint256 encoding for known values', () => {
-        // uint256(1) in ABI = 31 zero bytes + 0x01
         const result = bigintTo32Be(1n);
         expect(result[31]).toBe(1);
         expect(result.slice(0, 31).every((b) => b === 0)).toBe(true);
@@ -160,20 +160,23 @@ describe('bigintTo32LeArr', () => {
 });
 
 describe('leHexToBigint', () => {
-    it('decodes 0x00 to 0n', () => {
-        expect(leHexToBigint('0x00')).toBe(0n);
+    const le32 = (...head: number[]) =>
+        '0x' +
+        [...head, ...Array(32 - head.length).fill(0)]
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+
+    it('decodes 32 little-endian bytes, with or without 0x', () => {
+        expect(leHexToBigint(le32())).toBe(0n);
+        expect(leHexToBigint(le32().slice(2))).toBe(0n);
+        expect(leHexToBigint(le32(1))).toBe(1n);
+        expect(leHexToBigint(le32(0, 1))).toBe(256n);
     });
 
-    it('decodes bare 00 to 0n', () => {
-        expect(leHexToBigint('00')).toBe(0n);
-    });
-
-    it('decodes 0x01 to 1n', () => {
-        expect(leHexToBigint('0x01')).toBe(1n);
-    });
-
-    it('decodes 0x0001 (LE) to 256n', () => {
-        expect(leHexToBigint('0x0001')).toBe(256n);
+    it('refuses any length but 32 bytes', () => {
+        expect(() => leHexToBigint('0x01')).toThrow(/32 bytes/);
+        expect(() => leHexToBigint(le32() + '00')).toThrow(/32 bytes/);
+        expect(() => leHexToBigint('0x')).toThrow(/32 bytes/);
     });
 
     it('roundtrips with bigintTo32Le via hex', () => {

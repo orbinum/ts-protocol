@@ -1,13 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fromHex } from '../../../src';
+import { decodePaymentProof } from '../../../src/protocol';
+import type { PaymentViewingKey } from '../../../src/protocol';
+import { openSlipPayment } from '../../../src/protocol/payment/verification/read';
+
 /**
  * Reference vectors: real notes built the way a private transfer builds them
  * (stealth address, sealed memo, slip), with the answer of the wallet's own
  * `importPaymentSlip` for each. Regenerate them with the wallet, never by hand.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fromHex } from '../../../src';
-import type { PaymentViewingKey } from '../../../src/protocol/payment';
-
 export interface PaymentVector {
     name: string;
     slip: string;
@@ -34,7 +36,6 @@ export const KEY: PaymentViewingKey = {
     viewingSecretKey: fromHex(FILE.recipient.viewingSecretKey),
     ownerPk: BigInt(FILE.recipient.ownerPk),
 };
-/** The recipient's packed viewing public key, to seal slips to them. */
 export const RECIPIENT_IVK = fromHex(FILE.recipient.viewingPublicKey);
 export const vector = (name: string): PaymentVector => {
     const found = VECTORS.find((v) => v.name === name);
@@ -42,10 +43,6 @@ export const vector = (name: string): PaymentVector => {
     return found;
 };
 
-/**
- * Payer's proofs (`orbproof1:`): real notes built with a known ephemeral, each
- * with what the recipient's server must conclude (null: refused).
- */
 export interface ProofVector {
     name: string;
     proof: string;
@@ -63,13 +60,26 @@ const PROOF_FILE: {
 } = JSON.parse(readFileSync(join(import.meta.dirname, '../../vectors/payment-proof.json'), 'utf8'));
 
 export const PROOF_VECTORS = PROOF_FILE.cases;
-/** The recipient's public address: all a proof verifier holds. */
 export const ADDRESS = PROOF_FILE.recipient.address;
 export const OTHER_ADDRESS = PROOF_FILE.otherAddress;
-/** The same recipient's viewing secret key: what their WALLET opens the note with. */
 export const ADDRESS_IVSK = fromHex(PROOF_FILE.recipient.viewingSecretKey);
 export const proofVector = (name: string): ProofVector => {
     const found = PROOF_VECTORS.find((v) => v.name === name);
     if (!found) throw new Error(`no proof vector ${name}`);
     return found;
 };
+
+const CHAIN_MEMOS = new Map<string, string>([
+    ...VECTORS.flatMap((v) => {
+        const read = openSlipPayment(v.slip, KEY);
+        return read ? [[read.payment.commitmentHex, read.encryptedMemo] as const] : [];
+    }),
+    ...PROOF_VECTORS.flatMap((v) => {
+        const proof = decodePaymentProof(v.proof);
+        return proof ? [[proof.commitmentHex.toLowerCase(), proof.encryptedMemo] as const] : [];
+    }),
+]);
+
+/** The memo an honest chain stored with each vector's note: what `getCommitmentMemo` answers. */
+export const chainMemo = async (commitmentHex: string): Promise<string | null> =>
+    CHAIN_MEMOS.get(commitmentHex.toLowerCase()) ?? null;

@@ -1,14 +1,13 @@
-/** Moved from wallet-sdk: the leaves a block's shielded-pool events insert. */
 import { describe, it, expect } from 'vitest';
 import type { EventRecord } from '../../../../src/chain/substrate/types/index';
 import { insertedLeaves, mintedLeaves } from '../../../../src/chain/pallet/shielded-pool/leaves';
 
+/** Moved from wallet-sdk: the leaves a block's shielded-pool events insert. */
 const C = (n: number) => '0x' + n.toString(16).padStart(64, '0');
 
 const ev = (section: string, method: string, data: Record<string, unknown>): EventRecord =>
     ({ phase: {}, event: { section, method, data } }) as unknown as EventRecord;
 
-/** A codec u32 as the dynamic decoder yields it: an object that serialises to the number. */
 const codec = (n: number) => ({ toJSON: () => n });
 
 describe('insertedLeaves', () => {
@@ -33,7 +32,6 @@ describe('insertedLeaves', () => {
     });
 
     it('reads events as the node decodes them: positional, codec-wrapped fields', () => {
-        // What `queryBlockEvents` yields: numeric keys, every value a codec object.
         const codecOf = (v: unknown) => ({ toJSON: () => v });
         const leaves = insertedLeaves([
             ev('shieldedPool', 'Shielded', {
@@ -83,6 +81,22 @@ describe('insertedLeaves', () => {
             ev('shieldedPool', 'MerkleRootUpdated', { new_root: C(7), tree_size: 9 }),
         ]);
         expect(leaves.size).toBe(0);
+    });
+
+    it('reads a leaf index from text only as decimal digits, and skips a record with no method', () => {
+        const leaves = insertedLeaves([
+            ev('shieldedPool', 'Shielded', { commitment: C(1), leaf_index: '' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(2), leaf_index: '0x10' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(3), leaf_index: ' 7 ' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(4), leaf_index: 1n << 40n }),
+            ev('shieldedPool', 'Shielded', { commitment: C(5), leaf_index: '42' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(6), leaf_index: 43n }),
+            { phase: {}, event: { section: 'shieldedPool', data: {} } } as unknown as EventRecord,
+        ]);
+        expect([...leaves]).toEqual([
+            [C(5), 42],
+            [C(6), 43],
+        ]);
     });
 
     it('a repeated commitment keeps its first leaf', () => {

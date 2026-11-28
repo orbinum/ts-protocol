@@ -7,6 +7,99 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-11-28
+
+### Security
+
+- **The sender a proof or slip names is now bound to the chain.** The memo's sender
+  field is not part of the note commitment, so anyone holding a proof (or the
+  recipient's viewing key) could re-encrypt the memo under another sender name and
+  `checkPaymentProof` would still accept it. `verifyPaymentProof` and `verifyPayment`
+  now compare the memo they carry with `ShieldedPool.CommitmentMemos`, which the
+  runtime writes once, as the spender's proof bound it (`memo_hash`). A rewritten
+  proof is `invalid-proof`; a rewritten slip is `not-accepted`. `checkPaymentProof`
+  (offline) documents that its `sender` is unverified.
+- Node answers are checked before they are believed:
+  - Merkle proofs need a valid leaf index, the leaf's tree id, depth 20, canonical
+    32-byte siblings and root.
+  - `getMerkleProofByCommitment` verifies that the path takes the commitment to the
+    root.
+  - `getMerkleProof` checks that the answer is for the index asked.
+  - Nullifier status needs a boolean `is_spent` and the echoed nullifier.
+  - `sendRawTransaction` checks the returned hash against `keccak256(raw)`.
+  - `waitForReceipt` accepts only `status: 0x1` for the same `transactionHash`.
+  - A JSON-RPC batch that answers an id twice is refused.
+- Stricter dapp-facing guards in `@orbinum/protocol/provider`:
+  - `eth_sendTransaction` accepts only the fields of `EthTransactionRequest`, plus
+    `type` `0x0`/`0x2`.
+  - Quantities must be canonical (`0x0`, no leading zeros).
+  - `personal_sign` is limited to 16 KiB once decoded.
+  - Typed data sent as an object is serialised, measured and re-read, so getters,
+    cycles and oversized objects are refused.
+  - A sparse private-call `steps` array is refused.
+  - EIP-6963 keeps the first announcement per uuid, as a frozen copy. When several
+    announcements claim Orbinum's `rdns`, only the one that is
+    `window.orbinum.ethereum` is used.
+  - Discovery and `providerRpcErrorOf` survive throwing getters.
+  - `waitForOrbinumProvider` keeps waiting after an initialized event with no
+    provider behind it.
+- EIP-712 hashing refuses members that the types do not declare, in the message or
+  the domain, and integer strings longer than 256 bits.
+- EIP-1559 fields are bounded:
+  - chain id positive and 64-bit;
+  - nonce and gas 64-bit;
+  - fees and value 256-bit.
+- `secretMulPoint` refuses a point off the curve, the identity, or a point outside the
+  prime subgroup. `fastMulPoint` refuses a point off the curve.
+- `verifyPath` refuses a leaf, sibling or root outside `[0, r)`.
+- `decodeBoundAction` reads pool ids and deadlines only from integers or decimal text.
+  It no longer coerces values with `Number`, so `''`, `true` and `'0x3'` are refused.
+  Amounts are capped at 39 digits.
+- `isOrWrapsUnsignedOnlyCall` refuses a call nested deeper than it inspects.
+- Shielded-pool leaf indices are read from text only as decimal digits.
+- Optional `expectedGenesis` for `getEd25519TextSigner` and `getEcdsaTextSigner`. A
+  transaction a node built for another chain is refused before signing.
+- Connection errors name only the node's scheme and host (`urlOrigin`), never a path,
+  query or credentials.
+
+### Changed
+
+- **`verifyPayment` answers one `not-accepted`** for every refusal of the slip itself:
+  not sealed to this key, not this owner's note, another asset or amount, or a memo
+  other than the chain's. It replaces `not-for-you`, `wrong-asset` and
+  `wrong-amount`, so a probing sender learns nothing.
+- **`NoteTreeLookup` requires `getCommitmentMemo(commitmentHex, finality)`**.
+  `client.privacy` provides it through the new `PrivacyModule.getCommitmentMemo` and
+  `getCommitmentMemo`.
+- `orbinum-verify.wasm` also returns `memoStorageKey` and `memoStorageValue`. The
+  host reads the key at the finalized head and requires an exact match.
+- `isEvmAddress` validates the EIP-55 checksum of a mixed-case address
+  (`hasValidEvmChecksum`).
+- `isSubstrateAddress` and `substrateSs58ToAccountIdHex` take an optional
+  `ss58Prefix` and refuse addresses of other networks when it is given.
+- `hexToNumber` requires the `0x` prefix.
+- `leHexToBigint` requires exactly 32 bytes.
+- `fromBase64` and `base64UrlDecode` accept only canonical encodings. The WASI
+  `atob` polyfill treats `=` as padding only when the length is a multiple of four,
+  as WHATWG does.
+- `isHexOfLength` matches nothing for a non-integer length.
+- `parseAmount` refuses input longer than 100 characters, `decimals` outside 0–38,
+  and amounts above u128. Its validating regex runs in linear time.
+- `formatIntegerGrouped` groups by slicing, in linear time.
+- `formatAmountPlain` keeps the sign of a negative amount.
+- `@orbinum/protocol/internal` exports only what `@orbinum/wallet-sdk` uses:
+  `fastMulBase`, `fastMulPoint`, `secretMulPoint` and `bytesToBjjScalar`.
+  `isInPrimeSubgroup` and `MemoFormat` are no longer exported there; both stay inside
+  the package (the viewing-key checks and the call builders use them).
+
+### Added
+
+- `COMMITMENT_MEMOS_PREFIX`, `commitmentMemoKey`, `encodeCommitmentMemo`,
+  `decodeCommitmentMemo`, `getCommitmentMemo`, `hasValidEvmChecksum` and `urlOrigin`.
+- Dev dependency `@vitest/coverage-v8`, for coverage reports.
+
+## [0.21.0] - 2026-11-28
+
 ### Added
 
 - **`@orbinum/protocol/provider`**, a new entry for connecting a dapp to Orbinum
@@ -42,6 +135,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     and `isSwitchChainParams`. Their building blocks (`isPlanckString`,
     `isHexData`, `isHexQuantity`, `isEvmAddressShape`, `isSs58Shape`,
     `isPrivacyAddressShape`) and their bounds are exported too.
+  - Private connections: `orbinum_requestPrivateConnection` connects an origin
+    without sharing any account, `orbinum_privacyAddress` gives the `orbpriv3:`
+    address once the origin holds the `privacy` permission, and
+    `OrbinumConnection` (`none`, `private`, `public`) says how an origin is
+    connected.
+  - The page, reached without `lib.dom`: `getPageWindow()`, `createPageEvent()`,
+    `PageWindow`, `PageEvent` and `PageEventListener`.
 - **EVM signing without a key** (root entry), for a wallet's EVM account:
   - `eip1559SigningHash(tx)` and `serializeSignedEip1559(tx, { r, s, yParity })`
     for type-2 transactions, with `Eip1559Transaction`, `rlpEncode` and
@@ -50,6 +150,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `personalMessageHash(message)` (EIP-191) and `typedDataHash(typedData)`
     (EIP-712 v4), with `encodeTypedDataType`, `typedDataTypeHash` and
     `typedDataStructHash`. Checked against the EIP's `Mail` example.
+- **Functions behind the pallet clients** (root entry), callable with any client:
+  `getAccountBalance` and `transferKeepAlive` (balances); `getAllCircuitVersions`,
+  `getCircuitVersionInfo`, `verificationStats`, `allVerificationStats` and
+  `proofSystem` (zk-verifier). The modules (`BalancesModule`,
+  `ZkVerifierModule`) are now thin facades over them.
+- `privatePartOf(quote, shares, total)`: what `shares` are worth of `total` at the
+  pool's offset price, as `privateShareValue` and the exit rules compute it.
+- `assertSupportedRuntime(substrate)`, the check `OrbinumClient.connect` runs
+  against `MIN_SPEC_VERSION`.
+- `SERVER_BUSY_TEXT`, beside `isServerBusyError` and `SERVER_BUSY_CODE`.
+- Types: `RpcRequester` (anything with `request(method, params)`, which
+  `SubstrateClient` and `EvmClient` are), `SubstrateConnectOptions` (the options
+  of `SubstrateClient.connect`) and `FieldGet` (the field reader of
+  `mapExtrinsicArgs` and `mapZkEventData`).
+
+### Changed
+
+- **The source is reorganised: one responsibility per file.** Every module is a
+  kebab-case file exporting one thing, folders hold at most eight entries and
+  every barrel is enumerated. Classes that did several jobs (the pallet modules,
+  `PrivacyModule`, `ChainModule`, `EvmClient`, `EvmExplorer`, `SubstrateClient`,
+  the precompile bindings) are thin facades over functions, one per file. No
+  name was removed from any entry (`.`, `/browser`, `/internal`, `/provider`):
+  code importing from the package's entries keeps working. Imports that reached
+  into `src/` or `dist/` paths do not: the files moved (for example
+  `chain/substrate/ed25519Text` is now `chain/substrate/text-signature`, and the
+  staking pallets live under `chain/pallet/staking/{direct,pools,private}`). The
+  WASI verifier's source (`wasm/`) follows the same layout.
+- The `privacy_*` and `chain_*` endpoints, the zk-verifier reads and the other
+  node reads take any `RpcRequester`, not only a `SubstrateClient`.
+- `EvmExplorer.getTokenInfo` decodes a token's ABI answers with the same
+  decoders as the `erc` helpers: a malformed `decimals` answer reads as `0`
+  instead of failing the whole call.
+- Concatenating bytes uses `@noble/hashes`' `concatBytes` everywhere, replacing
+  three private copies.
 
 ### Fixed
 

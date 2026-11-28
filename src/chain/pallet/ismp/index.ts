@@ -1,31 +1,37 @@
-export { IsmpModule, ISMP_CHILD_TRIE, commitmentKey, receiptKey } from './IsmpModule';
+/**
+ * ISMP on Orbinum: reading the `ismp_*` RPCs, the child-trie keys a proof reads,
+ * rebuilding a request commitment, the events of `ismpMessaging` and `ismp`, and the
+ * log an EVM host writes when it handles a request.
+ */
 export { encodeGetRequest, encodePostRequest, requestCommitment } from './commitment';
 export type {
-    StateMachineQuery,
-    PostRequest,
+    DeliveryConfirmedEvent,
+    GetResponseReceivedEvent,
+    IsmpEvent,
+    IsmpMessagingEvent,
+    IsmpRequestEvent,
+    MessageReceivedEvent,
+    MessageRejectedEvent,
+    RejectReason,
+    RequestDispatchedEvent,
+    RequestHandledEvent,
+    RequestKind,
+    RequestTimedOutEvent,
+    SourceChangedEvent,
+    StateCommitmentVetoedEvent,
+    StateMachineEnum,
+    StateMachineId,
+    StateMachineUpdatedEvent,
+    TimeoutHandledEvent,
+    TimeoutTimestamp,
+} from './events';
+export { POST_REQUEST_HANDLED_TOPIC, postRequestHandledRelayer } from './host-log';
+export { IsmpModule } from './ismp-module';
+export { commitmentKey, ISMP_CHILD_TRIE, receiptKey } from './storage-keys';
+export type {
+    ChannelHeight,
     GetRequest,
     IsmpRequest,
-    ChannelHeight,
-} from './IsmpModule';
-export type {
-    StateMachineId,
-    StateMachineEnum,
-    RequestKind,
-    TimeoutTimestamp,
-    RequestDispatchedEvent,
-    IsmpRequestEvent,
-    RequestTimedOutEvent,
-    MessageReceivedEvent,
-    RejectReason,
-    MessageRejectedEvent,
-    GetResponseReceivedEvent,
-    DeliveryConfirmedEvent,
-    SourceChangedEvent,
-    StateMachineUpdatedEvent,
-    StateCommitmentVetoedEvent,
-    RequestHandledEvent,
-    TimeoutHandledEvent,
-    IsmpMessagingEvent,
-    IsmpEvent,
-} from './events';
-export { POST_REQUEST_HANDLED_TOPIC, postRequestHandledRelayer } from './hostLog';
+    PostRequest,
+    StateMachineQuery,
+} from './types';

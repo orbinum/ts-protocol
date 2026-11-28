@@ -7,9 +7,13 @@ import {
     hexToNumber,
     hexToBigint,
     scalarToHex,
-} from '../../../src/foundation/encoding/hex';
+} from '../../../src/foundation';
 import * as publicIndex from '../../../src/index';
 
+/**
+ * Tests for toHex, fromHex, ensureHexPrefix, hexToNumber, hexToBigint, public index
+ * re-exports, scalarToHex and isHexOfLength.
+ */
 describe('toHex', () => {
     it('encodes empty array to "0x"', () => {
         expect(toHex(new Uint8Array())).toBe('0x');
@@ -54,8 +58,6 @@ describe('fromHex', () => {
         expect(() => fromHex('0xzz')).toThrow();
     });
 
-    // Regression: parseInt(_, 16) accepts a valid prefix and drops the rest, so
-    // these used to decode into attacker-chosen bytes instead of throwing.
     it('rejects near-hex that parseInt would silently truncate', () => {
         expect(() => fromHex('0x1z')).toThrow(/non-hex/);
         expect(() => fromHex('0x-1')).toThrow(/non-hex/);
@@ -95,9 +97,10 @@ describe('hexToNumber', () => {
         expect(hexToNumber('0x100')).toBe(256);
     });
 
-    it('converts unprefixed hex to number', () => {
-        expect(hexToNumber('ff')).toBe(255);
-        expect(hexToNumber('10')).toBe(16);
+    it('refuses a quantity without 0x, which may as well be decimal', () => {
+        expect(() => hexToNumber('ff')).toThrow(/Invalid hex quantity/);
+        expect(() => hexToNumber('10')).toThrow(/Invalid hex quantity/);
+        expect(() => hexToNumber('0x')).toThrow(/Invalid hex quantity/);
     });
 
     it('converts 0x0 to 0', () => {
@@ -105,12 +108,7 @@ describe('hexToNumber', () => {
     });
 
     it('rechaza casi-hex en vez de truncarlo', () => {
-        // `parseInt` acepta un prefijo válido y tira el resto: `"0x12zz"` daba
-        // `18`, un número de bloque plausible y equivocado. Y esto viene de un
-        // servidor.
         expect(() => hexToNumber('0x12zz')).toThrow(/Invalid hex quantity/);
-        // Pero `0X` en mayúsculas es una entrada que esta función SIEMPRE ha
-        // aceptado — endurecerla no puede empezar a rechazarla.
         expect(hexToNumber('0XFF')).toBe(255);
         expect(() => hexToNumber('zz')).toThrow(/Invalid hex quantity/);
         expect(() => hexToNumber('')).toThrow(/Invalid hex quantity/);
@@ -118,7 +116,6 @@ describe('hexToNumber', () => {
     });
 
     it('rechaza una cantidad que no cabe en un entero seguro', () => {
-        // Más allá de 2^53 el número pierde precisión en silencio.
         expect(() => hexToNumber('0x' + 'f'.repeat(16))).toThrow(/safe integer/);
         expect(hexToNumber('0x1fffffffffffff')).toBe(2 ** 53 - 1);
     });
@@ -149,7 +146,6 @@ describe('hexToBigint', () => {
     });
 
     it('handles typical wei balance', () => {
-        // 1 ETH in wei = 1_000_000_000_000_000_000
         expect(hexToBigint('0xde0b6b3a7640000')).toBe(1_000_000_000_000_000_000n);
     });
 
@@ -160,8 +156,6 @@ describe('hexToBigint', () => {
         expect(hexToBigint(asHex)).toBe(large);
     });
 });
-
-// ─── public re-exports (src/index.ts) ─────────────────────────────────────────
 
 describe('public index re-exports', () => {
     it('exports hexToNumber', () => {
@@ -175,15 +169,6 @@ describe('public index re-exports', () => {
     });
 });
 
-/**
- * `scalarToHex` — one spelling per scalar.
- *
- * These strings are compared as strings: a wallet finds its own note by
- * matching an `ownerPk`, and the note-transfer format is a cross-client
- * contract two separately-shipped programs must agree on. A natural-width
- * `toString(16)` would make `0x1` and `0x0…01` two keys for one value, so the
- * padding is the property, not a formatting preference.
- */
 describe('scalarToHex', () => {
     it('always emits 32 bytes, whatever the magnitude', () => {
         for (const value of [0n, 1n, 255n, 2n ** 200n]) {
@@ -202,14 +187,10 @@ describe('scalarToHex', () => {
     });
 
     it('is big-endian — the low byte lands last', () => {
-        // Commitments and nullifiers travel LITTLE-endian and must NOT use this.
         expect(scalarToHex(0x1234n).endsWith('1234')).toBe(true);
     });
 
     it('rechaza lo que rompe la invariante de una grafía por escalar', () => {
-        // Un negativo emitía un literal `0x-…` y un valor por encima de 2^256
-        // desbordaba los 64 caracteres. Las dos cosas se comparan como cadena
-        // contra una grafía correcta y simplemente no casan — en silencio.
         expect(() => scalarToHex(-1n)).toThrow(/32 unsigned bytes/);
         expect(() => scalarToHex(1n << 256n)).toThrow(/32 unsigned bytes/);
     });
@@ -220,13 +201,9 @@ describe('scalarToHex', () => {
 });
 
 describe('isHexOfLength', () => {
-    // The guard every trust boundary leans on: a decoded slip, an indexer row,
-    // a pasted string. What it must reject is exactly what a bare
-    // `typeof === 'string'` lets through.
-
     it('accepts a 0x-prefixed hex string of the exact byte length', () => {
         expect(isHexOfLength('0x' + 'ab'.repeat(32), 32)).toBe(true);
-        expect(isHexOfLength('0x' + 'AB'.repeat(32), 32)).toBe(true); // case-insensitive
+        expect(isHexOfLength('0x' + 'AB'.repeat(32), 32)).toBe(true);
         expect(isHexOfLength('0x', 0)).toBe(true);
     });
 
@@ -236,14 +213,18 @@ describe('isHexOfLength', () => {
         expect(isHexOfLength('0x' + 'ab'.repeat(32) + 'c', 32)).toBe(false);
     });
 
+    it('matches nothing for a byte length that is not a whole number', () => {
+        expect(isHexOfLength('0xa{NaN}', NaN)).toBe(false);
+        expect(isHexOfLength('0xab', 0.5)).toBe(false);
+        expect(isHexOfLength('0x', -1)).toBe(false);
+    });
+
     it('requires the 0x prefix', () => {
         expect(isHexOfLength('ab'.repeat(32), 32)).toBe(false);
         expect(isHexOfLength('0X' + 'ab'.repeat(32), 32)).toBe(false);
     });
 
     it('rejects non-hex characters that parseInt would silently accept', () => {
-        // `parseInt('1z', 16)` is 1 — near-hex must never decode into
-        // attacker-chosen bytes.
         expect(isHexOfLength('0x' + 'zz'.repeat(32), 32)).toBe(false);
         expect(isHexOfLength('0x' + 'ab'.repeat(31) + 'g0', 32)).toBe(false);
     });

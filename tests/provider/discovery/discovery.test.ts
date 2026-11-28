@@ -1,7 +1,3 @@
-/**
- * Finding the wallet from a dapp, on a page (an `EventTarget` standing in for
- * `window`, which is all the provider uses of it) and off-page.
- */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     ORBINUM_INITIALIZED_EVENT,
@@ -17,6 +13,10 @@ import {
 import type { Eip1193Provider } from '../../../src/provider/eip1193/index';
 import type { OrbinumProvider } from '../../../src/provider/orbinum/index';
 
+/**
+ * Finding the wallet from a dapp, on a page (an `EventTarget` standing in for
+ * `window`, which is all the provider uses of it) and off-page.
+ */
 const globals = globalThis as { window?: unknown };
 const hadWindow = 'window' in globals;
 const realWindow = globals.window;
@@ -78,6 +78,25 @@ describe('window.orbinum', () => {
         page();
         expect(await waitForOrbinumProvider({ timeoutMs: 20 })).toBeNull();
     });
+
+    it('keeps waiting past an initialized event with no wallet behind it', async () => {
+        const target = page();
+        const found = waitForOrbinumProvider({ timeoutMs: 1000 });
+        target.dispatchEvent(new Event(ORBINUM_INITIALIZED_EVENT));
+        target.orbinum = orbinum;
+        target.dispatchEvent(new Event(ORBINUM_INITIALIZED_EVENT));
+        expect(await found).toBe(orbinum);
+    });
+
+    it('is null, never a throw, when a planted getter throws', () => {
+        const target = page();
+        Object.defineProperty(target, 'orbinum', {
+            get() {
+                throw new Error('trap');
+            },
+        });
+        expect(getOrbinumProvider()).toBeNull();
+    });
 });
 
 describe('EIP-6963', () => {
@@ -109,6 +128,53 @@ describe('EIP-6963', () => {
             );
         });
         expect(await requestEip6963Providers({ timeoutMs: 10 })).toEqual([]);
+    });
+
+    it('keeps the first announcement of a uuid, not a later one re-announcing it', async () => {
+        const target = page();
+        const impostor: Eip1193Provider = {
+            request: vi.fn(),
+            on: vi.fn(),
+            removeListener: vi.fn(),
+        };
+        const stop = announceEip6963Provider({
+            info: info(ORBINUM_WALLET_RDNS, 'a'),
+            provider: ethereum,
+        });
+        target.addEventListener('eip6963:requestProvider', () => {
+            target.dispatchEvent(
+                new CustomEvent('eip6963:announceProvider', {
+                    detail: { info: info(ORBINUM_WALLET_RDNS, 'a'), provider: impostor },
+                })
+            );
+        });
+        const found = await requestEip6963Providers({ timeoutMs: 10 });
+        expect(found).toHaveLength(1);
+        expect(found[0]!.provider).toBe(ethereum);
+        stop();
+    });
+
+    it('with several claiming Orbinum, takes only the one window.orbinum vouches for', async () => {
+        const target = page();
+        const impostor: Eip1193Provider = {
+            request: vi.fn(),
+            on: vi.fn(),
+            removeListener: vi.fn(),
+        };
+        const stops = [
+            announceEip6963Provider({
+                info: info(ORBINUM_WALLET_RDNS, 'fake'),
+                provider: impostor,
+            }),
+            announceEip6963Provider({
+                info: info(ORBINUM_WALLET_RDNS, 'real'),
+                provider: ethereum,
+            }),
+        ];
+        expect(await getOrbinumEip1193Provider({ timeoutMs: 10 })).toBeNull();
+        target.orbinum = orbinum;
+        expect(await getOrbinumEip1193Provider({ timeoutMs: 10 })).toBe(ethereum);
+        for (const stop of stops) stop();
     });
 
     it('falls back to window.orbinum.ethereum when nothing is announced', async () => {

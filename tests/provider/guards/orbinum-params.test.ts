@@ -1,7 +1,3 @@
-/**
- * The `window.orbinum` guards: what a page may send the wallet. Each refuses by shape
- * and size, before anything reaches the user.
- */
 import { describe, expect, it } from 'vitest';
 import {
     isOrbinumPrivateCallParams,
@@ -12,6 +8,10 @@ import {
     isPlanckString,
 } from '../../../src/provider/guards/index';
 
+/**
+ * The `window.orbinum` guards: what a page may send the wallet. Each refuses by shape
+ * and size, before anything reaches the user.
+ */
 const SS58 = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const EVM = '0x6f7262696e756d2f707269766174652d63616c6c';
 const PRIV =
@@ -83,6 +83,14 @@ describe('isOrbinumPrivateCallParams', () => {
             false
         );
     });
+
+    it('refuses a sparse steps array, whose holes every() would skip', () => {
+        const sparse: unknown[] = [step];
+        sparse.length = 3;
+        expect(isOrbinumPrivateCallParams({ steps: sparse, amount: '10', minReturn: '0' })).toBe(
+            false
+        );
+    });
 });
 
 describe('isOrbinumSignMessageParams / isOrbinumRequestPermissionsParams', () => {
@@ -90,7 +98,6 @@ describe('isOrbinumSignMessageParams / isOrbinumRequestPermissionsParams', () =>
         expect(isOrbinumSignMessageParams({ message: 'Sign in to example.org' })).toBe(true);
         expect(isOrbinumSignMessageParams({ message: '' })).toBe(false);
         expect(isOrbinumSignMessageParams({ message: 'x'.repeat(16 * 1024 + 1) })).toBe(false);
-        // Multi-byte text is bounded by its UTF-8 size, not its length.
         expect(isOrbinumSignMessageParams({ message: '€'.repeat(6000) })).toBe(false);
     });
 

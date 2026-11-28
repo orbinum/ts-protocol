@@ -6,8 +6,8 @@ import {
     assertShieldParams,
     assertUnshieldParams,
 } from '../../../../src/chain/pallet/shielded-pool/calls/index';
-import { BN254_R } from '../../../../src/foundation/crypto/constants';
-import { commitmentHexOf } from '../../../../src/foundation/encoding/bytes';
+import { BN254_R } from '../../../../src/foundation';
+import { commitmentHexOf } from '../../../../src/foundation';
 
 /** `private_transfer`'s two roots; both call paths use this check. */
 describe('assertMerkleRoots', () => {
@@ -31,8 +31,6 @@ describe('assertMerkleRoots', () => {
         }
     });
 
-    // The pallet matches roots byte for byte: `r + x` is the same field element
-    // as `x` but a root no tree ever had.
     it('refuses a non-canonical field element', () => {
         for (const bad of [commitmentHexOf(BN254_R), '0x' + 'ff'.repeat(32)]) {
             expect(() => assertMerkleRoots([bad, root], 'w')).toThrow(/canonical/);
@@ -40,7 +38,6 @@ describe('assertMerkleRoots', () => {
     });
 });
 
-/** `claim_fees(asset_id: u32, amount: u128)`. */
 describe('assertClaimFeesParams', () => {
     it('accepts the full valid range', () => {
         for (const params of [
@@ -68,7 +65,6 @@ describe('assertClaimFeesParams', () => {
     });
 });
 
-/** `shield`; the pallet call, the batch and the precompile calldata use this check. */
 describe('assertShieldParams', () => {
     const valid = {
         assetId: 0,

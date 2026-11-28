@@ -1,7 +1,7 @@
 {
     "name": "@orbinum/protocol",
-    "version": "0.20.2",
-    "description": "Official TypeScript SDK for Orbinum \u2014 chain access, encoding, note types and payment slips. Custody-free.",
+    "version": "0.22.0",
+    "description": "Official TypeScript SDK for Orbinum — chain access, encoding, note types and payment slips. Custody-free.",
     "author": "Orbinum Technologies",
     "license": "MIT",
     "main": "dist/index.js",
@@ -46,7 +46,7 @@
         "format:check": "oxfmt --check \"src/**/*.ts\" \"tests/**/*.ts\" \"wasm/**/*.ts\"",
         "check": "npm run typecheck:all && npm run lint && npm run format:check && npm run build && npm run test",
         "clean": "rm -rf dist node_modules package-lock.json yarn.lock pnpm-lock.yaml",
-        "gen:events": "node scripts/gen-event-fields.mjs && oxfmt src/chain/runtime/eventFields.generated.ts"
+        "gen:events": "node scripts/gen-event-fields.mjs && oxfmt src/chain/runtime/generated"
     },
     "repository": {
         "type": "git",
@@ -67,6 +67,7 @@
     "devDependencies": {
         "@polkadot/util-crypto": "14.0.3",
         "@types/node": "26.4.1",
+        "@vitest/coverage-v8": "4.1.11",
         "oxfmt": "^0.66.0",
         "oxlint": "^1.81.0",
         "polkadot-api": "3.3.0",

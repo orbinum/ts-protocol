@@ -1,13 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import {
-    formatBalance,
-    formatORB,
-    parseAmount,
-    formatAmountPlain,
-} from '../../../src/foundation/text/format';
+import { formatBalance, formatORB, parseAmount, formatAmountPlain } from '../../../src/foundation';
 
-// ─── formatBalance ────────────────────────────────────────────────────────────
-
+/** Tests for `formatBalance`; also formatORB, parseAmount and formatAmountPlain. */
 describe('formatBalance — null / zero inputs', () => {
     it('returns "0 ORB" for null', () => {
         expect(formatBalance(null)).toBe('0 ORB');
@@ -48,7 +42,6 @@ describe('formatBalance — integer amounts (string)', () => {
     });
 
     it('uses comma grouping and a dot decimal whatever the runtime locale', () => {
-        // fr-FR would render "999 999 491,999165": an amount inputs cannot parse back.
         expect(formatBalance('999999491999165000000000000')).toBe('999,999,491.999165 ORB');
         expect(formatBalance('-1234567500000000000000000')).toBe('-1,234,567.5 ORB');
     });
@@ -87,14 +80,12 @@ describe('formatBalance — number input', () => {
     });
 
     it('accepts number 1e18 (1 ORB)', () => {
-        // Number(1e18) = 1000000000000000000 — safe as integer string
         expect(formatBalance(1e18)).toBe('1 ORB');
     });
 });
 
 describe('formatBalance — hex string input', () => {
     it('parses 0x0de0b6b3a7640000 as 1 ORB', () => {
-        // 0x0de0b6b3a7640000 = 10^18
         expect(formatBalance('0x0de0b6b3a7640000')).toBe('1 ORB');
     });
 
@@ -103,7 +94,6 @@ describe('formatBalance — hex string input', () => {
     });
 
     it('parses 0x6f05b59d3b20000 as 0.5 ORB', () => {
-        // 0x6f05b59d3b20000 = 5 * 10^17
         expect(formatBalance('0x6f05b59d3b20000')).toBe('0.5 ORB');
     });
 });
@@ -154,15 +144,10 @@ describe('formatBalance — options: custom symbol', () => {
 
 describe('formatBalance — options: precision', () => {
     it('limits to 2 decimal places', () => {
-        // 1.23456789 ORB at precision=2 → "1.23 ORB"
         expect(formatBalance('1234567890000000000', { precision: 2 })).toBe('1.23 ORB');
     });
 
     it('`precision` es un TOPE: no rellena con ceros', () => {
-        // El JSDoc prometía '0.50 ORB' para este caso. `precision` limita los
-        // decimales y `normalizeDecimalForDisplay` recorta los ceros finales,
-        // así que rellenar nunca ocurre — el test de arriba no lo veía porque
-        // su valor llena los dos decimales de todas formas.
         expect(formatBalance(500000000000000000n, { precision: 2 })).toBe('0.5 ORB');
     });
 
@@ -176,7 +161,6 @@ describe('formatBalance — options: precision', () => {
     });
 
     it('sub-precision amounts round down to 0', () => {
-        // 0.0000001 ORB with precision=6 → below visible threshold → '0 ORB'
         expect(formatBalance('100000000000', { precision: 6 })).toBe('0 ORB');
     });
 });
@@ -221,8 +205,6 @@ describe('formatBalance — invalid / unparseable input', () => {
     });
 });
 
-// ─── formatORB ────────────────────────────────────────────────────────────────
-
 describe('formatORB', () => {
     it('formats 1 ORB', () => {
         expect(formatORB('1000000000000000000')).toBe('1 ORB');
@@ -245,23 +227,10 @@ describe('formatORB', () => {
     });
 
     it('defaults to 6 decimal precision', () => {
-        // 1.123456789 → truncated to 6 → 1.123456
         expect(formatORB('1123456789000000000')).toBe('1.123456 ORB');
     });
 });
 
-/**
- * `parseAmount` / `formatAmountPlain` — display ↔ planck.
- *
- * This pair decides how much money a spend moves, which is why it is protocol
- * rather than presentation: a wallet collects a string and the chain takes a
- * bigint, and every host would otherwise write this conversion itself.
- *
- * Validation is by shape, not by `Number()`. Both reach the same value for an
- * ordinary amount — the arithmetic was always BigInt — but a float check also
- * ACCEPTS forms the BigInt path then mangles: `1e18` parses as a number and
- * reaches `BigInt('1e18')`, which throws, and a grouped `1,5` reads as 1.
- */
 describe('parseAmount', () => {
     it('converts whole and fractional amounts', () => {
         expect(parseAmount('1', 18)).toBe(10n ** 18n);
@@ -270,16 +239,11 @@ describe('parseAmount', () => {
     });
 
     it('keeps full precision beyond what a float can hold', () => {
-        // 23 significant digits. The digits survive because the arithmetic never
-        // goes through a float, only the string does.
         expect(parseAmount('12345.678901234567891', 18)).toBe(12345678901234567891000n);
     });
 
     it('truncates excess fractional digits rather than rounding', () => {
-        // Rounding up would build a spend for more than the user typed.
         expect(parseAmount('1.999', 2)).toBe(199n);
-        // Digits past the asset's precision do not exist on-chain, so an amount
-        // made only of them truncates to zero — which is not a usable amount.
         expect(parseAmount('0.00000000000000000099', 18)).toBeNull();
     });
 
@@ -305,11 +269,26 @@ describe('parseAmount', () => {
         expect(parseAmount('.5', 18)).toBe(5n * 10n ** 17n);
         expect(parseAmount('5.', 18)).toBe(5n * 10n ** 18n);
     });
+
+    it('refuses overlong input, a bad decimals count and an amount past u128', () => {
+        expect(parseAmount('1'.repeat(101), 0)).toBeNull();
+        expect(parseAmount('1.' + '0'.repeat(98), 18)).toBe(10n ** 18n);
+        expect(parseAmount('1', -1)).toBeNull();
+        expect(parseAmount('1', 1.5)).toBeNull();
+        expect(parseAmount('1', 39)).toBeNull();
+        expect(parseAmount(((1n << 128n) - 1n).toString(), 0)).toBe((1n << 128n) - 1n);
+        expect(parseAmount((1n << 128n).toString(), 0)).toBeNull();
+    });
+
+    it('answers a pathological near-number in linear time', () => {
+        const started = performance.now();
+        expect(parseAmount('1'.repeat(99) + 'x', 18)).toBeNull();
+        expect(performance.now() - started).toBeLessThan(50);
+    });
 });
 
 describe('formatAmountPlain', () => {
     it('does not group thousands — the value must round-trip', () => {
-        // `formatBalance` would render "1,199"; a numeric input rejects that.
         expect(formatAmountPlain(1199n * 10n ** 18n, 18)).toBe('1199');
     });
 
@@ -322,5 +301,24 @@ describe('formatAmountPlain', () => {
         for (const planck of [1n, 10n ** 18n, 12345678901234567891000n, 999n * 10n ** 15n]) {
             expect(parseAmount(formatAmountPlain(planck, 18), 18)).toBe(planck);
         }
+    });
+
+    it('keeps one leading minus on a negative amount', () => {
+        expect(formatAmountPlain(-15n * 10n ** 17n, 18)).toBe('-1.5');
+        expect(formatAmountPlain(-1n, 2)).toBe('-0.01');
+        expect(formatAmountPlain(-5n, 0)).toBe('-5');
+    });
+});
+
+describe('grouping long integers', () => {
+    it('groups by slicing, in linear time, and leaves non-digits as given', () => {
+        expect(formatBalance(1234567n * 10n ** 18n)).toBe('1,234,567 ORB');
+        expect(formatBalance('123', { decimals: 0 })).toBe('123 ORB');
+        const long = 10n ** 5001n;
+        const started = performance.now();
+        const out = formatBalance(long, { decimals: 0, showSymbol: false });
+        expect(performance.now() - started).toBeLessThan(200);
+        expect(out.startsWith('1,000,000')).toBe(true);
+        expect(out.replaceAll(',', '')).toBe(long.toString());
     });
 });

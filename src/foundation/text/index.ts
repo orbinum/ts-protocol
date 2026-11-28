@@ -1,4 +1,5 @@
-/** Presentation helpers — the only utils a UI reaches for directly. */
-export { formatBalance, formatORB, parseAmount, formatAmountPlain } from './format';
-export type { FormatOptions } from './format';
-export { shortHash, truncateMiddle } from './string';
+/** Rendering and parsing amounts, and shortening strings for display. */
+export { formatBalance, formatORB } from './balance';
+export type { FormatOptions } from './balance';
+export { formatAmountPlain, parseAmount } from './amount';
+export { shortHash, truncateMiddle, urlOrigin } from './string';

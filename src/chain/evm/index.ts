@@ -1,45 +1,76 @@
 /**
- * The EVM side of the chain.
- *
- * ```
- * EvmClient.ts   the JSON-RPC client
- * explorer/      enriched block, transaction and token queries
- * precompiles/   Orbinum's contracts, reachable from an EVM wallet
- * privateCall/   simulating and sizing a private call's steps from its executor
- * transaction/   EIP-1559 transactions, hashed for signing and serialised signed
- * signing/       EIP-191 and EIP-712 hashes, for personal_sign and signTypedData_v4
- * ```
- *
- * Optional throughout: a wallet that only speaks Substrate never touches this,
- * which is why `OrbinumClient.evm` is nullable rather than throwing.
+ * The EVM side of the chain: the JSON-RPC client, the explorer read model, Orbinum's
+ * precompiles, the token standards, a private call's simulation and gas, EIP-1559
+ * transactions and the EIP-191 and EIP-712 hashes. Optional throughout: a wallet that
+ * only speaks Substrate never touches this, which is why `OrbinumClient.evm` is
+ * nullable rather than throwing.
  */
-export { EvmClient } from './EvmClient';
-export * from './explorer/index';
-export * from './precompiles/index';
-export * from './erc';
+export { EvmClient } from './client';
+export type { EvmGasEstimateParams } from './client';
 export {
-    estimatePrivateCallGas,
-    simulatePrivateCall,
-    type PrivateCallStepGas,
-    type PrivateCallStepResult,
-} from './privateCall/index';
+    decodeAbiAddressWord,
+    decodeAbiString,
+    decodeAbiUint,
+    decodeTokenTransfers,
+    encodeAbiAddress,
+    encodeAbiUint256,
+    ERC_EVENT_TOPICS,
+    ERC_SELECTORS,
+    ercEventName,
+} from './erc';
+export type { DecodedTokenTransfer, EvmLogLike } from './erc';
+export { EvmExplorer } from './explorer';
+export type {
+    EvmAddressInfo,
+    EvmBlock,
+    EvmLog,
+    EvmTransaction,
+    EvmTxSummary,
+    TokenInfo,
+    TokenTransfer,
+} from './explorer';
 export {
-    rlpEncode,
-    quantityBytes,
+    BALANCES_SEL,
+    buildShieldCalldata,
+    CryptoPrecompiles,
+    decodePrecompileCalldata,
+    decodeUint,
+    encode,
+    encodeHex,
+    getPrecompileLabel,
+    KNOWN_PRECOMPILES,
+    PRECOMPILE_ADDR,
+    ShieldedPoolPrecompile,
+    SP_SEL,
+} from './precompiles';
+export type {
+    AbiParam,
+    DecodedPrecompile,
+    EvmSigner,
+    EvmTxRequest,
+    KnownPrecompileInfo,
+    PrecompileMethod,
+} from './precompiles';
+export { estimatePrivateCallGas, simulatePrivateCall } from './private-call';
+export type { PrivateCallStepGas, PrivateCallStepResult } from './private-call';
+export {
+    encodeTypedDataType,
+    personalMessageHash,
+    typedDataHash,
+    typedDataStructHash,
+    typedDataTypeHash,
+} from './signing';
+export type { TypedData, TypedDataField } from './signing';
+export {
     EIP1559_TRANSACTION_TYPE,
     eip1559SigningHash,
+    quantityBytes,
+    rlpEncode,
     serializeSignedEip1559,
-    type RlpInput,
-    type AccessListEntry,
-    type Eip1559Signature,
-    type Eip1559Transaction,
-} from './transaction/index';
-export {
-    personalMessageHash,
-    encodeTypedDataType,
-    typedDataTypeHash,
-    typedDataStructHash,
-    typedDataHash,
-    type TypedData,
-    type TypedDataField,
-} from './signing/index';
+} from './transaction';
+export type {
+    AccessListEntry,
+    Eip1559Signature,
+    Eip1559Transaction,
+    RlpInput,
+} from './transaction';

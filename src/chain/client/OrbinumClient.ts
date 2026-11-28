@@ -1,6 +1,6 @@
 import { SubstrateClient } from '../substrate/client';
 import { EvmClient, EvmExplorer } from '../evm';
-import { ShieldedPoolModule } from '../pallet/shielded-pool/ShieldedPoolModule';
+import { ShieldedPoolModule } from '../pallet/shielded-pool';
 import { StakingModule } from '../pallet/staking';
 import { NominationPoolsModule } from '../pallet/nomination-pools';
 import { PrivateStakingModule } from '../pallet/private-staking';

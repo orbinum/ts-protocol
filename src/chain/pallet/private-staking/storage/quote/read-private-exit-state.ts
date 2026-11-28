@@ -1,6 +1,6 @@
 import type { SubstrateClient } from '../../../../substrate/client';
 import { readMinJoinBond, readPointsToBalance, readPool } from '../../../nomination-pools/storage';
-import { readMinSpendFee } from '../../../shielded-pool/storage/reads';
+import { readMinSpendFee } from '../../../shielded-pool/storage';
 import { privateMemberAddress } from '../../account';
 import type { PrivateExitState } from '../../types';
 import { privateStakingReads } from '../private-staking-reads';

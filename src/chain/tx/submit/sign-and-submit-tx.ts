@@ -1,7 +1,7 @@
 import type { TxFinalizedPayload } from 'polkadot-api';
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
 import type { TxResult } from '../../client/types';
-import { assertNotSignedSpend } from '../../pallet/shielded-pool/calls/unsignedOnly';
+import { assertNotSignedSpend } from '../../pallet/shielded-pool/calls/unsigned-only';
 import type { SubmitOptions, UnsafeTxOptions } from '../options';
 import { toTxResult } from '../result';
 import type { UnsafeTx } from '../unsafe';

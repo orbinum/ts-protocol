@@ -1,6 +1,6 @@
 import { Binary, type PolkadotClient, type TxFinalizedPayload } from 'polkadot-api';
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-import { assertNotSignedSpend } from '../../pallet/shielded-pool/calls/unsignedOnly';
+import { assertNotSignedSpend } from '../../pallet/shielded-pool/calls/unsigned-only';
 import { jsonRpcBatch, wsUrlToHttp } from '../../rpc/http';
 import type { JsonRpcCall } from '../../rpc/http';
 import { RuntimeDecoders } from '../decoders';

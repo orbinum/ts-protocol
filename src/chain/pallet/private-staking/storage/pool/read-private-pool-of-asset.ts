@@ -1,5 +1,5 @@
 import type { SubstrateClient } from '../../../../substrate/client';
-import { assertU32 } from '../../../staking/calls/callArgs';
+import { assertU32 } from '../../../shared';
 import { privateStakingReads } from '../private-staking-reads';
 
 /** The pool a share asset belongs to, or null for any other asset. */

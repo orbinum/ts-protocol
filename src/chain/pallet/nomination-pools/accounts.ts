@@ -6,7 +6,7 @@
  */
 import { accountIdHexToSs58 } from '../../../foundation';
 import { ORBINUM_PALLET_IDS, palletSubAccountId, palletSubAccountSeed } from '../shared';
-import { assertU32 } from '../staking/calls/callArgs';
+import { assertU32 } from '../shared';
 
 /** The runtime's `PoolsPalletId`. */
 export const POOLS_PALLET_ID = ORBINUM_PALLET_IDS.nominationPools;

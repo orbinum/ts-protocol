@@ -1,4 +1,4 @@
-import { assertU32 } from '../../staking/calls/callArgs';
+import { assertU32 } from '../../shared';
 import { palletSubAccountId } from '../../shared';
 import { PRIVATE_STAKING_PALLET_ID } from './private-staking-pallet-id';
 

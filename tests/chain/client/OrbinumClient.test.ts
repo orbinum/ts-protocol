@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OrbinumClient } from '../../../src/chain/client/OrbinumClient';
 import { SubstrateClient } from '../../../src/chain/substrate/client';
 import { EvmClient, EvmExplorer } from '../../../src/chain/evm';
-import { StakingModule } from '../../../src/chain/pallet/staking/StakingModule';
+import { StakingModule } from '../../../src/chain/pallet/staking';
 import { NominationPoolsModule } from '../../../src/chain/pallet/nomination-pools/NominationPoolsModule';
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────

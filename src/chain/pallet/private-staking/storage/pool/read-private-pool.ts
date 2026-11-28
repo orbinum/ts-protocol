@@ -1,5 +1,5 @@
 import type { SubstrateClient } from '../../../../substrate/client';
-import { assertU32 } from '../../../staking/calls/callArgs';
+import { assertU32 } from '../../../shared';
 import type { PrivatePool } from '../../types';
 import { privateStakingReads } from '../private-staking-reads';
 import { toPrivatePool } from '../to-private-pool';

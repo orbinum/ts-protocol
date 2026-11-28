@@ -7,7 +7,7 @@ import {
     readIsStaker,
     readNominationTargets,
     readNonCandidates,
-} from '../staking/storage/reads';
+} from '../staking/storage';
 import { signerAccount } from '../shared';
 import {
     adjustPoolDepositCallArgs,

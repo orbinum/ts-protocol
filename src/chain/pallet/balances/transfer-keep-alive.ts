@@ -3,7 +3,7 @@ import type { TxResult } from '../../client/types';
 import type { SubstrateClient } from '../../substrate/client';
 import { callUnsafeTx, resolveTx, signAndSubmitTx } from '../../tx';
 import type { SubmitOptions } from '../../tx';
-import { toSs58 } from '../staking/storage/reads';
+import { toSs58 } from '../shared';
 
 /**
  * Sends `value` planck to `dest`, refused by the chain if it would leave the sender

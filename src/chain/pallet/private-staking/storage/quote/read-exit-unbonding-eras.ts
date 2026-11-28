@@ -1,5 +1,5 @@
 import type { SubstrateClient } from '../../../../substrate/client';
-import { readNominatorUnbondDuration } from '../../../staking/storage/reads';
+import { readNominatorUnbondDuration } from '../../../staking/storage';
 
 /**
  * Eras an exit (or a refunded entry) waits before its ORB is minted: the nominator

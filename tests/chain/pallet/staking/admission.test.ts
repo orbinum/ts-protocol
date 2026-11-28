@@ -7,7 +7,7 @@ import {
     firstCandidacyFailure,
     isBanned,
     minSelfBond,
-} from '../../../../src/chain/pallet/staking/admission';
+} from '../../../../src/chain/pallet/staking';
 import {
     ERA_FEE_POOL_ACCOUNT,
     FAST_RUNTIME_OPEN_MODE_MIN_SELF_BOND,

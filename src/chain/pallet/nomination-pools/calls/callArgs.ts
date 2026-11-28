@@ -3,8 +3,8 @@
  * checked before anything is signed.
  */
 import { MAX_NOMINATIONS, PERBILL } from '../../staking/constants';
-import { accountList, assertAmount, assertU32 } from '../../staking/calls/callArgs';
-import { toSs58 } from '../../staking/storage/reads';
+import { accountList, assertAmount, assertU32 } from '../../shared';
+import { toSs58 } from '../../shared';
 import type {
     ClaimPermission,
     CommissionChangeRate,

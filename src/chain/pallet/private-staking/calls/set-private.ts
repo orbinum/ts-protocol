@@ -6,7 +6,7 @@ import { callUnsafeTx, resolveTx, signAndSubmitTx } from '../../../tx';
 import type { SubmitOptions } from '../../../tx';
 import { readPool } from '../../nomination-pools/storage/reads';
 import { signerAccount } from '../../shared';
-import { assertU32 } from '../../staking/calls/callArgs';
+import { assertU32 } from '../../shared';
 import { readPrivatePool } from '../storage';
 
 /**

@@ -6,8 +6,8 @@
  * item fails here rather than at every call site.
  */
 import type { SubstrateClient } from '../../../substrate/client';
-import { assertU32 } from '../../staking/calls/callArgs';
-import { toSs58 } from '../../staking/storage/reads';
+import { assertU32 } from '../../shared';
+import { toSs58 } from '../../shared';
 import { claimableCommission, effectiveCommission, type CommissionContext } from '../commission';
 import type {
     ClaimPermission,

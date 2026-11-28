@@ -1,5 +1,5 @@
 import type { SubstrateClient } from '../../substrate/client';
-import { toSs58 } from '../staking/storage/reads';
+import { toSs58 } from '../shared';
 import type { AccountBalance } from './account-balance';
 
 type Num = bigint | number | string;

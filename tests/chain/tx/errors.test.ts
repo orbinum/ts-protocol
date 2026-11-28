@@ -4,7 +4,7 @@ import {
     dispatchErrorPath,
     extractTxHash,
     parseModuleError,
-} from '../../src/chain/txErrors';
+} from '../../../src/chain/tx';
 
 describe('dispatchErrorPath', () => {
     it('reads a module error as Pallet.Error, skipping the Module wrapper', () => {
@@ -62,7 +62,7 @@ describe('classifyTxError', () => {
 
 describe('transactionFeePaid', () => {
     it('reads the fee by name, camelCased, positionally or through toJSON', async () => {
-        const { transactionFeePaid } = await import('../../src/chain/tx');
+        const { transactionFeePaid } = await import('../../../src/chain/tx');
         expect(transactionFeePaid({ who: 'x', actual_fee: 5n, tip: 0n })).toBe('5');
         expect(transactionFeePaid({ actualFee: '7' })).toBe('7');
         expect(transactionFeePaid(['x', 9, 0])).toBe('9');

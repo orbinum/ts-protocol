@@ -7,7 +7,7 @@
  * behaviour matters more than most.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { txLandedAfterError, isConnectionLossError } from '../../src/chain/txRecovery';
+import { txLandedAfterError, isConnectionLossError } from '../../../src/chain/tx';
 
 const instant = { intervalMs: 0, sleep: async () => {} };
 

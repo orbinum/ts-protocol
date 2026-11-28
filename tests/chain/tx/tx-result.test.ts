@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { signAndSubmitTx, toTxResult } from '../../src/chain/tx';
-import type { UnsafeTx } from '../../src/chain/tx';
+import { signAndSubmitTx, toTxResult } from '../../../src/chain/tx';
+import type { UnsafeTx } from '../../../src/chain/tx';
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
 
 const finalized = (ok: boolean, dispatchError?: unknown) =>

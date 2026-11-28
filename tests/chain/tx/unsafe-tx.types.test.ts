@@ -15,7 +15,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { Transaction } from 'polkadot-api';
-import type { UnsafeTx } from '../../src/chain/tx';
+import type { UnsafeTx } from '../../../src/chain/tx';
 
 /** Fails to compile when `T` is not `true`. */
 type Expect<T extends true> = T;

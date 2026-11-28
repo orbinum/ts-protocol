@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ProtocolRefusal, protocolRefusal } from '../../src/chain/refusal';
+import { ProtocolRefusal, protocolRefusal } from '../../../src/chain/refusal';
 
 describe('protocolRefusal', () => {
     it('reads a refusal, also one thrown by another copy of the package', () => {

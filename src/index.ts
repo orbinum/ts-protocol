@@ -43,13 +43,8 @@ export * from './chain/rpc/index';
 export * from './chain/runtime/index';
 export { ProtocolRefusal, protocolRefusal } from './chain/refusal';
 export type { RefusalReason, RefusalDetail } from './chain/refusal';
-export {
-    classifyTxError,
-    dispatchErrorPath,
-    extractTxHash,
-    parseModuleError,
-} from './chain/txErrors';
-export type { TxErrorKind } from './chain/txErrors';
+export { classifyTxError, dispatchErrorPath, extractTxHash, parseModuleError } from './chain/tx';
+export type { TxErrorKind } from './chain/tx';
 export * from './chain/pallet/balances/index';
 export * from './chain/pallet/shielded-pool/index';
 export * from './chain/pallet/staking/index';
@@ -71,8 +66,8 @@ export type { TxFinalizedPayload } from 'polkadot-api';
 
 // Surviving a connection that died between submit and finalization. Generic
 // Substrate recovery: the on-chain predicate is the caller's.
-export { isConnectionLossError, txLandedAfterError, recoveredTxResult } from './chain/txRecovery';
-export type { TxLandingPollOptions } from './chain/txRecovery';
+export { isConnectionLossError, txLandedAfterError, recoveredTxResult } from './chain/tx';
+export type { TxLandingPollOptions } from './chain/tx';
 
 // The EVM side is named rather than splatted: its `precompiles/` barrel also
 // carries the ABI encoder/decoder it uses internally, and a consumer has no

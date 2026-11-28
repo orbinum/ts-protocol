@@ -7,10 +7,10 @@
  * freeze the UI until finality or report a block that does not exist yet.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { signAndSubmitTx, submitBareTx, feePaidFrom } from '../../src/chain/tx';
-import type { UnsafeTx } from '../../src/chain/tx';
+import { signAndSubmitTx, submitBareTx, feePaidFrom } from '../../../src/chain/tx';
+import type { UnsafeTx } from '../../../src/chain/tx';
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-import type { SubstrateClient } from '../../src/chain/substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../src/chain/substrate/SubstrateClient';
 
 const SIGNER = {} as SubstrateSigner;
 

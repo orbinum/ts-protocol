@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { OperatorNode, isLoopbackNodeUrl } from '../../../../src/chain/pallet/staking/operatorNode';
-import { SubstrateClient } from '../../../../src/chain/substrate/SubstrateClient';
+import { SubstrateClient } from '../../../../src/chain/substrate/client';
 
 const GENESIS = '0x' + '58'.repeat(32);
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';

@@ -2,7 +2,7 @@
  * What a caller passes to open a connection, and what comes back from a spend.
  */
 import type { PolkadotClient } from 'polkadot-api';
-import type { MetadataCache } from '../substrate/metadataCache';
+import type { MetadataCache } from '../substrate/metadata-cache';
 
 /** Options that apply however the chain connection is obtained. */
 type OrbinumClientCommon = {

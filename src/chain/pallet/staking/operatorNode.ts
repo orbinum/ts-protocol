@@ -10,7 +10,7 @@
  * them. Only `author_rotateKeysWithOwner` and `author_hasSessionKeys` are called:
  * never `author_insertKey`, which would send a seed.
  */
-import { SubstrateClient } from '../../substrate/SubstrateClient';
+import { SubstrateClient } from '../../substrate/client';
 import { substrateSs58ToAccountIdHex } from '../../../foundation';
 import { isHexOfLength } from '../../../foundation';
 import type { SessionKeysWithProof } from './types/index';

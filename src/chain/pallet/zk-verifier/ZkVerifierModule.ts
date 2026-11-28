@@ -1,4 +1,4 @@
-import type { SubstrateClient } from '../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../substrate/client';
 import type { RawZkVerifierCircuitVersionInfo, RawZkVerifierVkHash } from './types/raw';
 import type {
     ZkVerificationStats,

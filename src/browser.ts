@@ -9,7 +9,7 @@ export {
     hasInjectedExtensions,
     getInjectedExtensions,
     connectInjectedExtension,
-} from './chain/substrate/injectedExtensions';
+} from './chain/substrate/extensions';
 /** From a browser wallet extension. Pair with `hasInjectedExtensions()`. */
 export { getTxCreatorFromPjs as getSubstrateSignerFromExtension } from 'polkadot-api/pjs-signer';
 export type { SignPayload, SignRaw } from 'polkadot-api/pjs-signer';

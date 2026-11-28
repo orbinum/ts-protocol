@@ -4,7 +4,7 @@
  * The UnsafeApi is untyped; `ShieldedPoolReads` is the slice of it these reads
  * use, so a renamed storage item fails here rather than at every call site.
  */
-import type { SubstrateClient } from '../../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../substrate/client';
 import { accountIdHexToSs58, addressToAccountIdHex } from '../../../../foundation';
 import { isHexOfLength } from '../../../../foundation';
 import { assertU32 } from '../calls/validation/index';

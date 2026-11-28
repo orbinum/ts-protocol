@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { NominationPoolsModule } from '../../../../src/chain/pallet/nomination-pools/NominationPoolsModule';
-import type { SubstrateClient } from '../../../../src/chain/substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../../src/chain/substrate/client';
 import { createWithPoolIdCallArgs } from '../../../../src/chain/pallet/nomination-pools/calls/callArgs';
 import { poolAccounts } from '../../../../src/chain/pallet/nomination-pools/accounts';
 

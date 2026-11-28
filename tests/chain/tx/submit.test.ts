@@ -10,7 +10,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { signAndSubmitTx, submitBareTx, feePaidFrom } from '../../../src/chain/tx';
 import type { UnsafeTx } from '../../../src/chain/tx';
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-import type { SubstrateClient } from '../../../src/chain/substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../src/chain/substrate/client';
 
 const SIGNER = {} as SubstrateSigner;
 

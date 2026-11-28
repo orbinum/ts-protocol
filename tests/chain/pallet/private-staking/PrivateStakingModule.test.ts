@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { PrivateStakingModule } from '../../../../src/chain/pallet/private-staking/PrivateStakingModule';
-import type { SubstrateClient } from '../../../../src/chain/substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../../src/chain/substrate/client';
 import { readEntryQueueFull } from '../../../../src/chain/pallet/private-staking/storage/reads';
 
 /**

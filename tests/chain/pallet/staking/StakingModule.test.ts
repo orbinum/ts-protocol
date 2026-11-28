@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { StakingModule } from '../../../../src/chain/pallet/staking/StakingModule';
 import { OPEN_MODE_MIN_SELF_BOND } from '../../../../src/chain/pallet/staking/constants';
-import type { SubstrateClient } from '../../../../src/chain/substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../../src/chain/substrate/client';
 
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const BOB = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty';

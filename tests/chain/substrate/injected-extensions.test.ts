@@ -21,7 +21,7 @@ import {
     hasInjectedExtensions,
     getInjectedExtensions,
     connectInjectedExtension,
-} from '../../../src/chain/substrate/injectedExtensions';
+} from '../../../src/chain/substrate/extensions';
 
 const textSigner = vi.hoisted(() => vi.fn());
 vi.mock('../../../src/chain/substrate/ed25519Text/index', () => ({

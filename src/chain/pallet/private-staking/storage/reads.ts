@@ -1,7 +1,7 @@
 /**
  * `PrivateStaking` storage and constants, read through PAPI's UnsafeApi at the best block.
  */
-import type { SubstrateClient } from '../../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../substrate/client';
 import { assertU32 } from '../../staking/calls/callArgs';
 import {
     readMinJoinBond,

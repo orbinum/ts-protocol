@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { StakingModule } from '../../../../src/chain/pallet/staking/StakingModule';
 import { paidAutomatically } from '../../../../src/chain/pallet/staking/autoPayout';
-import type { SubstrateClient } from '../../../../src/chain/substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../../src/chain/substrate/client';
 import type { AutoPayoutStatus } from '../../../../src/chain/pallet/staking/types/index';
 
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';

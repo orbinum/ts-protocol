@@ -14,7 +14,7 @@ vi.mock('@polkadot-api/tx-utils', () => ({
 
 import { getDynamicBuilder } from '@polkadot-api/metadata-builders';
 import { getExtrinsicDecoder } from '@polkadot-api/tx-utils';
-import { RuntimeDecoders } from '../../../src/chain/substrate/runtimeDecoders';
+import { RuntimeDecoders } from '../../../src/chain/substrate/decoders';
 
 const rpc = (spec = 17) =>
     vi.fn(async (method: string) =>

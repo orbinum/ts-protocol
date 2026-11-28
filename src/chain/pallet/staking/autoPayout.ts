@@ -2,7 +2,7 @@
  * Automatic reward payment (`pallet-auto-payout`): which eras the chain is paying
  * on its own, and which ones a staker has to claim by hand.
  */
-import type { SubstrateClient } from '../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../substrate/client';
 import type { AutoPayoutStatus } from './types/index';
 import { toSs58 } from './storage/reads';
 

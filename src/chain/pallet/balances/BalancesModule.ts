@@ -4,7 +4,7 @@
  * mapped account).
  */
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-import type { SubstrateClient } from '../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../substrate/client';
 import type { TxResult } from '../../client/types';
 import { callUnsafeTx, resolveTx, signAndSubmitTx, type SubmitOptions } from '../../tx';
 import { toSs58 } from '../staking/storage/reads';

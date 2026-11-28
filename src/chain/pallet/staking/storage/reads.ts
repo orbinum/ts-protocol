@@ -5,7 +5,7 @@
  * The UnsafeApi is untyped; `StakingReads` is the slice of it these reads use, so a
  * renamed item fails here rather than at every call site.
  */
-import type { SubstrateClient } from '../../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../substrate/client';
 import { accountIdHexToSs58, addressToAccountIdHex } from '../../../../foundation';
 import { fromHex, toHex } from '../../../../foundation';
 import { openModeMinSelfBond } from '../constants';

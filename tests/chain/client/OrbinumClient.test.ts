@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OrbinumClient } from '../../../src/chain/client/OrbinumClient';
-import { SubstrateClient } from '../../../src/chain/substrate/SubstrateClient';
+import { SubstrateClient } from '../../../src/chain/substrate/client';
 import { EvmClient, EvmExplorer } from '../../../src/chain/evm';
 import { StakingModule } from '../../../src/chain/pallet/staking/StakingModule';
 import { NominationPoolsModule } from '../../../src/chain/pallet/nomination-pools/NominationPoolsModule';
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────
 
-vi.mock('../../../src/chain/substrate/SubstrateClient', () => ({
+vi.mock('../../../src/chain/substrate/client', () => ({
     SubstrateClient: {
         connect: vi.fn(),
         adopt: vi.fn(),

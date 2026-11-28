@@ -1,4 +1,4 @@
-import type { SubstrateClient } from '../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../substrate/client';
 import { fromHex, toHex } from '../../../foundation';
 import type { StateMachineId } from './events';
 

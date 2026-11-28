@@ -1,5 +1,5 @@
-import type { SubstrateClient } from '../substrate/SubstrateClient';
-import type { RawRuntimeVersion } from '../substrate/types/raw';
+import type { SubstrateClient } from '../substrate/client';
+import type { RawRuntimeVersion } from '../substrate/types';
 
 /**
  * Oldest runtime this SDK reads and encodes for: private staking priced on rewards not

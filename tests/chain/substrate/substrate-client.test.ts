@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { SubstrateClient } from '../../../src/chain/substrate/SubstrateClient';
-import { buildDataProxy, toEventRecords } from '../../../src/chain/substrate/eventRecords';
+import { SubstrateClient } from '../../../src/chain/substrate/client';
+import { buildDataProxy, toEventRecords } from '../../../src/chain/substrate/events';
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────
 

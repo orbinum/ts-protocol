@@ -5,7 +5,7 @@
  * `PoolsReads` is the slice of the untyped UnsafeApi these reads use, so a renamed
  * item fails here rather than at every call site.
  */
-import type { SubstrateClient } from '../../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../substrate/client';
 import { assertU32 } from '../../staking/calls/callArgs';
 import { toSs58 } from '../../staking/storage/reads';
 import { claimableCommission, effectiveCommission, type CommissionContext } from '../commission';

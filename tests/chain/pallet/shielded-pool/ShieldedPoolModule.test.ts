@@ -1,6 +1,6 @@
 import { describe, it, expect, expectTypeOf, vi } from 'vitest';
 import { ShieldedPoolModule } from '../../../../src/chain/pallet/shielded-pool/ShieldedPoolModule';
-import type { SubstrateClient } from '../../../../src/chain/substrate/SubstrateClient';
+import type { SubstrateClient } from '../../../../src/chain/substrate/client';
 import type { SubmitOptions } from '../../../../src/chain/tx';
 
 /** A stand-in shield proof: the calls carry it, nothing here verifies it. */

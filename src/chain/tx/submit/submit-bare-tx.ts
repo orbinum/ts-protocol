@@ -1,5 +1,5 @@
 import type { TxResult } from '../../client/types';
-import type { SubstrateClient } from '../../substrate/SubstrateClient';
+import type { SubstrateClient } from '../../substrate/client';
 import { toTxResult } from '../result';
 
 /**

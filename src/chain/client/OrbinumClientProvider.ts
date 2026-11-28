@@ -13,7 +13,7 @@
  * are implemented.
  */
 import { OrbinumClient } from './OrbinumClient';
-import type { MetadataCache } from '../substrate/metadataCache';
+import type { MetadataCache } from '../substrate/metadata-cache';
 import type { OrbinumClientConfig } from './types';
 
 // ─── Connection state ─────────────────────────────────────────────────────────

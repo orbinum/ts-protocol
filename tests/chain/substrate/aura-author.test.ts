@@ -15,7 +15,7 @@
  * Fixtures are real testnet data (block 89), moved here from the indexer.
  */
 import { describe, it, expect } from 'vitest';
-import { auraSlot, authorFromSlot } from '../../../src/chain/substrate/blockInfo';
+import { auraSlot, authorFromSlot } from '../../../src/chain/substrate/blocks';
 
 // Block 89's actual digest logs, verbatim from chain_getBlock.
 const AURA_PRERUNTIME = '0x066175726120e65ab91100000000';

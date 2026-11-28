@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { guardedMetadataCache } from '../../../src/chain/substrate/metadataCache';
+import { guardedMetadataCache } from '../../../src/chain/substrate/metadata-cache';
 
 describe('guardedMetadataCache', () => {
     it('serves a stored metadata and stores a new one by code hash', async () => {

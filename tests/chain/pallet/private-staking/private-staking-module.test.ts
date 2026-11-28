@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { PrivateStakingModule } from '../../../../src/chain/pallet/private-staking/PrivateStakingModule';
+import { PrivateStakingModule } from '../../../../src/chain/pallet/private-staking';
 import type { SubstrateClient } from '../../../../src/chain/substrate/client';
-import { readEntryQueueFull } from '../../../../src/chain/pallet/private-staking/storage/reads';
+import { readEntryQueueFull } from '../../../../src/chain/pallet/private-staking/storage';
 
 /**
  * A client whose staking reads answer `slashable`, in era 5, with bonding 28 and the

@@ -3,7 +3,7 @@ import { EvmClient, EvmExplorer } from '../evm';
 import { ShieldedPoolModule } from '../pallet/shielded-pool/ShieldedPoolModule';
 import { StakingModule } from '../pallet/staking/StakingModule';
 import { NominationPoolsModule } from '../pallet/nomination-pools/NominationPoolsModule';
-import { PrivateStakingModule } from '../pallet/private-staking/PrivateStakingModule';
+import { PrivateStakingModule } from '../pallet/private-staking';
 import { ChainModule } from '../rpc';
 import { PrivacyModule } from '../rpc';
 import { ZkVerifierModule } from '../pallet/zk-verifier';

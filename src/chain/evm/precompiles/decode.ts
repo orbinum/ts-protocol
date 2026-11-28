@@ -5,9 +5,9 @@
  * Callers are responsible for display formatting.
  */
 
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 import { KNOWN_PRECOMPILES } from './addresses';
-import { fromHex } from '../../../foundation/encoding/hex';
+import { fromHex } from '../../../foundation';
 import { decodeUint } from './abi';
 
 /**

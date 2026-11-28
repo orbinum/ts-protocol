@@ -5,8 +5,8 @@
  * use, so a renamed storage item fails here rather than at every call site.
  */
 import type { SubstrateClient } from '../../../substrate/SubstrateClient';
-import { accountIdHexToSs58, addressToAccountIdHex } from '../../../../foundation/address';
-import { isHexOfLength } from '../../../../foundation/encoding/hex';
+import { accountIdHexToSs58, addressToAccountIdHex } from '../../../../foundation';
+import { isHexOfLength } from '../../../../foundation';
 import { assertU32 } from '../calls/validation/index';
 
 /** The slice of PAPI's UnsafeApi the shielded-pool reads use. */

@@ -43,11 +43,11 @@ import { randomBytes } from '@noble/ciphers/utils.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { packPoint } from '@zk-kit/baby-jubjub';
-import { fastMulBase, secretMulPoint } from '../../foundation/crypto/bjj-fast';
-import { bigintTo32Le, bytesToBigintLE } from '../../foundation/encoding/bytes';
-import { unpackSubgroupViewingKey } from '../../foundation/crypto/bjj';
-import { toHex, isHexOfLength, fromHex } from '../../foundation/encoding/hex';
-import { base64UrlEncode, base64UrlDecode } from '../../foundation/encoding/base64url';
+import { fastMulBase, secretMulPoint } from '../../foundation/crypto/curve';
+import { bigintTo32Le, bytesToBigintLE } from '../../foundation';
+import { unpackSubgroupViewingKey } from '../../foundation';
+import { toHex, isHexOfLength, fromHex } from '../../foundation';
+import { base64UrlEncode, base64UrlDecode } from '../../foundation';
 import { bytesToBjjScalar, ENCRYPTED_MEMO_SIZE } from './memoFormat';
 import { isValidLeafIndex } from '../spend/treeIndex';
 

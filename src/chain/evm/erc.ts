@@ -4,7 +4,7 @@
  * Pure: fetching receipts and calling contracts is the host's.
  */
 import { Keccak256 } from '@polkadot-api/substrate-bindings';
-import { toHex } from '../../foundation/encoding/hex';
+import { toHex } from '../../foundation';
 
 const topic = (signature: string) => toHex(Keccak256(new TextEncoder().encode(signature)));
 

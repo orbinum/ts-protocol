@@ -12,7 +12,7 @@ import { concatBytes } from '@noble/hashes/utils.js';
 import { getSs58AddressInfo } from 'polkadot-api';
 import { getTxCreatorFromPjs } from 'polkadot-api/pjs-signer';
 import type { SignPayload, SignRaw } from 'polkadot-api/pjs-signer';
-import { fromHex, toHex } from '../../../foundation/encoding/hex';
+import { fromHex, toHex } from '../../../foundation';
 import { callNameFrom } from './callName';
 import type { CallName } from './summary';
 import { TAG_ED25519_TEXT, TAG_ED25519_WRAPPED_TEXT, textMessage, wrapBytes } from './message';

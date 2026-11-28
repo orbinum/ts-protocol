@@ -3,7 +3,7 @@
  * a section/method pair, the extrinsic it belongs to, and a `data` view that
  * stringifies the way polkadot.js codecs did.
  */
-import { toHex } from '../../foundation/encoding/hex';
+import { toHex } from '../../foundation';
 import type { EventRecord } from './types';
 
 /** `EventRecord`s from the decoded `System.Events` storage; an entry that does not fit is skipped. */

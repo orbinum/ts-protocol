@@ -22,7 +22,7 @@
  * be paid twice with the same proof. A payment is its `commitmentHex`.
  */
 import { sha256 } from '@noble/hashes/sha2.js';
-import { fromHex, isHexOfLength, toHex } from '../../../foundation/encoding/hex';
+import { fromHex, isHexOfLength, toHex } from '../../../foundation';
 import { ENCRYPTED_MEMO_SIZE } from '../../memo/memoFormat';
 
 export const PAYMENT_PROOF_SCHEME = 'orbproof1:';

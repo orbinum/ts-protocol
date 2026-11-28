@@ -30,7 +30,7 @@
  */
 
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 import type { GetRequest, IsmpRequest, PostRequest } from './IsmpModule';
 
 /** ABI word: 32 bytes, big-endian, left-padded. */

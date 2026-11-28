@@ -9,5 +9,5 @@ export {
     fastMulPoint,
     isInPrimeSubgroup,
     secretMulPoint,
-} from './foundation/crypto/bjj-fast';
+} from './foundation/crypto/curve';
 export { MemoFormat, bytesToBjjScalar } from './protocol/memo/memoFormat';

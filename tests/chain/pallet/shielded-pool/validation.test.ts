@@ -6,8 +6,8 @@ import {
     assertShieldParams,
     assertUnshieldParams,
 } from '../../../../src/chain/pallet/shielded-pool/calls/index';
-import { BN254_R } from '../../../../src/foundation/crypto/constants';
-import { commitmentHexOf } from '../../../../src/foundation/encoding/bytes';
+import { BN254_R } from '../../../../src/foundation';
+import { commitmentHexOf } from '../../../../src/foundation';
 
 /** `private_transfer`'s two roots; both call paths use this check. */
 describe('assertMerkleRoots', () => {

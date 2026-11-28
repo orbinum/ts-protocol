@@ -1,4 +1,4 @@
-import { bigintTo32Be } from '../../../foundation/encoding/bytes';
+import { bigintTo32Be } from '../../../foundation';
 import type { AbiParam } from './abi';
 
 export const STATIC_TYPES = new Set<string>(['uint', 'bytes32']);

@@ -1,5 +1,5 @@
 /** Reading a bound action's fields back from a decoder: PAPI values, or their JSON. */
-import { fromHex, isHexOfLength } from '../../../foundation/encoding/hex';
+import { fromHex, isHexOfLength } from '../../../foundation';
 
 /** Bytes from a decoded field: hex, bytes, or PAPI's `Binary`/`FixedSizeBinary`; null otherwise. */
 export function readBytes(v: unknown, length?: number): Uint8Array | null {

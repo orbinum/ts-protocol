@@ -18,7 +18,7 @@
  */
 import type { ShieldParams } from '../../pallet/shielded-pool/types/index';
 import { assertShieldParams } from '../../pallet/shielded-pool/calls/index';
-import { fromHex, isHexOfLength } from '../../../foundation/encoding/hex';
+import { fromHex, isHexOfLength } from '../../../foundation';
 import { encodeHex } from './abi';
 import { SP_SEL } from './addresses';
 

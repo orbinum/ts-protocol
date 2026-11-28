@@ -1,6 +1,6 @@
 /** `evm::private_call::Request`: its SCALE codec, its runtime field names, and reading it back. */
 import { Bytes, Struct, Vector, u128, u32, u64 } from '@polkadot-api/substrate-bindings';
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 import { readAmount, readBytes, readStruct } from '../fields/index';
 import type { PrivateCallRequest, PrivateCallStep } from './types';
 

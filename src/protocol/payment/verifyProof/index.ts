@@ -20,7 +20,7 @@
  * Same duties as `verifyPayment`: one payment, one order (`commitmentHex` under
  * a unique constraint), and a node you trust.
  */
-import { fromHex } from '../../../foundation/encoding/hex';
+import { fromHex } from '../../../foundation';
 import { decodePaymentAddress, type PaymentAddress } from '../address';
 import { proofSharedSecret } from '../memo';
 import { openNote } from '../note';

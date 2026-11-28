@@ -8,7 +8,7 @@
  *   3. recompute the commitment from what the memo says; a sender named by
  *      address is proven the same way, which needs the recipient's viewing key.
  */
-import { bytesToBigintLE } from '../../../foundation/encoding/bytes';
+import { bytesToBigintLE } from '../../../foundation';
 import { noteCommitment } from '../commitment';
 import { memoViewTagMatches, openMemo } from '../memo';
 import { isOwnedBy } from '../owner';

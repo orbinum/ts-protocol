@@ -9,9 +9,9 @@
  * also checked to name keys a wallet could hold.
  */
 import { sha256 } from '@noble/hashes/sha2.js';
-import { unpackSubgroupViewingKey } from '../../../foundation/crypto/bjj';
-import { bytesToBigintLE } from '../../../foundation/encoding/bytes';
-import { fromHex, isHexOfLength, scalarToHex, toHex } from '../../../foundation/encoding/hex';
+import { unpackSubgroupViewingKey } from '../../../foundation';
+import { bytesToBigintLE } from '../../../foundation';
+import { fromHex, isHexOfLength, scalarToHex, toHex } from '../../../foundation';
 import { ownerPkPoint } from '../owner';
 
 export const PRIVACY_ADDRESS_SCHEME = 'orbpriv3:';

@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-    formatBalance,
-    formatORB,
-    parseAmount,
-    formatAmountPlain,
-} from '../../../src/foundation/text/format';
+import { formatBalance, formatORB, parseAmount, formatAmountPlain } from '../../../src/foundation';
 
 // ─── formatBalance ────────────────────────────────────────────────────────────
 

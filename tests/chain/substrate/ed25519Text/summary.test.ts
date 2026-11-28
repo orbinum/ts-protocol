@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { concatBytes } from '@noble/hashes/utils.js';
 import { compactBn, u128, u32 } from '@polkadot-api/substrate-bindings';
-import { fromHex, toHex } from '../../../../src/foundation/encoding/hex';
+import { fromHex, toHex } from '../../../../src/foundation';
 import { textMessage } from '../../../../src/chain/substrate/ed25519Text/message';
 import {
     formatOrb,

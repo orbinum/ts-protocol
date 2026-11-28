@@ -34,8 +34,8 @@
  */
 
 import { poseidon4 } from 'poseidon-lite/poseidon4';
-import { base64UrlEncode, base64UrlDecode } from '../../foundation/encoding/base64url';
-import { BN254_R } from '../../foundation/crypto/constants';
+import { base64UrlEncode, base64UrlDecode } from '../../foundation';
+import { BN254_R } from '../../foundation';
 
 const PREFIX = 'orbdisc:';
 const VERSION = 1;

@@ -2,9 +2,9 @@
  * Field-level checks shared by every call's validation: the widths and
  * encodings the pallet's argument types impose.
  */
-import { isHexOfLength } from '../../../../../foundation/encoding/hex';
-import { bytesToBigintLE, leHexToBigint } from '../../../../../foundation/encoding/bytes';
-import { BN254_R } from '../../../../../foundation/crypto/constants';
+import { isHexOfLength } from '../../../../../foundation';
+import { bytesToBigintLE, leHexToBigint } from '../../../../../foundation';
+import { BN254_R } from '../../../../../foundation';
 
 const U32_MAX = 0xffff_ffff;
 const U128_MAX = (1n << 128n) - 1n;

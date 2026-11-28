@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { encode, encodeHex, decodeUint } from '../../../src/chain/evm/precompiles/abi';
-import { fromHex } from '../../../src/foundation/encoding/hex';
+import { fromHex } from '../../../src/foundation';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

@@ -11,8 +11,8 @@
  * never `author_insertKey`, which would send a seed.
  */
 import { SubstrateClient } from '../../substrate/SubstrateClient';
-import { substrateSs58ToAccountIdHex } from '../../../foundation/address';
-import { isHexOfLength } from '../../../foundation/encoding/hex';
+import { substrateSs58ToAccountIdHex } from '../../../foundation';
+import { isHexOfLength } from '../../../foundation';
 import type { SessionKeysWithProof } from './types/index';
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);

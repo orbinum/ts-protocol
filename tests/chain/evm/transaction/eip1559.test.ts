@@ -7,7 +7,7 @@
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { describe, expect, it } from 'vitest';
-import { fromHex, toHex } from '../../../../src/foundation/encoding/hex';
+import { fromHex, toHex } from '../../../../src/foundation';
 import { rlpEncode } from '../../../../src/chain/evm/transaction/rlp-encode';
 import { eip1559SigningHash } from '../../../../src/chain/evm/transaction/eip1559-signing-hash';
 import type { Eip1559Transaction } from '../../../../src/chain/evm/transaction/eip1559-transaction';

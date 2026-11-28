@@ -15,7 +15,7 @@ import { mapAssetBalance } from './helpers';
 import { withBusyRetry } from './busy';
 import { parseSubtreeRoots } from './subtreeRoots';
 import { commitmentLeafIndexKey, decodeLeafIndex } from '../../protocol/payment/finalizedLeaf';
-import { isHexOfLength } from '../../foundation/encoding/hex';
+import { isHexOfLength } from '../../foundation';
 
 /**
  * Typed client for the Orbinum `rpc-v2` endpoints under the `privacy_*` namespace.

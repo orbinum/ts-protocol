@@ -1,5 +1,5 @@
 /** What the runtime refuses of a private call, checked before any proof is paid for. */
-import { isEvmAddress } from '../../../foundation/address';
+import { isEvmAddress } from '../../../foundation';
 import { assertFieldKey, assertU128, assertU32, assertU64, U128_MAX } from '../fields/index';
 import { privateCallIntrinsicGas } from './gas';
 import { PRIVATE_CALL_MAX_GAS, PRIVATE_CALL_MAX_INPUT, PRIVATE_CALL_MAX_STEPS } from './limits';

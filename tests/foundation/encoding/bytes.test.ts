@@ -5,7 +5,7 @@ import {
     bigintTo32Be,
     bigintTo32LeArr,
     leHexToBigint,
-} from '../../../src/foundation/encoding/bytes';
+} from '../../../src/foundation';
 
 describe('bigintTo32Le', () => {
     it('encodes 0n as 32 zero bytes', () => {

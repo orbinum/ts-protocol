@@ -8,9 +8,9 @@ import {
     encodeBoundAction,
     type BoundAction,
 } from '../../../src/protocol/bound/index';
-import { BN254_R } from '../../../src/foundation/crypto/constants';
-import { bytesToBigintLE } from '../../../src/foundation/encoding/bytes';
-import { fromHex, toHex } from '../../../src/foundation/encoding/hex';
+import { BN254_R } from '../../../src/foundation';
+import { bytesToBigintLE } from '../../../src/foundation';
+import { fromHex, toHex } from '../../../src/foundation';
 
 const key = (b: number) => new Uint8Array(32).fill(b);
 const enter = (minShares = 7n): Extract<BoundAction, { type: 'PrivateStaking' }> => ({

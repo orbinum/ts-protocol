@@ -14,7 +14,7 @@
  * the commitment's 32 raw bytes.
  */
 import { blake2b } from '@noble/hashes/blake2.js';
-import { fromHex, isHexOfLength, toHex } from '../../foundation/encoding/hex';
+import { fromHex, isHexOfLength, toHex } from '../../foundation';
 
 /** `twox128("ShieldedPool") ++ twox128("CommitmentToLeafIndex")`. */
 export const COMMITMENT_TO_LEAF_INDEX_PREFIX =

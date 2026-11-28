@@ -1,5 +1,5 @@
 import type { SubstrateClient } from '../../substrate/SubstrateClient';
-import { fromHex, toHex } from '../../../foundation/encoding/hex';
+import { fromHex, toHex } from '../../../foundation';
 import type { StateMachineId } from './events';
 
 /** UTF-8 bytes of a key prefix. `Buffer` is Node-only: browsers and workers lack it. */

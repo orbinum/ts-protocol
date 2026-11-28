@@ -2,7 +2,7 @@ import { createClient, Binary, type PolkadotClient, type TxFinalizedPayload } fr
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
 import { getWsProvider, WsEvent } from 'polkadot-api/ws';
 import { guardedMetadataCache, type MetadataCache } from './metadataCache';
-import { fromHex } from '../../foundation/encoding/hex';
+import { fromHex } from '../../foundation';
 import { jsonRpcBatch, wsUrlToHttp, type JsonRpcCall } from '../rpc/jsonRpcHttp';
 import type { ChainInfo, SystemHealth, EventRecord, RawBlockHeader, BlockInfo } from './types';
 import type { RawRuntimeVersion } from './types/raw';

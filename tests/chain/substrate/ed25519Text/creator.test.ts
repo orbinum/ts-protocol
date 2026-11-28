@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { AccountId } from '@polkadot-api/substrate-bindings';
-import { fromHex, toHex } from '../../../../src/foundation/encoding/hex';
+import { fromHex, toHex } from '../../../../src/foundation';
 import { wrapBytes } from '../../../../src/chain/substrate/ed25519Text/message';
 import { getEd25519TextSigner } from '../../../../src/chain/substrate/ed25519Text/signer';
 import { nameOf, pjs, remark } from './fixtures';

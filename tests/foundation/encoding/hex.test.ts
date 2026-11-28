@@ -7,7 +7,7 @@ import {
     hexToNumber,
     hexToBigint,
     scalarToHex,
-} from '../../../src/foundation/encoding/hex';
+} from '../../../src/foundation';
 import * as publicIndex from '../../../src/index';
 
 describe('toHex', () => {

@@ -4,7 +4,7 @@
  * (bonded 0, reward 1) and the pool id a little-endian u32. `palletId` defaults to the
  * runtime's `PoolsPalletId`; pass the `NominationPools.PalletId` constant to follow it.
  */
-import { accountIdHexToSs58 } from '../../../foundation/address';
+import { accountIdHexToSs58 } from '../../../foundation';
 import { ORBINUM_PALLET_IDS, palletSubAccountId, palletSubAccountSeed } from '../palletAccount';
 import { assertU32 } from '../staking/calls/callArgs';
 

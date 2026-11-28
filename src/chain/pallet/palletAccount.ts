@@ -2,8 +2,8 @@
  * A pallet's keyless sub-account, as `PalletId::into_sub_account_truncating(seed)`:
  * `"modl" ‖ pallet_id (8 bytes) ‖ SCALE(seed)`, zero-padded to 32 bytes.
  */
-import { accountIdHexToSs58, addressToAccountIdHex } from '../../foundation/address';
-import { fromHex, toHex } from '../../foundation/encoding/hex';
+import { accountIdHexToSs58, addressToAccountIdHex } from '../../foundation';
+import { fromHex, toHex } from '../../foundation';
 
 const MODL = new TextEncoder().encode('modl');
 

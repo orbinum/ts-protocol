@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toHex } from '../../../../src/foundation/encoding/hex';
+import { toHex } from '../../../../src/foundation';
 import { personalMessageHash } from '../../../../src/chain/evm/signing/personal-message-hash';
 
 describe('personalMessageHash (EIP-191)', () => {

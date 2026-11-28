@@ -4,8 +4,8 @@ import {
     InvalidSubtreeRootsError,
     MAX_SUBTREE_ROOTS_PER_CALL,
 } from '../../../src/chain/rpc/subtreeRoots';
-import { commitmentHexOf } from '../../../src/foundation/encoding/bytes';
-import { BN254_R } from '../../../src/foundation/crypto/constants';
+import { commitmentHexOf } from '../../../src/foundation';
+import { BN254_R } from '../../../src/foundation';
 import type { RawRpcV2SubtreeRoots } from '../../../src/chain/rpc/types/raw';
 
 const hex = (v: bigint) => commitmentHexOf(v);

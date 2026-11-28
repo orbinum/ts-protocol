@@ -3,7 +3,7 @@
  * to one 32-byte word.
  */
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { fromHex } from '../../../foundation/encoding/hex';
+import { fromHex } from '../../../foundation';
 import { concatBytes } from '../transaction/concat-bytes';
 import type { TypedDataField } from './typed-data';
 import { baseTypeOf, typedDataTypeHash } from './typed-data-type-hash';

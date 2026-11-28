@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { ed25519 } from '@noble/curves/ed25519.js';
-import { fromHex, toHex } from '../../../../src/foundation/encoding/hex';
+import { fromHex, toHex } from '../../../../src/foundation';
 import {
     TAG_ED25519_TEXT,
     TAG_ED25519_WRAPPED_TEXT,

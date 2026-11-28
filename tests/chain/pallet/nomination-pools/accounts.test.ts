@@ -8,7 +8,7 @@ import {
     privateMemberAddress,
     privateMemberPoolId,
 } from '../../../../src/chain/pallet/private-staking/index';
-import { substrateSs58ToAccountIdHex } from '../../../../src/foundation/address';
+import { substrateSs58ToAccountIdHex } from '../../../../src/foundation';
 
 describe('poolAccounts', () => {
     it('derives the bonded and reward accounts as the pools pallet does', () => {

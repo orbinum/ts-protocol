@@ -1,4 +1,4 @@
-import { hexToNumber, hexToBigint } from '../../foundation/encoding/hex';
+import { hexToNumber, hexToBigint } from '../../foundation';
 import { batchResults, postJsonWithRetry } from '../rpc/jsonRpcHttp';
 
 /** Internal shape of a single JSON-RPC 2.0 response. */

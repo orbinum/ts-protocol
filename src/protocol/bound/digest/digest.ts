@@ -11,9 +11,9 @@
  */
 import { blake2b } from '@noble/hashes/blake2.js';
 import { Bytes, Vector } from '@polkadot-api/substrate-bindings';
-import { BN254_R } from '../../../foundation/crypto/constants';
-import { bytesToBigintLE } from '../../../foundation/encoding/bytes';
-import { fromHex } from '../../../foundation/encoding/hex';
+import { BN254_R } from '../../../foundation';
+import { bytesToBigintLE } from '../../../foundation';
+import { fromHex } from '../../../foundation';
 import { encodeBoundAction, type BoundAction } from '../action/index';
 
 /** Domain of a bound spend's `memo_hash`. */

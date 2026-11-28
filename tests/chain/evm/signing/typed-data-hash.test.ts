@@ -3,7 +3,7 @@
  * domain separator, struct hash and digest the EIP publishes.
  */
 import { describe, expect, it } from 'vitest';
-import { toHex } from '../../../../src/foundation/encoding/hex';
+import { toHex } from '../../../../src/foundation';
 import type { TypedData } from '../../../../src/chain/evm/signing/typed-data';
 import { typedDataHash } from '../../../../src/chain/evm/signing/typed-data-hash';
 import { typedDataStructHash } from '../../../../src/chain/evm/signing/typed-data-struct-hash';

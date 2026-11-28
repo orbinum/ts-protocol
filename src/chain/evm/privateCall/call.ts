@@ -1,4 +1,4 @@
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 import { PRIVATE_CALL_EXECUTOR, type PrivateCallStep } from '../../../protocol/bound/index';
 import type { EvmClient } from '../EvmClient';
 

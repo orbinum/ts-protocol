@@ -7,9 +7,9 @@
  * response did not justify. Every field is checked against the request and the
  * forest geometry; anything off throws {@link InvalidSubtreeRootsError}.
  */
-import { BN254_R } from '../../foundation/crypto/constants';
-import { leHexToBigint } from '../../foundation/encoding/bytes';
-import { isHexOfLength } from '../../foundation/encoding/hex';
+import { BN254_R } from '../../foundation';
+import { leHexToBigint } from '../../foundation';
+import { isHexOfLength } from '../../foundation';
 import { LEAVES_PER_TREE } from '../../protocol/spend/treeIndex';
 import { LEAVES_PER_BLOCK, SUBTREE_LEVEL } from '../../protocol/merkle/localPath';
 import type { RawRpcV2SubtreeRoots } from './types/raw';

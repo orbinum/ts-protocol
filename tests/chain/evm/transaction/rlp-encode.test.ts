@@ -3,7 +3,7 @@
  * format, so a byte off is a transaction no node accepts.
  */
 import { describe, expect, it } from 'vitest';
-import { toHex } from '../../../../src/foundation/encoding/hex';
+import { toHex } from '../../../../src/foundation';
 import { quantityBytes } from '../../../../src/chain/evm/transaction/quantity-bytes';
 import { rlpEncode, type RlpInput } from '../../../../src/chain/evm/transaction/rlp-encode';
 

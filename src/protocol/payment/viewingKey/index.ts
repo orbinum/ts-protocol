@@ -8,7 +8,7 @@
  * secret. The checksum is a typo guard, not authentication.
  */
 import { sha256 } from '@noble/hashes/sha2.js';
-import { fromHex, isHexOfLength, scalarToHex, toHex } from '../../../foundation/encoding/hex';
+import { fromHex, isHexOfLength, scalarToHex, toHex } from '../../../foundation';
 import { ownerPkPoint } from '../owner';
 
 export const VIEWING_KEY_SCHEME = 'orbview1:';

@@ -7,7 +7,7 @@ import {
     decodePrivacyAddress,
     encodePrivacyAddress,
 } from '../../../../src/protocol/payment';
-import { BN254_R } from '../../../../src/foundation/crypto/constants';
+import { BN254_R } from '../../../../src/foundation';
 import { ADDRESS } from '../vectors';
 
 const withChecksum = (body: string) =>

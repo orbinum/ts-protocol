@@ -2,7 +2,7 @@
  * A type-2 transaction's payload, in the order EIP-1559 fixes. Shared by the hash a
  * wallet signs and the serialisation it submits, so the two can never disagree.
  */
-import { fromHex, isHexOfLength } from '../../../foundation/encoding/hex';
+import { fromHex, isHexOfLength } from '../../../foundation';
 import type { Eip1559Transaction } from './eip1559-transaction';
 import { quantityBytes } from './quantity-bytes';
 import type { RlpInput } from './rlp-encode';

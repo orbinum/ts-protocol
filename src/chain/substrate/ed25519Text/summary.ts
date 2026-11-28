@@ -9,7 +9,7 @@
  */
 import { blake2b } from '@noble/hashes/blake2.js';
 import { compactBn, u128, u32 } from '@polkadot-api/substrate-bindings';
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 import { decodePoolProfile } from '../../pallet/nomination-pools/metadata';
 
 /** A call's pallet and function, as the runtime metadata names them. */

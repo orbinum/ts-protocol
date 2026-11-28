@@ -7,7 +7,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { concatBytes } from '@noble/hashes/utils.js';
-import { fromHex, toHex } from '../../../../src/foundation/encoding/hex';
+import { fromHex, toHex } from '../../../../src/foundation';
 import {
     eip191Message,
     TAG_ECDSA_TEXT,

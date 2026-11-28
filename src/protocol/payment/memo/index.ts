@@ -7,11 +7,11 @@
  */
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { BN254_R } from '../../../foundation/crypto/constants';
+import { BN254_R } from '../../../foundation';
 import { packPoint } from '@zk-kit/baby-jubjub';
-import { fastMulBase, fastMulPoint, secretMulPoint } from '../../../foundation/crypto/bjj-fast';
-import { unpackSubgroupViewingKey } from '../../../foundation/crypto/bjj';
-import { bigintTo32Le, bytesToBigintLE } from '../../../foundation/encoding/bytes';
+import { fastMulBase, fastMulPoint, secretMulPoint } from '../../../foundation/crypto/curve';
+import { unpackSubgroupViewingKey } from '../../../foundation';
+import { bigintTo32Le, bytesToBigintLE } from '../../../foundation';
 import { bytesToBjjScalar, ENCRYPTED_MEMO_SIZE } from '../../memo/memoFormat';
 
 const NONCE_SIZE = 12;

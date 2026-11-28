@@ -2,7 +2,7 @@
  * Reading a decoded event's fields as plain values. Events come from a node as PAPI
  * values, polkadot.js codecs or their JSON, by field name or by position.
  */
-import { isHexOfLength } from '../../../foundation/encoding/hex';
+import { isHexOfLength } from '../../../foundation';
 
 /** A decoded field as plain data: codec values serialise through `toJSON`. */
 export function plain(value: unknown): unknown {

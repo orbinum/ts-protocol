@@ -17,7 +17,7 @@ import {
     type BoundAction,
     type PrivateCallRequest,
 } from '../../../src/protocol/bound/index';
-import { toHex } from '../../../src/foundation/encoding/hex';
+import { toHex } from '../../../src/foundation';
 
 const key = (b: number) => new Uint8Array(32).fill(b);
 const target = '0x' + 'aa'.repeat(20);

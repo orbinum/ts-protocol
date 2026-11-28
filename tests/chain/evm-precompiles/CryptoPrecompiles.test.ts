@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { CryptoPrecompiles } from '../../../src/chain/evm/precompiles/CryptoPrecompiles';
 import { PRECOMPILE_ADDR } from '../../../src/chain/evm/precompiles/addresses';
-import { toHex } from '../../../src/foundation/encoding/hex';
+import { toHex } from '../../../src/foundation';
 import type { EvmClient } from '../../../src/chain/evm/EvmClient';
 
 // ─── Mock helpers ─────────────────────────────────────────────────────────────

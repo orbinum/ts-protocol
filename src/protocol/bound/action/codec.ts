@@ -4,7 +4,7 @@
  * and the action read back from a call argument. Each action's fields are its module's.
  */
 import { Variant } from '@polkadot-api/substrate-bindings';
-import { fromHex, toHex } from '../../../foundation/encoding/hex';
+import { fromHex, toHex } from '../../../foundation';
 import { checkBoundAction } from './check';
 import { readVariant } from '../fields/index';
 import { privateCallCodec, privateCallFields, readPrivateCall } from '../privateCall/index';

@@ -3,7 +3,7 @@
  * `node/template/runtime/src/staking/params.rs`. The chain stays the authority:
  * these only spare a person a rejected transaction.
  */
-import { accountIdHexToSs58 } from '../../../foundation/address';
+import { accountIdHexToSs58 } from '../../../foundation';
 import { ORBINUM_PALLET_IDS, palletAccountId } from '../palletAccount';
 
 /** `Perbill` parts in 100 %. */

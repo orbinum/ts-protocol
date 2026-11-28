@@ -14,7 +14,7 @@
  * asserted rather than assumed.
  */
 import { describe, it, expect } from 'vitest';
-import { toBase64, fromBase64 } from '../../../src/foundation/encoding/base64';
+import { toBase64, fromBase64 } from '../../../src/foundation';
 
 const bytes = (...n: number[]) => new Uint8Array(n);
 

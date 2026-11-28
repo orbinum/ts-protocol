@@ -20,7 +20,7 @@
  * wallet skips the ECDH for every TAGGED leaf from `TaggedMemosFromLeaf` on that
  * is not its own. How a tag is derived is custody and lives in the wallet.
  */
-import { BABYJUB_SUBORDER } from '../../foundation/crypto/constants';
+import { BABYJUB_SUBORDER } from '../../foundation';
 
 const NONCE_SIZE = 12;
 const CIPHERTEXT_SIZE = 136;

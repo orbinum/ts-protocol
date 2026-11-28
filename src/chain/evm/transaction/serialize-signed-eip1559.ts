@@ -1,4 +1,4 @@
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 import { concatBytes } from './concat-bytes';
 import { eip1559Fields } from './eip1559-fields';
 import { EIP1559_TRANSACTION_TYPE } from './eip1559-signing-hash';

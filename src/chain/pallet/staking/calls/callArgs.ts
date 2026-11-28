@@ -2,7 +2,7 @@
  * Staking, session and validator-set call arguments in the shape PAPI's
  * metadata-driven API takes, checked before anything is signed.
  */
-import { fromHex, isHexOfLength } from '../../../../foundation/encoding/hex';
+import { fromHex, isHexOfLength } from '../../../../foundation';
 import { MAX_NOMINATIONS, PERBILL } from '../constants';
 import { toSs58 } from '../storage/reads';
 import type { RewardDestination, SessionKeysWithProof, ValidatorPrefs } from '../types/index';

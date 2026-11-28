@@ -5,7 +5,7 @@
  */
 import { blake2b } from '@noble/hashes/blake2.js';
 import { concatBytes as concat } from '@noble/hashes/utils.js';
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 
 /** `OrbinumSignature::Ed25519Text`: the bare text (wallets that sign text as given). */
 export const TAG_ED25519_TEXT = 0x03;

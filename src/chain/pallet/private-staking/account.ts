@@ -4,7 +4,7 @@
  * `"modl" ‖ "orb/pstk" ‖ u32_le(pool_id)` zero-padded to 32 bytes. It is a bound spend's
  * recipient, so the proof names it.
  */
-import { accountIdHexToSs58 } from '../../../foundation/address';
+import { accountIdHexToSs58 } from '../../../foundation';
 import { ORBINUM_PALLET_IDS, palletSubAccountId, palletSubAccountSeed } from '../palletAccount';
 import { assertU32 } from '../staking/calls/callArgs';
 

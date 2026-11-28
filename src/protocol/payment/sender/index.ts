@@ -9,10 +9,10 @@
  */
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { BN254_R } from '../../../foundation/crypto/constants';
-import { secretMulPoint } from '../../../foundation/crypto/bjj-fast';
-import { unpackSubgroupViewingKey } from '../../../foundation/crypto/bjj';
-import { bigintTo32Le, bytesToBigintLE } from '../../../foundation/encoding/bytes';
+import { BN254_R } from '../../../foundation';
+import { secretMulPoint } from '../../../foundation/crypto/curve';
+import { unpackSubgroupViewingKey } from '../../../foundation';
+import { bigintTo32Le, bytesToBigintLE } from '../../../foundation';
 import { bytesToBjjScalar } from '../../memo/memoFormat';
 import type { MemoPlaintext } from '../memo';
 import { ownerPkPoint } from '../owner';

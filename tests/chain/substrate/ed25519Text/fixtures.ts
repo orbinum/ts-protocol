@@ -1,7 +1,7 @@
 /** Shared inputs for the ed25519Text suites. */
 import { readFileSync } from 'node:fs';
 import { compactBn } from '@polkadot-api/substrate-bindings';
-import { toHex } from '../../../../src/foundation/encoding/hex';
+import { toHex } from '../../../../src/foundation';
 import type { CallName, PjsPayload } from '../../../../src/chain/substrate/ed25519Text/index';
 import { textHashFingerprint } from '../../../../src/chain/substrate/ed25519Text/summary';
 

@@ -1,6 +1,6 @@
 /** A note's key or blinding, as a bound action carries it for the note it mints. */
-import { BN254_R } from '../../../foundation/crypto/constants';
-import { bytesToBigintLE } from '../../../foundation/encoding/bytes';
+import { BN254_R } from '../../../foundation';
+import { bytesToBigintLE } from '../../../foundation';
 
 /** A 32-byte field element (owner key or blinding), little-endian. */
 export type FieldKey = Uint8Array;

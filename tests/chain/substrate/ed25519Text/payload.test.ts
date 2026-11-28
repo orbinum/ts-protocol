@@ -1,6 +1,6 @@
 /** The signing payload rebuilt from the pjs JSON must be the bytes the runtime verifies. */
 import { describe, it, expect } from 'vitest';
-import { fromHex, toHex } from '../../../../src/foundation/encoding/hex';
+import { fromHex, toHex } from '../../../../src/foundation';
 import { signingPayload } from '../../../../src/chain/substrate/ed25519Text/payload';
 import { GENESIS, SHORT_PAYLOAD, pjs, remark } from './fixtures';
 

@@ -4,7 +4,7 @@
  * Fetching the logs is the host's (its own RPC and limits); reading one is shared.
  */
 import { Keccak256 } from '@polkadot-api/substrate-bindings';
-import { toHex } from '../../../foundation/encoding/hex';
+import { toHex } from '../../../foundation';
 
 /**
  * `keccak256("PostRequestHandled(bytes32,address)")`: topic 0 of a delivery. Derived,

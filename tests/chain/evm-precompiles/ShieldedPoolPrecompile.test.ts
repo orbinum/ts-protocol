@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { ShieldedPoolPrecompile } from '../../../src/chain/evm/precompiles/ShieldedPoolPrecompile';
 import { buildShieldCalldata } from '../../../src/chain/evm/precompiles/shieldedPoolCalldata';
 import { SP_SEL, PRECOMPILE_ADDR } from '../../../src/chain/evm/precompiles/addresses';
-import { toHex } from '../../../src/foundation/encoding/hex';
+import { toHex } from '../../../src/foundation';
 import type { EvmClient } from '../../../src/chain/evm/EvmClient';
 import type { EvmSigner } from '../../../src/chain/evm/precompiles/types/index';
 import type { ShieldParams } from '../../../src/chain/pallet/shielded-pool/types/index';

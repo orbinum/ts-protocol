@@ -11,7 +11,7 @@
  * address can seal one around a note never submitted. `verifyPayment` adds the
  * amount and the chain.
  */
-import { fromHex, toHex } from '../../../foundation/encoding/hex';
+import { fromHex, toHex } from '../../../foundation';
 import { decodePaymentSlip, openPaymentSlip } from '../../memo/PaymentSlip';
 import { memoSharedSecret } from '../memo';
 import { openNote } from '../note';

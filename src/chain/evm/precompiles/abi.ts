@@ -1,5 +1,5 @@
-import { toHex } from '../../../foundation/encoding/hex';
-import { bigintTo32Be } from '../../../foundation/encoding/bytes';
+import { toHex } from '../../../foundation';
+import { bigintTo32Be } from '../../../foundation';
 import { concat, encodeDynamicParam, encodeStaticParam, STATIC_TYPES } from './helpers';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

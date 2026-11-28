@@ -2,7 +2,7 @@
  * Block fields read straight from raw block bytes: the block time when the
  * `Timestamp.Now` storage read is unavailable, and the Aura slot the author follows from.
  */
-import { fromHex } from '../../foundation/encoding/hex';
+import { fromHex } from '../../foundation';
 
 /**
  * `pallet_timestamp`'s index in the runtime's `construct_runtime!`.

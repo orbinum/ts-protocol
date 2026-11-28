@@ -9,9 +9,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const seen = vi.hoisted(() => ({ fastScalars: [] as bigint[], secretScalars: [] as bigint[] }));
-vi.mock('../../../../src/foundation/crypto/bjj-fast', async (importOriginal) => {
-    const real =
-        await importOriginal<typeof import('../../../../src/foundation/crypto/bjj-fast')>();
+vi.mock('../../../../src/foundation/crypto/curve', async (importOriginal) => {
+    const real = await importOriginal<typeof import('../../../../src/foundation/crypto/curve')>();
     return {
         ...real,
         fastMulPoint: (point: [bigint, bigint], scalar: bigint) => {

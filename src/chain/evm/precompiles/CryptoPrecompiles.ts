@@ -1,5 +1,5 @@
 import type { EvmClient } from '../EvmClient';
-import { fromHex, toHex } from '../../../foundation/encoding/hex';
+import { fromHex, toHex } from '../../../foundation';
 import { PRECOMPILE_ADDR } from './addresses';
 
 /**

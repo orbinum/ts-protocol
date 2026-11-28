@@ -6,8 +6,8 @@
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { addPoint, Base8, mulPointEscalar } from '@zk-kit/baby-jubjub';
-import { BABYJUB_SUBORDER, BN254_R } from '../../../foundation/crypto/constants';
-import { bigintTo32Le, bytesToBigintLE } from '../../../foundation/encoding/bytes';
+import { BABYJUB_SUBORDER, BN254_R } from '../../../foundation';
+import { bigintTo32Le, bytesToBigintLE } from '../../../foundation';
 
 const BJJ_A = 168700n;
 const BJJ_D = 168696n;

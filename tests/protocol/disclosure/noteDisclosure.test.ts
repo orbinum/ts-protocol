@@ -6,7 +6,7 @@ import {
     type NoteDisclosure,
     type NoteDisclosureInput,
 } from '../../../src/protocol/disclosure/noteDisclosure';
-import { BN254_R } from '../../../src/foundation/crypto/constants';
+import { BN254_R } from '../../../src/foundation';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

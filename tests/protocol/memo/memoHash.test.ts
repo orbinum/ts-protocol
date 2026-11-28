@@ -7,8 +7,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { memoHash } from '../../../src/protocol/memo/memoHash';
-import { bigintTo32Le } from '../../../src/foundation/encoding/bytes';
-import { BN254_R } from '../../../src/foundation/crypto/constants';
+import { bigintTo32Le } from '../../../src/foundation';
+import { BN254_R } from '../../../src/foundation';
 
 const hex = (v: bigint) => Buffer.from(bigintTo32Le(v)).toString('hex');
 const memo = (byte: number) => new Uint8Array(180).fill(byte);

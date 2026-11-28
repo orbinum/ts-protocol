@@ -7,7 +7,7 @@ import {
     SHIELDED_POOL_ACCOUNT,
     palletAccountId,
 } from '../../../src/chain/pallet/palletAccount';
-import { isPalletAccount } from '../../../src/foundation/address';
+import { isPalletAccount } from '../../../src/foundation';
 import { privateShareAssetMetadata } from '../../../src/chain/pallet/private-staking/account';
 
 /** `PalletId::into_account_truncating`, spelled out. */

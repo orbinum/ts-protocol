@@ -6,7 +6,7 @@
 import { concatBytes as concat } from '@noble/hashes/utils.js';
 import { compactBn, u32 } from '@polkadot-api/substrate-bindings';
 import type { SignPayload } from 'polkadot-api/pjs-signer';
-import { fromHex } from '../../../foundation/encoding/hex';
+import { fromHex } from '../../../foundation';
 
 export type PjsPayload = Parameters<SignPayload>[0];
 

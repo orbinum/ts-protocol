@@ -9,8 +9,8 @@
  */
 import { MemoFormat } from '../../../../protocol/memo/memoFormat';
 import { boundActionArg } from '../../../../protocol/bound/index';
-import { accountIdHexToSs58 } from '../../../../foundation/address';
-import { toHex } from '../../../../foundation/encoding/hex';
+import { accountIdHexToSs58 } from '../../../../foundation';
+import { toHex } from '../../../../foundation';
 import type {
     BoundSpendParams,
     ClaimFeesParams,

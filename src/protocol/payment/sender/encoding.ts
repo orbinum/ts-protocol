@@ -12,8 +12,8 @@
  *
  * Reading is strict: anything not in canonical form reads as anonymous.
  */
-import { BN254_R } from '../../../foundation/crypto/constants';
-import { bigintTo32Le, bytesToBigintLE } from '../../../foundation/encoding/bytes';
+import { BN254_R } from '../../../foundation';
+import { bigintTo32Le, bytesToBigintLE } from '../../../foundation';
 
 /** Longest pseudonym a payment can carry. */
 export const SENDER_PSEUDONYM_MAX = 24;

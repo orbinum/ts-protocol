@@ -1,6 +1,6 @@
 import { EvmClient } from '../EvmClient';
-import { hexToNumber } from '../../../foundation/encoding/hex';
-import { isEvmAddress } from '../../../foundation/address';
+import { hexToNumber } from '../../../foundation';
+import { isEvmAddress } from '../../../foundation';
 import type {
     EvmAddressInfo,
     EvmBlock,

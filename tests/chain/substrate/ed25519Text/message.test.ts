@@ -1,7 +1,7 @@
 /** The text frames the summary between the chain and a hash of the whole payload. */
 import { describe, it, expect } from 'vitest';
 import { blake2b } from '@noble/hashes/blake2.js';
-import { fromHex, toHex } from '../../../../src/foundation/encoding/hex';
+import { fromHex, toHex } from '../../../../src/foundation';
 import { textMessage, wrapBytes } from '../../../../src/chain/substrate/ed25519Text/message';
 import { GENESIS } from './fixtures';
 

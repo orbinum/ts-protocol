@@ -9,7 +9,7 @@
 import { getDynamicBuilder, getLookupFn } from '@polkadot-api/metadata-builders';
 import { decAnyMetadata, unifyMetadata } from '@polkadot-api/substrate-bindings';
 import { getExtrinsicDecoder } from '@polkadot-api/tx-utils';
-import { fromHex } from '../../foundation/encoding/hex';
+import { fromHex } from '../../foundation';
 import type { RawRuntimeVersion } from './types/raw';
 
 export type DynamicBuilder = ReturnType<typeof getDynamicBuilder>;

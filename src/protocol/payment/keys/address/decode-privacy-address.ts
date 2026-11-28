@@ -1,4 +1,4 @@
-import { scalarToHex, toHex } from '../../../../foundation';
+import { scalarToHex, toHex } from '../../../../foundation/encoding';
 import { decodePaymentAddress } from './decode-payment-address';
 
 /** An `orbpriv3:` address as its two lowercase hex fields, or null under `decodePaymentAddress`'s rules. */

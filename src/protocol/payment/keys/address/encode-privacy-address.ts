@@ -1,4 +1,4 @@
-import { scalarToHex, toHex } from '../../../../foundation';
+import { scalarToHex, toHex } from '../../../../foundation/encoding';
 import { textChecksum } from '../checksum';
 import { PRIVACY_ADDRESS_SCHEME } from './privacy-address-scheme';
 

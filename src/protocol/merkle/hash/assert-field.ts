@@ -1,4 +1,4 @@
-import { BN254_R } from '../../../foundation';
+import { BN254_R } from '../../../foundation/crypto';
 
 /**
  * Throws a `RangeError` unless `value` is a canonical BN254 field element: a value

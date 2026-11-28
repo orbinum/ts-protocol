@@ -1,6 +1,7 @@
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { BABYJUB_SUBORDER, bigintTo32Le, bytesToBigintLE } from '../../../../foundation';
+import { BABYJUB_SUBORDER } from '../../../../foundation/crypto';
+import { bigintTo32Le, bytesToBigintLE } from '../../../../foundation/encoding';
 
 const STEALTH_INFO = new TextEncoder().encode('orbinum-stealth-v1');
 

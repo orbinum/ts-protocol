@@ -1,7 +1,8 @@
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { randomBytes } from '@noble/ciphers/utils.js';
 import { packPoint } from '@zk-kit/baby-jubjub';
-import { bigintTo32Le, bytesToBigintLE, unpackSubgroupViewingKey } from '../../../../foundation';
+import { unpackSubgroupViewingKey } from '../../../../foundation/crypto';
+import { bigintTo32Le, bytesToBigintLE } from '../../../../foundation/encoding';
 import { fastMulBase, secretMulPoint } from '../../../../foundation/crypto/curve';
 import { bytesToBjjScalar } from '../../scalar';
 import { SLIP_EPH_PK_SIZE, SLIP_NONCE_SUFFIX_SIZE } from '../layout';

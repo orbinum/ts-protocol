@@ -1,4 +1,4 @@
-import { fromHex } from '../../../../foundation';
+import { fromHex } from '../../../../foundation/encoding';
 import type { PaymentAddress } from '../../keys';
 import { openNote, proofSharedSecret } from '../../note';
 import { decodePaymentProof } from '../../proof';

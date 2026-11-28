@@ -1,6 +1,7 @@
 import { blake2b } from '@noble/hashes/blake2.js';
 import { Bytes, Vector } from '@polkadot-api/substrate-bindings';
-import { BN254_R, bytesToBigintLE, fromHex } from '../../../foundation';
+import { BN254_R } from '../../../foundation/crypto';
+import { bytesToBigintLE, fromHex } from '../../../foundation/encoding';
 import { encodeBoundAction } from '../action';
 import type { BoundAction } from '../action';
 import { BOUND_SPEND_DOMAIN } from './bound-spend-domain';

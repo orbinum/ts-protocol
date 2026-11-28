@@ -85,7 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   code importing from the package's entries keeps working. Imports that reached
   into `src/` or `dist/` paths do not: the files moved (for example
   `chain/substrate/ed25519Text` is now `chain/substrate/text-signature`, and the
-  staking pallets live under `chain/pallet/staking/{direct,pools,private}`).
+  staking pallets live under `chain/pallet/staking/{direct,pools,private}`). The
+  WASI verifier's source (`wasm/`) follows the same layout.
 - The `privacy_*` and `chain_*` endpoints, the zk-verifier reads and the other
   node reads take any `RpcRequester`, not only a `SubstrateClient`.
 - `EvmExplorer.getTokenInfo` decodes a token's ABI answers with the same

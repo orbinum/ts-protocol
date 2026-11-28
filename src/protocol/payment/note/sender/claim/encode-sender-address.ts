@@ -1,4 +1,5 @@
-import { BN254_R, bytesToBigintLE } from '../../../../../foundation';
+import { BN254_R } from '../../../../../foundation/crypto';
+import { bytesToBigintLE } from '../../../../../foundation/encoding';
 import { SOURCE_PK_LAYOUT } from './source-pk-layout';
 
 /**

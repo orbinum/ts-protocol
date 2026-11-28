@@ -1,4 +1,4 @@
-import { fromHex, isHexOfLength } from '../../../../foundation';
+import { fromHex, isHexOfLength } from '../../../../foundation/encoding';
 
 /**
  * The leaf index a `state_getStorage` answer holds (a SCALE `u32`), null for an

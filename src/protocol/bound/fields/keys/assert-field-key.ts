@@ -1,4 +1,5 @@
-import { BN254_R, bytesToBigintLE } from '../../../../foundation';
+import { BN254_R } from '../../../../foundation/crypto';
+import { bytesToBigintLE } from '../../../../foundation/encoding';
 import type { FieldKey } from './field-key';
 
 /** Throws unless `bytes` is a non-zero canonical field element, as the runtime requires of a key. */

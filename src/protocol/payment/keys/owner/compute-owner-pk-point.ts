@@ -1,5 +1,5 @@
 import { mulPointEscalar } from '@zk-kit/baby-jubjub';
-import { BABYJUB_SUBORDER, BN254_R } from '../../../../foundation';
+import { BABYJUB_SUBORDER, BN254_R } from '../../../../foundation/crypto';
 import { modpow } from './modpow';
 import { sqrtModR } from './sqrt-mod-r';
 

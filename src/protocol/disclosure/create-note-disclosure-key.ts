@@ -1,4 +1,4 @@
-import { base64UrlEncode } from '../../foundation';
+import { base64UrlEncode } from '../../foundation/encoding';
 import { DISCLOSURE_FORMAT } from './disclosure-format';
 import type { DisclosurePayload } from './disclosure-payload';
 import type { NoteDisclosureInput } from './note-disclosure-input';

@@ -1,4 +1,4 @@
-import { base64UrlDecode, fromHex } from '../../../../foundation';
+import { base64UrlDecode, fromHex } from '../../../../foundation/encoding';
 import { MAX_SLIP_TEXT_LENGTH } from './max-slip-text-length';
 import { PAYMENT_SLIP_SCHEME } from './payment-slip-scheme';
 import { slipChecksum } from './slip-checksum';

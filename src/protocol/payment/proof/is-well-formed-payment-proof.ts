@@ -1,4 +1,4 @@
-import { isHexOfLength } from '../../../foundation';
+import { isHexOfLength } from '../../../foundation/encoding';
 import { ENCRYPTED_MEMO_SIZE } from '../../memo/layout';
 import type { PaymentProof } from './payment-proof';
 

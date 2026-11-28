@@ -1,4 +1,4 @@
-import { isEvmAddress } from '../../../../foundation';
+import { isEvmAddress } from '../../../../foundation/address/evm';
 import { assertU128, assertU32, assertU64, U128_MAX } from '../../fields';
 import { privateCallIntrinsicGas } from '../gas';
 import { PRIVATE_CALL_MAX_GAS, PRIVATE_CALL_MAX_INPUT, PRIVATE_CALL_MAX_STEPS } from '../limits';

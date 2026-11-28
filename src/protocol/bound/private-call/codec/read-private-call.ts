@@ -1,4 +1,4 @@
-import { toHex } from '../../../../foundation';
+import { toHex } from '../../../../foundation/encoding';
 import { readAmount, readBytes, readStruct } from '../../fields';
 import type { PrivateCallRequest, PrivateCallStep } from '../types';
 

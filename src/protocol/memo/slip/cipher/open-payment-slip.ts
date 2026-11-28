@@ -1,10 +1,6 @@
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
-import {
-    bigintTo32Le,
-    bytesToBigintLE,
-    isHexOfLength,
-    unpackSubgroupViewingKey,
-} from '../../../../foundation';
+import { unpackSubgroupViewingKey } from '../../../../foundation/crypto';
+import { bigintTo32Le, bytesToBigintLE, isHexOfLength } from '../../../../foundation/encoding';
 import { secretMulPoint } from '../../../../foundation/crypto/curve';
 import { isValidLeafIndex } from '../../../forest';
 import { ENCRYPTED_MEMO_SIZE } from '../../layout';

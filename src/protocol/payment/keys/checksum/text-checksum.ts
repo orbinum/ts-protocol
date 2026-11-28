@@ -1,5 +1,5 @@
 import { sha256 } from '@noble/hashes/sha2.js';
-import { toHex } from '../../../../foundation';
+import { toHex } from '../../../../foundation/encoding';
 
 /**
  * The checksum an `orbpriv3:`, `orbview1:` or `orbproof1:` string ends with: the

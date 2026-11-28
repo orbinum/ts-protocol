@@ -1,5 +1,5 @@
 import { blake2b } from '@noble/hashes/blake2.js';
-import { fromHex, isHexOfLength, toHex } from '../../../../foundation';
+import { fromHex, isHexOfLength, toHex } from '../../../../foundation/encoding';
 import { COMMITMENT_TO_LEAF_INDEX_PREFIX } from './commitment-to-leaf-index-prefix';
 
 /**

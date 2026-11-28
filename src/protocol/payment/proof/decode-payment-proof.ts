@@ -1,4 +1,4 @@
-import { fromHex, toHex } from '../../../foundation';
+import { fromHex, toHex } from '../../../foundation/encoding';
 import { textChecksum } from '../keys';
 import { isWellFormedPaymentProof } from './is-well-formed-payment-proof';
 import type { PaymentProof } from './payment-proof';

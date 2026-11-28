@@ -1,4 +1,4 @@
-import { fromHex, toHex } from '../../../../foundation';
+import { fromHex, toHex } from '../../../../foundation/encoding';
 import { decodePaymentSlip, openPaymentSlip } from '../../../memo/slip';
 import { usableViewingKey } from '../../keys';
 import type { PaymentViewingKey } from '../../keys';

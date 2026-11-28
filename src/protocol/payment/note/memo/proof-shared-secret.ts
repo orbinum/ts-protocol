@@ -1,5 +1,5 @@
 import { packPoint } from '@zk-kit/baby-jubjub';
-import { bigintTo32Le } from '../../../../foundation';
+import { bigintTo32Le } from '../../../../foundation/encoding';
 import { fastMulBase, fastMulPoint } from '../../../../foundation/crypto/curve';
 import { ENCRYPTED_MEMO_SIZE, MEMO_CIPHERTEXT_SIZE, MEMO_NONCE_SIZE } from '../../../memo/layout';
 import { bytesToBjjScalar } from '../../../memo/scalar';

@@ -1,4 +1,4 @@
-import { bytesToBigintLE } from '../../../../../foundation';
+import { bytesToBigintLE } from '../../../../../foundation/encoding';
 import { isValidSenderPseudonym } from './is-valid-sender-pseudonym';
 import { SENDER_PSEUDONYM_MAX } from './sender-pseudonym-max';
 import { SOURCE_PK_LAYOUT } from './source-pk-layout';

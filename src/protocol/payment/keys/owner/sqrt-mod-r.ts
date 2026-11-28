@@ -1,4 +1,4 @@
-import { BN254_R } from '../../../../foundation';
+import { BN254_R } from '../../../../foundation/crypto';
 import { modpow } from './modpow';
 
 /** A square root of `y2` mod BN254 `r` by Tonelli-Shanks, or null for a non-residue. */

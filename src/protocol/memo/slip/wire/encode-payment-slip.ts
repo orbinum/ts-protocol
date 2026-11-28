@@ -1,4 +1,4 @@
-import { base64UrlEncode, toHex } from '../../../../foundation';
+import { base64UrlEncode, toHex } from '../../../../foundation/encoding';
 import { PAYMENT_SLIP_SCHEME } from './payment-slip-scheme';
 import { slipChecksum } from './slip-checksum';
 

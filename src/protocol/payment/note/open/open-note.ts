@@ -1,4 +1,4 @@
-import { bytesToBigintLE } from '../../../../foundation';
+import { bytesToBigintLE } from '../../../../foundation/encoding';
 import { encodePrivacyAddress, isOwnedBy } from '../../keys';
 import { noteCommitment } from '../commitment';
 import { memoViewTagMatches, openMemo } from '../memo';

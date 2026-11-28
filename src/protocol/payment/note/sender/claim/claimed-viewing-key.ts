@@ -1,4 +1,4 @@
-import { bigintTo32Le } from '../../../../../foundation';
+import { bigintTo32Le } from '../../../../../foundation/encoding';
 import { SOURCE_PK_LAYOUT } from './source-pk-layout';
 
 /** The packed viewing key an address claim names, from its sign and the memo's y. */

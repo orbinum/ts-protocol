@@ -1,4 +1,4 @@
-import { BABYJUB_SUBORDER } from '../../../foundation';
+import { BABYJUB_SUBORDER } from '../../../foundation/crypto';
 
 /**
  * 32 bytes as a usable BabyJubJub scalar (big-endian, mod the subgroup order, never

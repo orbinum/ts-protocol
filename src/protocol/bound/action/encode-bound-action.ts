@@ -1,4 +1,4 @@
-import { fromHex } from '../../../foundation';
+import { fromHex } from '../../../foundation/encoding';
 import type { BoundAction } from './bound-action';
 import { boundActionCodec } from './bound-action-codec';
 import { withFieldNames } from './with-field-names';

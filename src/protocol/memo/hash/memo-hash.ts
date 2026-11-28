@@ -1,6 +1,7 @@
 import { blake2b } from '@noble/hashes/blake2.js';
 import { Bytes, Vector } from '@polkadot-api/substrate-bindings';
-import { BN254_R, bytesToBigintLE } from '../../../foundation';
+import { BN254_R } from '../../../foundation/crypto';
+import { bytesToBigintLE } from '../../../foundation/encoding';
 
 const memoList = Vector(Bytes());
 

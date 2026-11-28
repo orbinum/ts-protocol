@@ -1,5 +1,5 @@
 import { sha256 } from '@noble/hashes/sha2.js';
-import { toHex } from '../../../../foundation';
+import { toHex } from '../../../../foundation/encoding';
 import { PAYMENT_SLIP_SCHEME } from './payment-slip-scheme';
 
 /**

@@ -1,4 +1,4 @@
-import { fromHex, isHexOfLength } from '../../../../foundation';
+import { fromHex, isHexOfLength } from '../../../../foundation/encoding';
 
 /**
  * Bytes from a decoded field (hex, bytes, or PAPI's `Binary`/`FixedSizeBinary`),

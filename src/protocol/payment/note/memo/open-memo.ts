@@ -1,5 +1,6 @@
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
-import { BN254_R, bytesToBigintLE } from '../../../../foundation';
+import { BN254_R } from '../../../../foundation/crypto';
+import { bytesToBigintLE } from '../../../../foundation/encoding';
 import { ENCRYPTED_MEMO_SIZE, MEMO_CIPHERTEXT_SIZE, MEMO_NONCE_SIZE } from '../../../memo/layout';
 import { memoEncryptionKey } from './memo-encryption-key';
 import type { MemoPlaintext } from './memo-plaintext';

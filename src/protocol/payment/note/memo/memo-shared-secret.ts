@@ -1,4 +1,5 @@
-import { bigintTo32Le, bytesToBigintLE, unpackSubgroupViewingKey } from '../../../../foundation';
+import { unpackSubgroupViewingKey } from '../../../../foundation/crypto';
+import { bigintTo32Le, bytesToBigintLE } from '../../../../foundation/encoding';
 import { secretMulPoint } from '../../../../foundation/crypto/curve';
 import { ENCRYPTED_MEMO_SIZE, MEMO_CIPHERTEXT_SIZE, MEMO_NONCE_SIZE } from '../../../memo/layout';
 import { bytesToBjjScalar } from '../../../memo/scalar';

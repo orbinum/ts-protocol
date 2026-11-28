@@ -1,9 +1,5 @@
-import {
-    bytesToBigintLE,
-    fromHex,
-    isHexOfLength,
-    unpackSubgroupViewingKey,
-} from '../../../../foundation';
+import { unpackSubgroupViewingKey } from '../../../../foundation/crypto';
+import { bytesToBigintLE, fromHex, isHexOfLength } from '../../../../foundation/encoding';
 import { textChecksum } from '../checksum';
 import { ownerPkPoint } from '../owner';
 import type { PaymentAddress } from './payment-address';

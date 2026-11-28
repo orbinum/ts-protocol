@@ -2,7 +2,10 @@
  * The public parts of the shielded-pool protocol, pure and offline: the memo wire
  * format and payment slip, note disclosure, forest geometry, locally built Merkle
  * paths, bound spends and payment verification. Note construction, ephemerals, key
- * derivation and proving carry the spending key and live in the wallet.
+ * derivation and proving carry the spending key and live in the wallet. This layer
+ * imports `foundation` by its sub-barrels (`encoding`, `crypto`, `address/evm`), never
+ * the whole barrel: the WASI verifier bundles protocol alone, and the address codecs
+ * would drag `@polkadot/util-crypto` into it.
  */
 export {
     BOUND_SPEND_DOMAIN,

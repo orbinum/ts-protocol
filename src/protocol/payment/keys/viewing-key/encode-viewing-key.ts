@@ -1,4 +1,4 @@
-import { scalarToHex, toHex } from '../../../../foundation';
+import { scalarToHex, toHex } from '../../../../foundation/encoding';
 import { textChecksum } from '../checksum';
 import type { PaymentViewingKey } from './payment-viewing-key';
 import { usableViewingKey } from './usable-viewing-key';

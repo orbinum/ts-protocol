@@ -1,4 +1,5 @@
-import { BN254_R, bigintTo32Le } from '../../../../../foundation';
+import { BN254_R } from '../../../../../foundation/crypto';
+import { bigintTo32Le } from '../../../../../foundation/encoding';
 import { isValidSenderPseudonym } from './is-valid-sender-pseudonym';
 import type { SenderClaim } from './sender-claim';
 import { SENDER_PSEUDONYM_MAX } from './sender-pseudonym-max';

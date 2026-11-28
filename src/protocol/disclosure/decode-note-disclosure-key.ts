@@ -1,5 +1,5 @@
 import { poseidon4 } from 'poseidon-lite/poseidon4';
-import { base64UrlDecode } from '../../foundation';
+import { base64UrlDecode } from '../../foundation/encoding';
 import { DISCLOSURE_FORMAT } from './disclosure-format';
 import type { DisclosurePayload } from './disclosure-payload';
 import type { NoteDisclosure } from './note-disclosure';

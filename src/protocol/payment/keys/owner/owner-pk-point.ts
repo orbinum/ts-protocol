@@ -1,4 +1,4 @@
-import { BN254_R } from '../../../../foundation';
+import { BN254_R } from '../../../../foundation/crypto';
 import { computeOwnerPkPoint } from './compute-owner-pk-point';
 
 let lastOwner: { ax: bigint; point: [bigint, bigint] | null } | undefined;

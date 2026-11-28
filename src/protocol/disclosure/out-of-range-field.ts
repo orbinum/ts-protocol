@@ -1,4 +1,4 @@
-import { BN254_R } from '../../foundation';
+import { BN254_R } from '../../foundation/crypto';
 import type { NoteDisclosureInput } from './note-disclosure-input';
 
 const U128_MAX = (1n << 128n) - 1n;

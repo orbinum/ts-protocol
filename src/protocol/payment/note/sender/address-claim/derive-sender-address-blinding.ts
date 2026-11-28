@@ -1,6 +1,7 @@
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { BN254_R, bigintTo32Le, bytesToBigintLE } from '../../../../../foundation';
+import { BN254_R } from '../../../../../foundation/crypto';
+import { bigintTo32Le, bytesToBigintLE } from '../../../../../foundation/encoding';
 import type { SenderAuth } from './sender-auth';
 
 const IDENTITY_BLINDING_DOMAIN = new TextEncoder().encode('orbinum-sender-identity-v1');

@@ -3,17 +3,17 @@ import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator
 import { assertNotSignedSpend } from '../../pallet/shielded-pool/calls/unsignedOnly';
 import { jsonRpcBatch, wsUrlToHttp } from '../../rpc/http';
 import type { JsonRpcCall } from '../../rpc/http';
-import { getBlock } from '../blocks';
 import { RuntimeDecoders } from '../decoders';
 import type { DynamicBuilder, ExtrinsicDecoder } from '../decoders';
-import { queryBlockEvents } from '../events';
 import {
+    getBlock,
     getBlockHash,
     getChainInfo,
     getGenesisHash,
     getHealth,
     getNodeVersion,
-} from '../node-info';
+    queryBlockEvents,
+} from '../reads';
 import type { BlockInfo, ChainInfo, EventRecord, SystemHealth } from '../types';
 import { connectPapi } from './connect-papi';
 import type { SubstrateConnectOptions } from './substrate-connect-options';

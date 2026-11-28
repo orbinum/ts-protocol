@@ -1,4 +1,4 @@
-import { fromHex } from '../../../../foundation';
+import { fromHex } from '../../../../../foundation';
 
 const TIMESTAMP_PALLET = 0x01;
 

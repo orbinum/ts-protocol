@@ -10,7 +10,7 @@
  * one fails a check against the node's root before any path is built from it.
  */
 import { isValidLeafIndex } from '../../../protocol';
-import { mapZkEventData } from '../../substrate/extrinsic/index';
+import { mapZkEventData } from '../../substrate/extrinsic';
 import type { EventRecord } from '../../substrate/types/index';
 import { hash32, integerOf, plain } from '../events/index';
 

@@ -1,4 +1,4 @@
-import type { EventRecord } from '../types';
+import type { EventRecord } from '../../types';
 import { buildDataProxy } from './build-data-proxy';
 
 /**

@@ -1,4 +1,4 @@
-import type { RpcRequester } from '../../rpc';
+import type { RpcRequester } from '../../../rpc';
 import { getBlockHash } from '../node-info';
 
 /** A block hash as given, or the hash of a block number (a number or decimal text). */

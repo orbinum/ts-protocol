@@ -1,7 +1,7 @@
-import { fromHex } from '../../../foundation';
-import type { RpcRequester } from '../../rpc';
-import type { DynamicBuilder } from '../decoders';
-import type { EventRecord } from '../types';
+import { fromHex } from '../../../../foundation';
+import type { RpcRequester } from '../../../rpc';
+import type { DynamicBuilder } from '../../decoders';
+import type { EventRecord } from '../../types';
 import { toEventRecords } from './to-event-records';
 
 /**

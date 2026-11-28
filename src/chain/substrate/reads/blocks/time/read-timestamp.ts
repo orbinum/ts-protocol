@@ -1,6 +1,6 @@
-import { fromHex } from '../../../../foundation';
-import type { RpcRequester } from '../../../rpc';
-import type { DynamicBuilder } from '../../decoders';
+import { fromHex } from '../../../../../foundation';
+import type { RpcRequester } from '../../../../rpc';
+import type { DynamicBuilder } from '../../../decoders';
 
 /** `Timestamp.Now` at `blockHash`, in milliseconds, or null when the read fails or is empty. */
 export async function readTimestamp(

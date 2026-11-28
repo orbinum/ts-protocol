@@ -3,7 +3,7 @@ import {
     auraSlot,
     authorFromSlot,
     timestampFromExtrinsics,
-} from '../../../src/chain/substrate/blocks';
+} from '../../../src/chain/substrate/reads/blocks';
 
 /** `Compact(len) || version || Timestamp(1) || set(0) || Compact<u64>`. */
 const timestampSet = (compact: string) => '0x' + '28' + '04' + '01' + '00' + compact;

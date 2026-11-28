@@ -1,5 +1,5 @@
-import { toHex } from '../../../foundation';
-import type { EventRecord } from '../types';
+import { toHex } from '../../../../foundation';
+import type { EventRecord } from '../../types';
 
 const formatValue = (v: unknown): string => {
     if (v instanceof Uint8Array) return toHex(v);

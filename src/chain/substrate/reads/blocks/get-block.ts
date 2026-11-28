@@ -1,4 +1,4 @@
-import type { BlockInfo, RawBlockHeader } from '../types';
+import type { BlockInfo, RawBlockHeader } from '../../types';
 import { auraSlot, authorFromSlot, readSessionValidators } from './author';
 import type { BlockSource } from './block-source';
 import { resolveBlockHash } from './resolve-block-hash';

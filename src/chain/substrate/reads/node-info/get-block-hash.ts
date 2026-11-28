@@ -1,4 +1,4 @@
-import type { RpcRequester } from '../../rpc';
+import type { RpcRequester } from '../../../rpc';
 
 /** The hash of block `blockNumber`, or null when it does not exist or was pruned. */
 export async function getBlockHash(

@@ -1,6 +1,6 @@
-import { fromHex } from '../../../../foundation';
-import type { RpcRequester } from '../../../rpc';
-import type { DynamicBuilder } from '../../decoders';
+import { fromHex } from '../../../../../foundation';
+import type { RpcRequester } from '../../../../rpc';
+import type { DynamicBuilder } from '../../../decoders';
 
 /** `Session.Validators` at `blockHash`, or none when the read fails. */
 export async function readSessionValidators(

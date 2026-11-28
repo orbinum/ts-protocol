@@ -20,7 +20,7 @@ export { base58 } from '@scure/base';
 export { getSs58AddressInfo } from 'polkadot-api';
 export { getTxCreator as getSubstrateSigner } from 'polkadot-api/tx-creator';
 export type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-export { auraSlot, authorFromSlot, timestampFromExtrinsics } from './blocks';
+export { auraSlot, authorFromSlot, timestampFromExtrinsics } from './reads';
 export { SubstrateClient } from './client';
 export type { SubstrateConnectOptions } from './client';
 export type { DynamicBuilder, ExtrinsicDecoder } from './decoders';
@@ -61,7 +61,8 @@ export type {
     PjsPayload,
     SignEd25519,
 } from './text-signature';
-export * from './extrinsic/index';
+export { mapExtrinsicArgs, mapZkEventData } from './extrinsic';
+export type { FieldGet } from './extrinsic';
 export { guardedMetadataCache } from './metadata-cache';
 export type { MetadataCache } from './metadata-cache';
 export type {

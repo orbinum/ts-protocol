@@ -1,5 +1,5 @@
-import type { RpcRequester } from '../../rpc';
-import type { ChainInfo, RawRuntimeVersion } from '../types';
+import type { RpcRequester } from '../../../rpc';
+import type { ChainInfo, RawRuntimeVersion } from '../../types';
 
 /**
  * The chain's name, spec version, SS58 prefix and token, from `system_chain`,

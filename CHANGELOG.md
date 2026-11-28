@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-11-28
+
 ### Security
 
 - **The sender a proof or slip names is now bound to the chain.** The memo's sender
@@ -85,6 +87,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and amounts above u128. Its validating regex runs in linear time.
 - `formatIntegerGrouped` groups by slicing, in linear time.
 - `formatAmountPlain` keeps the sign of a negative amount.
+- `@orbinum/protocol/internal` exports only what `@orbinum/wallet-sdk` uses:
+  `fastMulBase`, `fastMulPoint`, `secretMulPoint` and `bytesToBjjScalar`.
+  `isInPrimeSubgroup` and `MemoFormat` are no longer exported there; both stay inside
+  the package (the viewing-key checks and the call builders use them).
 
 ### Added
 

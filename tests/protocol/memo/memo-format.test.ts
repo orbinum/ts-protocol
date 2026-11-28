@@ -8,7 +8,7 @@ import {
     MEMO_TAG_SIZE,
     memoFormatOf,
 } from '../../../src/index';
-import { MemoFormat } from '../../../src/internal';
+import { MemoFormat } from '../../../src/protocol/memo/envelope';
 
 /** Tests for memo format constants and memo format byte. */
 const NONCE_SIZE = 12;

@@ -8,7 +8,7 @@ import {
     type SubmitOptions,
     type UnsafeTx,
 } from '../../tx';
-import { formatPercent } from '../../substrate/ed25519Text/summary';
+import { formatPercent } from '../../substrate/text-signature';
 import { readAutoPayout } from './autoPayout';
 import { readIsPoolMember } from '../nomination-pools/storage/reads';
 import { signerAccount } from '../signerAccount';

@@ -3,7 +3,7 @@ import { decodeSessionKeys } from '../../../../src/chain/pallet/staking/sessionK
 import {
     parseTransactionText,
     shieldTextLines,
-} from '../../../../src/chain/substrate/ed25519Text/index';
+} from '../../../../src/chain/substrate/text-signature';
 
 describe('decodeSessionKeys', () => {
     it('splits Aura then GRANDPA, 32 bytes each', () => {

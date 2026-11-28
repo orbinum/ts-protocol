@@ -24,7 +24,7 @@ import {
 } from '../../../src/chain/substrate/extensions';
 
 const textSigner = vi.hoisted(() => vi.fn());
-vi.mock('../../../src/chain/substrate/ed25519Text/index', () => ({
+vi.mock('../../../src/chain/substrate/text-signature', () => ({
     getEd25519TextSigner: textSigner,
 }));
 

@@ -24,7 +24,43 @@ export { auraSlot, authorFromSlot, timestampFromExtrinsics } from './blocks';
 export { SubstrateClient } from './client';
 export type { SubstrateConnectOptions } from './client';
 export type { DynamicBuilder, ExtrinsicDecoder } from './decoders';
-export * from './ed25519Text/index';
+export {
+    assertTextSignable,
+    callNameFrom,
+    callNameIn,
+    ecdsaTextSignPayload,
+    Ed25519TextSignatureError,
+    eip191Message,
+    formatOrb,
+    formatPercent,
+    getEcdsaTextSigner,
+    getEd25519TextSigner,
+    isTextSignable,
+    MAX_LISTED_ACCOUNTS,
+    parseTransactionText,
+    recoverEip191,
+    shieldTextLines,
+    SIGNED_EXTENSIONS,
+    signingPayload,
+    summaryLines,
+    TAG_ECDSA_TEXT,
+    TAG_ED25519_TEXT,
+    TAG_ED25519_WRAPPED_TEXT,
+    textExpiry,
+    textFingerprint,
+    textHashFingerprint,
+    textMessage,
+    textSignPayload,
+    wrapBytes,
+    ZERO_SIZED_EXTENSIONS,
+} from './text-signature';
+export type {
+    CallMetadata,
+    CallName,
+    PersonalSign,
+    PjsPayload,
+    SignEd25519,
+} from './text-signature';
 export * from './extrinsic/index';
 export { guardedMetadataCache } from './metadata-cache';
 export type { MetadataCache } from './metadata-cache';

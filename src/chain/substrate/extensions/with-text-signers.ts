@@ -1,5 +1,5 @@
 import type { InjectedExtension, InjectedPolkadotAccount } from 'polkadot-api/pjs-signer';
-import { getEd25519TextSigner } from '../ed25519Text/index';
+import { getEd25519TextSigner } from '../text-signature';
 
 const ECDSA_EXTENSION =
     'ECDSA extension accounts cannot sign Orbinum transactions; use an sr25519 or ed25519 account, or an EVM wallet';

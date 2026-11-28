@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-11-28
+
 ### Added
 
 - **`@orbinum/protocol/provider`**, a new entry for connecting a dapp to Orbinum
@@ -42,6 +44,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     and `isSwitchChainParams`. Their building blocks (`isPlanckString`,
     `isHexData`, `isHexQuantity`, `isEvmAddressShape`, `isSs58Shape`,
     `isPrivacyAddressShape`) and their bounds are exported too.
+  - Private connections: `orbinum_requestPrivateConnection` connects an origin
+    without sharing any account, `orbinum_privacyAddress` gives the `orbpriv3:`
+    address once the origin holds the `privacy` permission, and
+    `OrbinumConnection` (`none`, `private`, `public`) says how an origin is
+    connected.
+  - The page, reached without `lib.dom`: `getPageWindow()`, `createPageEvent()`,
+    `PageWindow`, `PageEvent` and `PageEventListener`.
 - **EVM signing without a key** (root entry), for a wallet's EVM account:
   - `eip1559SigningHash(tx)` and `serializeSignedEip1559(tx, { r, s, yParity })`
     for type-2 transactions, with `Eip1559Transaction`, `rlpEncode` and
@@ -50,6 +59,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `personalMessageHash(message)` (EIP-191) and `typedDataHash(typedData)`
     (EIP-712 v4), with `encodeTypedDataType`, `typedDataTypeHash` and
     `typedDataStructHash`. Checked against the EIP's `Mail` example.
+- **Functions behind the pallet clients** (root entry), callable with any client:
+  `getAccountBalance` and `transferKeepAlive` (balances); `getAllCircuitVersions`,
+  `getCircuitVersionInfo`, `verificationStats`, `allVerificationStats` and
+  `proofSystem` (zk-verifier). The modules (`BalancesModule`,
+  `ZkVerifierModule`) are now thin facades over them.
+- `privatePartOf(quote, shares, total)`: what `shares` are worth of `total` at the
+  pool's offset price, as `privateShareValue` and the exit rules compute it.
+- `assertSupportedRuntime(substrate)`, the check `OrbinumClient.connect` runs
+  against `MIN_SPEC_VERSION`.
+- `SERVER_BUSY_TEXT`, beside `isServerBusyError` and `SERVER_BUSY_CODE`.
+- Types: `RpcRequester` (anything with `request(method, params)`, which
+  `SubstrateClient` and `EvmClient` are), `SubstrateConnectOptions` (the options
+  of `SubstrateClient.connect`) and `FieldGet` (the field reader of
+  `mapExtrinsicArgs` and `mapZkEventData`).
+
+### Changed
+
+- **The source is reorganised: one responsibility per file.** Every module is a
+  kebab-case file exporting one thing, folders hold at most eight entries and
+  every barrel is enumerated. Classes that did several jobs (the pallet modules,
+  `PrivacyModule`, `ChainModule`, `EvmClient`, `EvmExplorer`, `SubstrateClient`,
+  the precompile bindings) are thin facades over functions, one per file. No
+  name was removed from any entry (`.`, `/browser`, `/internal`, `/provider`):
+  code importing from the package's entries keeps working. Imports that reached
+  into `src/` or `dist/` paths do not: the files moved (for example
+  `chain/substrate/ed25519Text` is now `chain/substrate/text-signature`, and the
+  staking pallets live under `chain/pallet/staking/{direct,pools,private}`).
+- The `privacy_*` and `chain_*` endpoints, the zk-verifier reads and the other
+  node reads take any `RpcRequester`, not only a `SubstrateClient`.
+- `EvmExplorer.getTokenInfo` decodes a token's ABI answers with the same
+  decoders as the `erc` helpers: a malformed `decimals` answer reads as `0`
+  instead of failing the whole call.
+- Concatenating bytes uses `@noble/hashes`' `concatBytes` everywhere, replacing
+  three private copies.
 
 ### Fixed
 

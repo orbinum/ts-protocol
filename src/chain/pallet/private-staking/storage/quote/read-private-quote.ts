@@ -1,5 +1,5 @@
 import type { SubstrateClient } from '../../../../substrate/client';
-import { readPointsToBalance } from '../../../nomination-pools/storage/reads';
+import { readPointsToBalance } from '../../../nomination-pools/storage';
 import { privateMemberAddress } from '../../account';
 import type { PrivatePoolQuote } from '../../types';
 import { readPrivatePool } from '../pool';

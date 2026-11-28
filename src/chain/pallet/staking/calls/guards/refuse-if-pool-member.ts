@@ -1,7 +1,7 @@
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
 import { ProtocolRefusal } from '../../../../refusal';
 import type { SubstrateClient } from '../../../../substrate/client';
-import { readIsPoolMember } from '../../../nomination-pools/storage/reads';
+import { readIsPoolMember } from '../../../nomination-pools/storage';
 import { signerAccount } from '../../../shared';
 
 /** Refuses a `bond` from a nomination-pool member: the chain keeps the two apart (`Restricted`). */

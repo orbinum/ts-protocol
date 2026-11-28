@@ -4,7 +4,7 @@ import {
     readMinJoinBond,
     readPool,
     readPoolsConfig,
-} from '../../nomination-pools/storage/reads';
+} from '../../nomination-pools/storage';
 import { privateMemberAddress } from '../account';
 import {
     readActiveEra,

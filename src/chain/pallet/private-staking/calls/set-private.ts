@@ -4,7 +4,7 @@ import { ProtocolRefusal } from '../../../refusal';
 import type { SubstrateClient } from '../../../substrate/client';
 import { callUnsafeTx, resolveTx, signAndSubmitTx } from '../../../tx';
 import type { SubmitOptions } from '../../../tx';
-import { readPool } from '../../nomination-pools/storage/reads';
+import { readPool } from '../../nomination-pools/storage';
 import { signerAccount } from '../../shared';
 import { assertU32 } from '../../shared';
 import { readPrivatePool } from '../storage';

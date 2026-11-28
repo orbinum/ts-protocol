@@ -1,5 +1,5 @@
 import type { SubstrateClient } from '../../../../substrate/client';
-import { readPoolPendingRewards } from '../../../nomination-pools/storage/reads';
+import { readPoolPendingRewards } from '../../../nomination-pools/storage';
 import { privateStakingReads } from '../private-staking-reads';
 
 /**

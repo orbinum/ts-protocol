@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PrivacyModule } from '../../../src/chain/rpc/PrivacyModule';
+import { PrivacyModule } from '../../../src/chain/rpc';
 import type { SubstrateClient } from '../../../src/chain/substrate/SubstrateClient';
 
 function makeSubstrate(responses: Record<string, unknown>): SubstrateClient {

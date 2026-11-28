@@ -11,7 +11,7 @@ import {
     commitmentLeafIndexKey,
     decodeLeafIndex,
 } from '../../../../src/protocol/payment/verification/finalized-leaf';
-import { PrivacyModule } from '../../../../src/chain/rpc/PrivacyModule';
+import { PrivacyModule } from '../../../../src/chain/rpc';
 import { fromHex, toHex } from '../../../../src';
 
 const twox128 = (text: string) => toHex(xxhashAsU8a(text, 128)).slice(2);

@@ -1,5 +1,5 @@
 import { hexToNumber, hexToBigint } from '../../foundation';
-import { batchResults, postJsonWithRetry } from '../rpc/jsonRpcHttp';
+import { batchResults, postJsonWithRetry } from '../rpc/http';
 
 /** Internal shape of a single JSON-RPC 2.0 response. */
 type JsonRpcResponse<T> = {

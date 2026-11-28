@@ -63,6 +63,7 @@ export {
     verifyPath,
     zeroHash,
 } from './merkle';
+export { isServerBusyError, SERVER_BUSY_CODE, SERVER_BUSY_TEXT } from './node-errors';
 export {
     checkPaymentProof,
     claimedViewingKey,

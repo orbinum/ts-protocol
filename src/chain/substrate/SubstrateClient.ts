@@ -3,7 +3,7 @@ import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator
 import { getWsProvider, WsEvent } from 'polkadot-api/ws';
 import { guardedMetadataCache, type MetadataCache } from './metadataCache';
 import { fromHex } from '../../foundation';
-import { jsonRpcBatch, wsUrlToHttp, type JsonRpcCall } from '../rpc/jsonRpcHttp';
+import { jsonRpcBatch, wsUrlToHttp, type JsonRpcCall } from '../rpc/http';
 import type { ChainInfo, SystemHealth, EventRecord, RawBlockHeader, BlockInfo } from './types';
 import type { RawRuntimeVersion } from './types/raw';
 import { RuntimeDecoders, type DynamicBuilder, type ExtrinsicDecoder } from './runtimeDecoders';

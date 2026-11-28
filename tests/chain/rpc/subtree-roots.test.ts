@@ -3,7 +3,7 @@ import {
     parseSubtreeRoots,
     InvalidSubtreeRootsError,
     MAX_SUBTREE_ROOTS_PER_CALL,
-} from '../../../src/chain/rpc/subtreeRoots';
+} from '../../../src/chain/rpc';
 import { commitmentHexOf } from '../../../src/foundation';
 import { BN254_R } from '../../../src/foundation';
 import type { RawRpcV2SubtreeRoots } from '../../../src/chain/rpc/types/raw';

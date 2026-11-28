@@ -2,13 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
     ConnectionSupersededError,
     OrbinumClientProvider,
-} from '../../../src/chain/client/OrbinumClientProvider';
-import { OrbinumClient } from '../../../src/chain/client/OrbinumClient';
-import type { ConnectionStatus } from '../../../src/chain/client/OrbinumClientProvider';
+} from '../../../src/chain/client/provider';
+import { OrbinumClient } from '../../../src/chain/client/orbinum-client';
+import type { ConnectionStatus } from '../../../src/chain/client/provider';
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────
 
-vi.mock('../../../src/chain/client/OrbinumClient', () => ({
+vi.mock('../../../src/chain/client/orbinum-client', () => ({
     OrbinumClient: {
         connect: vi.fn(),
     },

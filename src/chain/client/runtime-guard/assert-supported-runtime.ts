@@ -1,12 +1,6 @@
-import type { SubstrateClient } from '../substrate/client';
-import type { RawRuntimeVersion } from '../substrate/types';
-
-/**
- * Oldest runtime this SDK reads and encodes for: private staking priced on rewards not
- * compounded yet, the nominator unbonding the runtime works out (`EraPruning.FastUnbond`),
- * bound spends and their signed texts.
- */
-export const MIN_SPEC_VERSION = 25;
+import type { SubstrateClient } from '../../substrate/client';
+import type { RawRuntimeVersion } from '../../substrate/types';
+import { MIN_SPEC_VERSION } from './min-spec-version';
 
 /** Throws unless the node runs `MIN_SPEC_VERSION` or later. */
 export async function assertSupportedRuntime(

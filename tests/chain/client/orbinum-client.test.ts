@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { OrbinumClient } from '../../../src/chain/client/OrbinumClient';
+import { OrbinumClient } from '../../../src/chain/client/orbinum-client';
 import { SubstrateClient } from '../../../src/chain/substrate/client';
 import { EvmClient, EvmExplorer } from '../../../src/chain/evm';
 import { StakingModule } from '../../../src/chain/pallet/staking/direct';

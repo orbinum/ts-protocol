@@ -5,7 +5,7 @@ import {
     type EventFields,
     type EventFieldName,
 } from '../../../src/chain/runtime';
-import { MIN_SPEC_VERSION } from '../../../src/chain/client/runtimeGuard';
+import { MIN_SPEC_VERSION } from '../../../src/chain/client/runtime-guard';
 
 describe('runtime event fields', () => {
     it('are read from a runtime this SDK supports', () => {

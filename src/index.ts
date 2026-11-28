@@ -45,21 +45,7 @@ export { ProtocolRefusal, protocolRefusal } from './chain/refusal';
 export type { RefusalReason, RefusalDetail } from './chain/refusal';
 export { classifyTxError, dispatchErrorPath, extractTxHash, parseModuleError } from './chain/tx';
 export type { TxErrorKind } from './chain/tx';
-export * from './chain/pallet/balances/index';
-export * from './chain/pallet/shielded-pool/index';
-export * from './chain/pallet/staking/index';
-export * from './chain/pallet/nomination-pools/index';
-export * from './chain/pallet/private-staking/index';
-export * from './chain/pallet/private-call/index';
-export * from './chain/pallet/zk-verifier/index';
-export * from './chain/pallet/ismp/index';
-export {
-    ORBINUM_PALLET_IDS,
-    ISMP_TREASURY_ACCOUNT,
-    SHIELDED_POOL_ACCOUNT,
-    palletAccountId,
-    palletSubAccountId,
-} from './chain/pallet/shared';
+export * from './chain/pallet';
 export { toTxResult, feePaidFrom, signAndSubmitTx, transactionFeePaid } from './chain/tx';
 export type { UnsafeTx, UnsafeTxOptions, SubmitOptions } from './chain/tx';
 export type { TxFinalizedPayload } from 'polkadot-api';

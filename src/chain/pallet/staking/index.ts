@@ -1,36 +1,32 @@
-/**
- * Staking for validators and nominators: bonding, nominating, validating, payouts,
- * session keys and leaving the validator set. Amounts are planck (`bigint`), accounts
- * SS58, commissions `Perbill` parts (0..1e9); controllers are deprecated, so the signer
- * is always the stash. Admission tells a client why `staking.validate` would be refused
- * before it signs; the chain stays the authority.
- */
+/** Staking on Orbinum: staking directly (validators and nominators), through a nomination pool, or privately, a pool joined with shielded notes. */
 export {
     CANDIDACY_REJECTIONS,
     candidacyChecklist,
     candidacyRejection,
     changesApplyFrom,
-    firstCandidacyFailure,
-    isBanned,
-    minSelfBond,
-} from './admission';
-export type { CandidacyCheck, CandidacyRejection } from './admission';
-export {
+    claimableEras,
+    decodeSessionKeys,
     ERA_FEE_POOL_ACCOUNT,
     FAST_RUNTIME_OPEN_MODE_MIN_SELF_BOND,
+    firstCandidacyFailure,
     GOVERNANCE_ACCOUNT,
+    isBanned,
+    isLoopbackNodeUrl,
     MAX_NOMINATIONS,
+    minSelfBond,
     OPEN_MODE_MIN_SELF_BOND,
     openModeMinSelfBond,
+    OperatorNode,
+    paidAutomatically,
     PERBILL,
-} from './constants';
-export { claimableEras, paidAutomatically } from './payouts';
-export { decodeSessionKeys, isLoopbackNodeUrl, OperatorNode } from './session';
-export { StakingModule } from './staking-module';
+    StakingModule,
+} from './direct';
 export type {
     Admission,
     AutoPayoutStatus,
     Backer,
+    CandidacyCheck,
+    CandidacyRejection,
     ExposureOverview,
     PendingPayout,
     RewardDestination,
@@ -39,4 +35,78 @@ export type {
     StakingConfig,
     UnlockChunk,
     ValidatorPrefs,
-} from './types';
+} from './direct';
+export {
+    canClaimCommission,
+    claimableCommission,
+    claimCommissionRefusal,
+    decodePoolProfile,
+    effectiveCommission,
+    encodePoolMetadata,
+    isPoolName,
+    isPoolUrl,
+    isPunycodeUrl,
+    isThrottled,
+    NominationPoolsModule,
+    normalizePoolUrl,
+    parsePoolMetadata,
+    POOL_METADATA_MAX_BYTES,
+    POOL_NAME_MAX_BYTES,
+    poolAccounts,
+    poolDepositorMinBond,
+    poolOfBondedAccount,
+    poolProfileRefusal,
+    POOLS_PALLET_ID,
+    poolUnbondCap,
+    setCommissionChangeRateRefusal,
+    setCommissionClaimPermissionRefusal,
+    setCommissionMaxRefusal,
+    setCommissionRefusal,
+    unthrottledFrom,
+    utf8Length,
+} from './pools';
+export type {
+    ClaimPermission,
+    CommissionChangeRate,
+    CommissionClaimPermission,
+    CommissionContext,
+    CommissionRefusal,
+    CreatePoolParams,
+    NewPoolCommission,
+    Pool,
+    PoolBondExtra,
+    PoolCommission,
+    PoolMember,
+    PoolPendingSlash,
+    PoolProfile,
+    PoolProfileRefusal,
+    PoolRoles,
+    PoolRolesUpdate,
+    PoolsConfig,
+    PoolState,
+    PoolSummary,
+    PoolUnbondingChunk,
+} from './pools';
+export {
+    PRIVATE_STAKING_PALLET_ID,
+    privateExitRefusal,
+    privateExitValue,
+    privateMemberAccountId,
+    privateMemberAddress,
+    privateMemberPoolId,
+    privateMinFeeShares,
+    privateOwnedValue,
+    privatePartOf,
+    privateShareAssetMetadata,
+    privateSharesFor,
+    privateShareValue,
+    PrivateStakingModule,
+} from './private';
+export type {
+    PrivateEntryRefusal,
+    PrivateExitRefusal,
+    PrivateExitState,
+    PrivatePool,
+    PrivatePoolQuote,
+    PrivateWindDown,
+} from './private';

@@ -1,5 +1,5 @@
-import type { PoolProfileRefusal } from '../pallet/nomination-pools/metadata';
-import type { CommissionRefusal } from '../pallet/nomination-pools/types/index';
+import type { PoolProfileRefusal } from '../pallet/staking/pools/metadata';
+import type { CommissionRefusal } from '../pallet/staking/pools/types/index';
 
 /** Why the chain would refuse a call: staking, nomination-pool and private-staking reasons. */
 export type RefusalReason =

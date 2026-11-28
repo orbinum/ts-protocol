@@ -1,9 +1,9 @@
 import { SubstrateClient } from '../substrate/client';
 import { EvmClient, EvmExplorer } from '../evm';
 import { ShieldedPoolModule } from '../pallet/shielded-pool';
-import { StakingModule } from '../pallet/staking';
-import { NominationPoolsModule } from '../pallet/nomination-pools';
-import { PrivateStakingModule } from '../pallet/private-staking';
+import { StakingModule } from '../pallet/staking/direct';
+import { NominationPoolsModule } from '../pallet/staking/pools';
+import { PrivateStakingModule } from '../pallet/staking/private';
 import { ChainModule } from '../rpc';
 import { PrivacyModule } from '../rpc';
 import { ZkVerifierModule } from '../pallet/zk-verifier';

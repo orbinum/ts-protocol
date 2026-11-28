@@ -1,5 +1,5 @@
 import { compactBn, u128 } from '@polkadot-api/substrate-bindings';
-import { decodePoolProfile } from '../../../../pallet/nomination-pools/metadata';
+import { decodePoolProfile } from '../../../../pallet/staking/pools/metadata';
 import { accountLines, accountText, withLine } from '../fields';
 import type { Line } from '../fields';
 import { formatOrb, formatUnits } from '../format';

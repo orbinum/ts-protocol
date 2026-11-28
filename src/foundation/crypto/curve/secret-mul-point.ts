@@ -1,4 +1,4 @@
-import { BABYJUB_SUBORDER } from '../field/babyjub-suborder';
+import { BABYJUB_SUBORDER } from '../field';
 import type { AffinePoint } from './affine-point';
 import { BjjPoint } from './bjj-point';
 

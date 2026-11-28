@@ -1,5 +1,5 @@
 import type { PoolProfile } from './pool-profile';
-import { normalizePoolUrl } from './rules/normalize-pool-url';
+import { normalizePoolUrl } from './rules';
 
 /** The text a profile is stored as: `name`, or `name\nurl`. */
 export function poolMetadataText(profile: PoolProfile): string {

@@ -1,6 +1,5 @@
 import { edwards } from '@noble/curves/abstract/edwards.js';
-import { BN254_R } from '../field/bn254-r';
-import { BABYJUB_SUBORDER } from '../field/babyjub-suborder';
+import { BABYJUB_SUBORDER, BN254_R } from '../field';
 
 /**
  * BabyJubJub on @noble/curves, about an order of magnitude faster than @zk-kit's

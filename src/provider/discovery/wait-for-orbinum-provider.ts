@@ -1,5 +1,5 @@
-import type { OrbinumProvider } from '../orbinum/orbinum-provider';
-import { getPageWindow } from '../page/get-page-window';
+import type { OrbinumProvider } from '../orbinum';
+import { getPageWindow } from '../page';
 import { getOrbinumProvider } from './get-orbinum-provider';
 import { ORBINUM_INITIALIZED_EVENT } from './orbinum-initialized-event';
 

@@ -1,8 +1,9 @@
-import { createPageEvent } from '../page/create-page-event';
-import { getPageWindow } from '../page/get-page-window';
-import type { PageEvent } from '../page/page-window';
+import { createPageEvent } from '../page';
+import { getPageWindow } from '../page';
+import type { PageEvent } from '../page';
 import type { Eip6963ProviderDetail } from './eip6963-provider-detail';
-import { EIP6963_ANNOUNCE_PROVIDER, EIP6963_REQUEST_PROVIDER } from './eip6963-events';
+import { EIP6963_ANNOUNCE_PROVIDER } from './eip6963-announce-provider';
+import { EIP6963_REQUEST_PROVIDER } from './eip6963-request-provider';
 import { isEip6963ProviderDetail } from './is-eip6963-provider-detail';
 
 /**

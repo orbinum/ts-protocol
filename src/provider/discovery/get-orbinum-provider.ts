@@ -1,5 +1,5 @@
-import type { OrbinumProvider } from '../orbinum/orbinum-provider';
-import { getPageWindow } from '../page/get-page-window';
+import type { OrbinumProvider } from '../orbinum';
+import { getPageWindow } from '../page';
 
 /**
  * `window.orbinum`, or null when Orbinum Wallet is not on this page (or there is no

@@ -1,6 +1,6 @@
-import type { Eip1193Provider } from '../eip1193/eip1193-provider';
-import { ORBINUM_WALLET_RDNS } from '../eip6963/orbinum-rdns';
-import { requestEip6963Providers } from '../eip6963/request-eip6963-providers';
+import type { Eip1193Provider } from '../eip1193';
+import { ORBINUM_WALLET_RDNS } from '../eip6963';
+import { requestEip6963Providers } from '../eip6963';
 import { getOrbinumProvider } from './get-orbinum-provider';
 
 /**

@@ -5,25 +5,31 @@
  * early; the wallet runs them on everything it receives.
  */
 export {
+    isEthSendTransactionParams,
+    isPersonalSignParams,
+    isSignTypedDataV4Params,
+    isSwitchChainParams,
+} from './eip1193';
+export {
     MAX_PLANCK,
     MAX_SIGN_MESSAGE_BYTES,
     MAX_TRANSACTION_DATA_BYTES,
     MAX_TYPED_DATA_CHARS,
 } from './limits';
-export { isRecord } from './is-record';
-export { isHexData } from './is-hex-data';
-export { isHexQuantity } from './is-hex-quantity';
-export { isPlanckString } from './is-planck-string';
-export { isEvmAddressShape } from './is-evm-address-shape';
-export { isSs58Shape } from './is-ss58-shape';
-export { isPrivacyAddressShape } from './is-privacy-address-shape';
-export { isUtf8Within } from './is-utf8-within';
-export { isOrbinumRequestPermissionsParams } from './is-orbinum-request-permissions-params';
-export { isOrbinumTransferParams } from './is-orbinum-transfer-params';
-export { isOrbinumPrivateTransferParams } from './is-orbinum-private-transfer-params';
-export { isOrbinumPrivateCallParams } from './is-orbinum-private-call-params';
-export { isOrbinumSignMessageParams } from './is-orbinum-sign-message-params';
-export { isEthSendTransactionParams } from './is-eth-send-transaction-params';
-export { isPersonalSignParams } from './is-personal-sign-params';
-export { isSignTypedDataV4Params } from './is-sign-typed-data-v4-params';
-export { isSwitchChainParams } from './is-switch-chain-params';
+export {
+    isOrbinumPrivateCallParams,
+    isOrbinumPrivateTransferParams,
+    isOrbinumRequestPermissionsParams,
+    isOrbinumSignMessageParams,
+    isOrbinumTransferParams,
+} from './orbinum';
+export {
+    isEvmAddressShape,
+    isHexData,
+    isHexQuantity,
+    isPlanckString,
+    isPrivacyAddressShape,
+    isRecord,
+    isSs58Shape,
+    isUtf8Within,
+} from './values';

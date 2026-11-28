@@ -1,15 +1,10 @@
+import type { ProviderRpcErrorShape } from './provider-rpc-error-shape';
+
 /**
  * An error a provider rejects a request with (EIP-1193 `ProviderRpcError`). Dapps
- * switch on `code`; `message` is for logs.
+ * switch on `code`; `message` is for logs; `toShape()` is the plain shape, to send
+ * across a channel.
  */
-
-/** The error as it crosses a message channel: a class does not survive `postMessage`. */
-export interface ProviderRpcErrorShape {
-    code: number;
-    message: string;
-    data?: unknown;
-}
-
 export class ProviderRpcError extends Error implements ProviderRpcErrorShape {
     override readonly name = 'ProviderRpcError';
 
@@ -21,7 +16,6 @@ export class ProviderRpcError extends Error implements ProviderRpcErrorShape {
         super(message);
     }
 
-    /** The plain shape, to send across a channel. */
     toShape(): ProviderRpcErrorShape {
         return this.data === undefined
             ? { code: this.code, message: this.message }

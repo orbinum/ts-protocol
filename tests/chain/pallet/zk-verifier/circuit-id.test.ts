@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CircuitId } from '../../../../src/chain/pallet/zk-verifier/types/circuitId';
+import { CircuitId } from '../../../../src/chain/pallet/zk-verifier';
 
 /**
  * Anti-drift guard: the SDK's CircuitId constants MUST match the node's

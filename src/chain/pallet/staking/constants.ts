@@ -4,7 +4,7 @@
  * these only spare a person a rejected transaction.
  */
 import { accountIdHexToSs58 } from '../../../foundation';
-import { ORBINUM_PALLET_IDS, palletAccountId } from '../palletAccount';
+import { ORBINUM_PALLET_IDS, palletAccountId } from '../shared';
 
 /** `Perbill` parts in 100 %. */
 export const PERBILL = 1_000_000_000;

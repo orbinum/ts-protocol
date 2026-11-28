@@ -6,9 +6,9 @@ import {
     ORBINUM_PALLET_IDS,
     SHIELDED_POOL_ACCOUNT,
     palletAccountId,
-} from '../../../src/chain/pallet/palletAccount';
-import { isPalletAccount } from '../../../src/foundation';
-import { privateShareAssetMetadata } from '../../../src/chain/pallet/private-staking/account';
+} from '../../../../src/chain/pallet/shared';
+import { isPalletAccount } from '../../../../src/foundation';
+import { privateShareAssetMetadata } from '../../../../src/chain/pallet/private-staking/account';
 
 /** `PalletId::into_account_truncating`, spelled out. */
 const modl = (id: string) => {

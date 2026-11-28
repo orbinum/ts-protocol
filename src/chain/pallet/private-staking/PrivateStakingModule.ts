@@ -3,7 +3,7 @@ import type { SubstrateClient } from '../../substrate/client';
 import type { TxResult } from '../../client/types';
 import { callUnsafeTx, resolveTx, signAndSubmitTx, type SubmitOptions } from '../../tx';
 import { ProtocolRefusal } from '../../refusal';
-import { signerAccount } from '../signerAccount';
+import { signerAccount } from '../shared';
 import { assertU32 } from '../staking/calls/callArgs';
 import {
     readIsPoolMember,

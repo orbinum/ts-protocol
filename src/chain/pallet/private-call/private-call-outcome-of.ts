@@ -1,19 +1,8 @@
-/** A private call's outcome, as `PrivateCall.Executed` reports it in the block that ran it. */
-import type { EventRecord } from '../../substrate/types/index';
-import { eventField, hash32, integerOf, plain } from '../events/index';
+import type { EventRecord } from '../../substrate/types';
+import { eventField, hash32, integerOf, plain } from '../shared';
+import type { PrivateCallOutcome } from './private-call-outcome';
 
-/** What a private call's `PrivateCall.Executed` reports. */
-export interface PrivateCallOutcome {
-    /** False when a step failed or too little came back: nothing the steps did remains. */
-    success: boolean;
-    gasUsed: bigint;
-    /** ORB minted to the call's key (what came back, or the amount), or left with the executor. */
-    value: bigint;
-    /** The minted note, lowercase `0x` hex; null when nothing was minted. */
-    commitment: string | null;
-}
-
-/** The first well-formed `PrivateCall.Executed` among `events`, or null. */
+/** The first well-formed `PrivateCall.Executed` among `events`, as the block that ran the call reports it, or null. */
 export function privateCallOutcome(events: readonly EventRecord[]): PrivateCallOutcome | null {
     for (const record of events) {
         const { section, method, data } = record.event ?? {};

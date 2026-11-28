@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ZkVerifierModule } from '../../../../src/chain/pallet/zk-verifier/ZkVerifierModule';
+import { ZkVerifierModule } from '../../../../src/chain/pallet/zk-verifier';
 import type { SubstrateClient } from '../../../../src/chain/substrate/client';
 
 function makeSubstrate(result: unknown): SubstrateClient {

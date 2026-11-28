@@ -12,7 +12,7 @@
 import { isValidLeafIndex } from '../../../protocol';
 import { mapZkEventData } from '../../substrate/extrinsic';
 import type { EventRecord } from '../../substrate/types/index';
-import { hash32, integerOf, plain } from '../events/index';
+import { hash32, integerOf, plain } from '../shared';
 
 function leafIndexOf(value: unknown): number | null {
     const raw = plain(value);

@@ -11,7 +11,7 @@ import {
 import { formatPercent } from '../../substrate/text-signature';
 import { readAutoPayout } from './autoPayout';
 import { readIsPoolMember } from '../nomination-pools/storage/reads';
-import { signerAccount } from '../signerAccount';
+import { signerAccount } from '../shared';
 import {
     amountCallArgs,
     bondCallArgs,

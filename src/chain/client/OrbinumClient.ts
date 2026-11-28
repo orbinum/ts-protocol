@@ -6,7 +6,7 @@ import { NominationPoolsModule } from '../pallet/nomination-pools/NominationPool
 import { PrivateStakingModule } from '../pallet/private-staking/PrivateStakingModule';
 import { ChainModule } from '../rpc';
 import { PrivacyModule } from '../rpc';
-import { ZkVerifierModule } from '../pallet/zk-verifier/ZkVerifierModule';
+import { ZkVerifierModule } from '../pallet/zk-verifier';
 import { IsmpModule } from '../pallet/ismp/IsmpModule';
 import { ShieldedPoolPrecompile } from '../evm';
 import { CryptoPrecompiles } from '../evm';

@@ -5,7 +5,7 @@
  * recipient, so the proof names it.
  */
 import { accountIdHexToSs58 } from '../../../foundation';
-import { ORBINUM_PALLET_IDS, palletSubAccountId, palletSubAccountSeed } from '../palletAccount';
+import { ORBINUM_PALLET_IDS, palletSubAccountId, palletSubAccountSeed } from '../shared';
 import { assertU32 } from '../staking/calls/callArgs';
 
 /** The runtime's `PrivateStakingId`. */

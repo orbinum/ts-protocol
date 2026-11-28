@@ -59,7 +59,7 @@ export {
     SHIELDED_POOL_ACCOUNT,
     palletAccountId,
     palletSubAccountId,
-} from './chain/pallet/palletAccount';
+} from './chain/pallet/shared';
 export { toTxResult, feePaidFrom, signAndSubmitTx, transactionFeePaid } from './chain/tx';
 export type { UnsafeTx, UnsafeTxOptions, SubmitOptions } from './chain/tx';
 export type { TxFinalizedPayload } from 'polkadot-api';

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BalancesModule } from '../../../../src/chain/pallet/balances/BalancesModule';
+import { BalancesModule } from '../../../../src/chain/pallet/balances';
 
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 

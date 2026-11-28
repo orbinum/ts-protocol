@@ -1,6 +1,5 @@
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-import { accountIdHexToSs58 } from '../../foundation';
-import { toHex } from '../../foundation';
+import { accountIdHexToSs58, toHex } from '../../../foundation';
 
 /**
  * The signer's account in SS58, or null when its public key is not an account id (a raw

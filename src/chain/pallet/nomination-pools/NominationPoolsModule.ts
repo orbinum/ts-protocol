@@ -8,7 +8,7 @@ import {
     readNominationTargets,
     readNonCandidates,
 } from '../staking/storage/reads';
-import { signerAccount } from '../signerAccount';
+import { signerAccount } from '../shared';
 import {
     adjustPoolDepositCallArgs,
     applySlashCallArgs,

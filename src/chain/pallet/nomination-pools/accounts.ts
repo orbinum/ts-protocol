@@ -5,7 +5,7 @@
  * runtime's `PoolsPalletId`; pass the `NominationPools.PalletId` constant to follow it.
  */
 import { accountIdHexToSs58 } from '../../../foundation';
-import { ORBINUM_PALLET_IDS, palletSubAccountId, palletSubAccountSeed } from '../palletAccount';
+import { ORBINUM_PALLET_IDS, palletSubAccountId, palletSubAccountSeed } from '../shared';
 import { assertU32 } from '../staking/calls/callArgs';
 
 /** The runtime's `PoolsPalletId`. */

@@ -7,6 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The sender a proof or slip names is now bound to the chain.** The memo's sender
+  field is not part of the note commitment, so anyone holding a proof (or the
+  recipient's viewing key) could re-encrypt the memo under another sender name and
+  `checkPaymentProof` would still accept it. `verifyPaymentProof` and `verifyPayment`
+  now compare the memo they carry with `ShieldedPool.CommitmentMemos`, which the
+  runtime writes once, as the spender's proof bound it (`memo_hash`). A rewritten
+  proof is `invalid-proof`; a rewritten slip is `not-accepted`. `checkPaymentProof`
+  (offline) documents that its `sender` is unverified.
+- Node answers are checked before they are believed:
+  - Merkle proofs need a valid leaf index, the leaf's tree id, depth 20, canonical
+    32-byte siblings and root.
+  - `getMerkleProofByCommitment` verifies that the path takes the commitment to the
+    root.
+  - `getMerkleProof` checks that the answer is for the index asked.
+  - Nullifier status needs a boolean `is_spent` and the echoed nullifier.
+  - `sendRawTransaction` checks the returned hash against `keccak256(raw)`.
+  - `waitForReceipt` accepts only `status: 0x1` for the same `transactionHash`.
+  - A JSON-RPC batch that answers an id twice is refused.
+- Stricter dapp-facing guards in `@orbinum/protocol/provider`:
+  - `eth_sendTransaction` accepts only the fields of `EthTransactionRequest`, plus
+    `type` `0x0`/`0x2`.
+  - Quantities must be canonical (`0x0`, no leading zeros).
+  - `personal_sign` is limited to 16 KiB once decoded.
+  - Typed data sent as an object is serialised, measured and re-read, so getters,
+    cycles and oversized objects are refused.
+  - A sparse private-call `steps` array is refused.
+  - EIP-6963 keeps the first announcement per uuid, as a frozen copy. When several
+    announcements claim Orbinum's `rdns`, only the one that is
+    `window.orbinum.ethereum` is used.
+  - Discovery and `providerRpcErrorOf` survive throwing getters.
+  - `waitForOrbinumProvider` keeps waiting after an initialized event with no
+    provider behind it.
+- EIP-712 hashing refuses members that the types do not declare, in the message or
+  the domain, and integer strings longer than 256 bits.
+- EIP-1559 fields are bounded:
+  - chain id positive and 64-bit;
+  - nonce and gas 64-bit;
+  - fees and value 256-bit.
+- `secretMulPoint` refuses a point off the curve, the identity, or a point outside the
+  prime subgroup. `fastMulPoint` refuses a point off the curve.
+- `verifyPath` refuses a leaf, sibling or root outside `[0, r)`.
+- `decodeBoundAction` reads pool ids and deadlines only from integers or decimal text.
+  It no longer coerces values with `Number`, so `''`, `true` and `'0x3'` are refused.
+  Amounts are capped at 39 digits.
+- `isOrWrapsUnsignedOnlyCall` refuses a call nested deeper than it inspects.
+- Shielded-pool leaf indices are read from text only as decimal digits.
+- Optional `expectedGenesis` for `getEd25519TextSigner` and `getEcdsaTextSigner`. A
+  transaction a node built for another chain is refused before signing.
+- Connection errors name only the node's scheme and host (`urlOrigin`), never a path,
+  query or credentials.
+
+### Changed
+
+- **`verifyPayment` answers one `not-accepted`** for every refusal of the slip itself:
+  not sealed to this key, not this owner's note, another asset or amount, or a memo
+  other than the chain's. It replaces `not-for-you`, `wrong-asset` and
+  `wrong-amount`, so a probing sender learns nothing.
+- **`NoteTreeLookup` requires `getCommitmentMemo(commitmentHex, finality)`**.
+  `client.privacy` provides it through the new `PrivacyModule.getCommitmentMemo` and
+  `getCommitmentMemo`.
+- `orbinum-verify.wasm` also returns `memoStorageKey` and `memoStorageValue`. The
+  host reads the key at the finalized head and requires an exact match.
+- `isEvmAddress` validates the EIP-55 checksum of a mixed-case address
+  (`hasValidEvmChecksum`).
+- `isSubstrateAddress` and `substrateSs58ToAccountIdHex` take an optional
+  `ss58Prefix` and refuse addresses of other networks when it is given.
+- `hexToNumber` requires the `0x` prefix.
+- `leHexToBigint` requires exactly 32 bytes.
+- `fromBase64` and `base64UrlDecode` accept only canonical encodings. The WASI
+  `atob` polyfill treats `=` as padding only when the length is a multiple of four,
+  as WHATWG does.
+- `isHexOfLength` matches nothing for a non-integer length.
+- `parseAmount` refuses input longer than 100 characters, `decimals` outside 0–38,
+  and amounts above u128. Its validating regex runs in linear time.
+- `formatIntegerGrouped` groups by slicing, in linear time.
+- `formatAmountPlain` keeps the sign of a negative amount.
+
+### Added
+
+- `COMMITMENT_MEMOS_PREFIX`, `commitmentMemoKey`, `encodeCommitmentMemo`,
+  `decodeCommitmentMemo`, `getCommitmentMemo`, `hasValidEvmChecksum` and `urlOrigin`.
+- Dev dependency `@vitest/coverage-v8`, for coverage reports.
+
 ## [0.21.0] - 2026-11-28
 
 ### Added

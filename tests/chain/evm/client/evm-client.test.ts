@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { keccak_256 } from '@noble/hashes/sha3.js';
 import { EvmClient } from '../../../../src/chain/evm';
+import { waitForReceipt } from '../../../../src/chain/evm/client/receipt';
+import { fromHex, toHex } from '../../../../src/foundation';
 
 /**
  * Tests for `EvmClient`: `getChainId`, `getBalance`, `getBlockNumber`,
@@ -91,11 +94,18 @@ describe('EvmClient.getGasPrice', () => {
 });
 
 describe('EvmClient.sendRawTransaction', () => {
-    it('returns the transaction hash', async () => {
-        const txHash = '0xdeadbeef01234567';
-        mockFetchOk(txHash);
-        expect(await new EvmClient('http://localhost').sendRawTransaction('0xsignedtx')).toBe(
-            txHash
+    const raw = '0x02f86b2a';
+    const hash = toHex(keccak_256(fromHex(raw)));
+
+    it('returns the transaction hash, the keccak-256 of the bytes sent', async () => {
+        mockFetchOk(hash.toUpperCase().replace('0X', '0x'));
+        expect(await new EvmClient('http://localhost').sendRawTransaction(raw)).toBe(hash);
+    });
+
+    it('refuses a node that answers another hash', async () => {
+        mockFetchOk('0x' + '11'.repeat(32));
+        await expect(new EvmClient('http://localhost').sendRawTransaction(raw)).rejects.toThrow(
+            /another hash/
         );
     });
 });
@@ -445,7 +455,12 @@ describe('EvmClient.waitForReceipt timeout handling', () => {
         mockFetchByMethod({
             eth_getTransactionReceipt: () =>
                 ++receiptPolls > 15
-                    ? { status: '0x1', blockHash: '0x1', blockNumber: '0x2' }
+                    ? {
+                          status: '0x1',
+                          transactionHash: '0xABC',
+                          blockHash: '0x1',
+                          blockNumber: '0x2',
+                      }
                     : null,
             eth_getTransactionByHash: () => ({ hash: '0xabc' }),
         });
@@ -562,5 +577,30 @@ describe('EvmClient.waitForReceipt stranded-tx detection', () => {
         mockStrandedScenario(false);
         const err = await runToHardCap(new EvmClient('http://node'));
         expect(err?.message).toMatch(/still pending/);
+    });
+});
+
+describe('waitForReceipt believes only an explicit success for the transaction asked about', () => {
+    const source = (receipt: Record<string, unknown>) => ({
+        request: vi.fn(),
+        getTransactionReceipt: vi.fn(async () => receipt),
+        getTransactionByHash: vi.fn(async () => null),
+    });
+
+    it('refuses a receipt for another transaction, or with no hash', async () => {
+        await expect(
+            waitForReceipt(source({ status: '0x1', transactionHash: '0xdef' }), '0xabc')
+        ).rejects.toThrow(/another transaction/);
+        await expect(waitForReceipt(source({ status: '0x1' }), '0xabc')).rejects.toThrow(
+            /another transaction/
+        );
+    });
+
+    it('refuses a status that is neither 0x0 nor 0x1', async () => {
+        for (const status of [undefined, '0x2', '1', true]) {
+            await expect(
+                waitForReceipt(source({ status, transactionHash: '0xabc' }), '0xabc')
+            ).rejects.toThrow(/unknown status/);
+        }
     });
 });

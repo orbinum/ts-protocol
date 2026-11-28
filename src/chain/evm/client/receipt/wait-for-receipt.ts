@@ -5,7 +5,8 @@ import type { WaitForReceiptOptions } from './wait-for-receipt-options';
 
 /**
  * Polls for a transaction's receipt until it is mined, and throws if it reverted
- * (`status == 0x0`). Past the soft deadline the pool is asked: a transaction it no
+ * (`status == 0x0`), if the receipt names another transaction, or if its status is
+ * anything but `0x1`: only an explicit success counts as one. Past the soft deadline the pool is asked: a transaction it no
  * longer knows is dropped (safe to retry); one it still knows gets more time, up to
  * four times the timeout, then a "still pending" error (it may confirm later, so a
  * caller must NOT blindly retry). A failed lookup never reads as dropped, and a
@@ -23,10 +24,19 @@ export async function waitForReceipt(
     while (Date.now() < deadline) {
         const receipt = await evm.getTransactionReceipt(txHash);
         if (receipt !== null) {
+            const answered = receipt['transactionHash'];
+            if (typeof answered !== 'string' || answered.toLowerCase() !== txHash.toLowerCase()) {
+                throw new Error(`Receipt for another transaction than ${txHash}`);
+            }
             if (receipt['status'] === '0x0') {
                 throw new Error(
                     `Transaction reverted on-chain: ${txHash}${await revertDetail(evm, txHash, receipt)}` +
                         ` | receipt: ${JSON.stringify(receipt)}`
+                );
+            }
+            if (receipt['status'] !== '0x1') {
+                throw new Error(
+                    `Receipt with an unknown status for ${txHash}: ${String(receipt['status'])}`
                 );
             }
             return receipt;

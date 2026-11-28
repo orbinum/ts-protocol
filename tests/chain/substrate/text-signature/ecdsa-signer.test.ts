@@ -130,6 +130,28 @@ describe('ecdsaTextSignPayload', () => {
         expect(sign).not.toHaveBeenCalled();
     });
 
+    it('given an expected genesis, signs only for that chain, unsigned otherwise', async () => {
+        const sign = vi.fn(personalSign(ECDSA.privateKey));
+        await expect(
+            ecdsaTextSignPayload(
+                '0x',
+                ECDSA.address,
+                sign,
+                GENESIS.toUpperCase().replace('0X', '0x')
+            )(pjs(remark('a')))
+        ).resolves.toHaveProperty('signature');
+        sign.mockClear();
+        await expect(
+            ecdsaTextSignPayload(
+                '0x',
+                ECDSA.address,
+                sign,
+                '0x' + '00'.repeat(32)
+            )(pjs(remark('a')))
+        ).rejects.toThrow(/another chain/);
+        expect(sign).not.toHaveBeenCalled();
+    });
+
     it('refuses an address that is not 0x-prefixed', () => {
         expect(recoverEip191(new Uint8Array(65), utf8('x'), ECDSA.address.slice(2))).toBeNull();
     });

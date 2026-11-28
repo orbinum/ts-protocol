@@ -17,6 +17,17 @@ describe('isOrWrapsUnsignedOnlyCall', () => {
         expect(isOrWrapsUnsignedOnlyCall(call('ShieldedPool', 'bound_spend'))).toBe(true);
     });
 
+    it('refuses a call nested too deep to inspect, and passes a shallow harmless one', () => {
+        let deep: unknown = call('Balances', 'transfer');
+        for (let i = 0; i < 20; i++) deep = call('Utility', 'batch', { calls: [deep] });
+        expect(isOrWrapsUnsignedOnlyCall(deep)).toBe(true);
+        expect(
+            isOrWrapsUnsignedOnlyCall(
+                call('Utility', 'batch', { calls: [call('Balances', 'transfer')] })
+            )
+        ).toBe(false);
+    });
+
     it('matches a spend nested in a batch or a proxy', () => {
         const batch = call('Utility', 'batch_all', {
             calls: [call('Balances', 'transfer'), call('ShieldedPool', 'unshield')],

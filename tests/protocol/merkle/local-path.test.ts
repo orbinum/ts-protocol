@@ -189,6 +189,23 @@ describe('verifyPath', () => {
         bad[7] = bad[7]! + 1n;
         expect(verifyPath(leaves[65]!, 65, bad, ref.root)).toBe(false);
     });
+
+    it('refuses a leaf, sibling or root outside [0, r), or not a bigint', () => {
+        const leaves = leavesOf(70);
+        const ref = referenceTree(leaves);
+        const path = ref.path(65);
+        const R = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+        expect(verifyPath(leaves[65]!, 65, path, ref.root)).toBe(true);
+        expect(verifyPath(leaves[65]! + R, 65, path, ref.root)).toBe(false);
+        expect(verifyPath(leaves[65]!, 65, path, ref.root + R)).toBe(false);
+        expect(verifyPath(leaves[65]!, 65, path, -1n)).toBe(false);
+        const shifted = path.slice();
+        shifted[3] = shifted[3]! + R;
+        expect(verifyPath(leaves[65]!, 65, shifted, ref.root)).toBe(false);
+        const holed = path.slice() as unknown[];
+        holed[4] = Number(path[4]! % 1000n);
+        expect(verifyPath(leaves[65]!, 65, holed as bigint[], ref.root)).toBe(false);
+    });
 });
 
 const R = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;

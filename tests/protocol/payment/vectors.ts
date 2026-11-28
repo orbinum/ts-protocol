@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fromHex } from '../../../src';
+import { decodePaymentProof } from '../../../src/protocol';
 import type { PaymentViewingKey } from '../../../src/protocol';
+import { openSlipPayment } from '../../../src/protocol/payment/verification/read';
 
 /**
  * Reference vectors: real notes built the way a private transfer builds them
@@ -66,3 +68,18 @@ export const proofVector = (name: string): ProofVector => {
     if (!found) throw new Error(`no proof vector ${name}`);
     return found;
 };
+
+const CHAIN_MEMOS = new Map<string, string>([
+    ...VECTORS.flatMap((v) => {
+        const read = openSlipPayment(v.slip, KEY);
+        return read ? [[read.payment.commitmentHex, read.encryptedMemo] as const] : [];
+    }),
+    ...PROOF_VECTORS.flatMap((v) => {
+        const proof = decodePaymentProof(v.proof);
+        return proof ? [[proof.commitmentHex.toLowerCase(), proof.encryptedMemo] as const] : [];
+    }),
+]);
+
+/** The memo an honest chain stored with each vector's note: what `getCommitmentMemo` answers. */
+export const chainMemo = async (commitmentHex: string): Promise<string | null> =>
+    CHAIN_MEMOS.get(commitmentHex.toLowerCase()) ?? null;

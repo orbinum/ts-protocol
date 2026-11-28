@@ -1,3 +1,4 @@
+import { urlOrigin } from '../../../foundation';
 import { OrbinumClient } from '../orbinum-client';
 import { connectConfigOf } from './connect-config-of';
 import { ConnectionSupersededError } from './connection-superseded-error';
@@ -111,7 +112,7 @@ export class OrbinumClientProvider {
                 () =>
                     reject(
                         new Error(
-                            `Node unavailable — could not connect to ${this.config.substrateWs} within ${connectTimeoutMs / 1000}s`
+                            `Node unavailable — could not connect to ${urlOrigin(this.config.substrateWs)} within ${connectTimeoutMs / 1000}s`
                         )
                     ),
                 connectTimeoutMs

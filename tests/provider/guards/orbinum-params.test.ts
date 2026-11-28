@@ -83,6 +83,14 @@ describe('isOrbinumPrivateCallParams', () => {
             false
         );
     });
+
+    it('refuses a sparse steps array, whose holes every() would skip', () => {
+        const sparse: unknown[] = [step];
+        sparse.length = 3;
+        expect(isOrbinumPrivateCallParams({ steps: sparse, amount: '10', minReturn: '0' })).toBe(
+            false
+        );
+    });
 });
 
 describe('isOrbinumSignMessageParams / isOrbinumRequestPermissionsParams', () => {

@@ -84,6 +84,28 @@ describe('EIP-712', () => {
         expect(() => typedDataHash({ ...MAIL, primaryType: 'Nope' })).toThrow('Nope');
     });
 
+    it('refuses a member the types do not declare, in the message or the domain', () => {
+        const extraMessage = { ...MAIL, message: { ...MAIL.message, amount: '1000000' } };
+        expect(() => typedDataHash(extraMessage)).toThrow('"amount" is not a member of Mail');
+        const nested = {
+            ...MAIL,
+            message: { ...MAIL.message, to: { ...(MAIL.message['to'] as object), admin: true } },
+        };
+        expect(() => typedDataHash(nested)).toThrow('"admin" is not a member of Person');
+        const { EIP712Domain: _omitted, ...types } = MAIL.types;
+        const extraDomain = { ...MAIL, types, domain: { ...MAIL.domain, spender: '0x00' } };
+        expect(() => typedDataHash(extraDomain)).toThrow(
+            '"spender" is not a member of EIP712Domain'
+        );
+    });
+
+    it('refuses an integer string too long for any uint256', () => {
+        const huge = { ...MAIL, domain: { ...MAIL.domain, chainId: '1'.repeat(79) } };
+        expect(() => typedDataHash(huge)).toThrow('typedData.domain.chainId');
+        const hex = { ...MAIL, domain: { ...MAIL.domain, chainId: '0x' + 'f'.repeat(65) } };
+        expect(() => typedDataHash(hex)).toThrow('typedData.domain.chainId');
+    });
+
     it('hashes arrays and fixed bytes', () => {
         const types = {
             Batch: [

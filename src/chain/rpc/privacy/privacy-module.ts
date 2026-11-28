@@ -5,6 +5,8 @@ import type {
     RpcV2PoolStats,
     RpcV2SubtreeRoots,
 } from '../types';
+import type { Finality } from '../../../protocol/payment/verification';
+import { getCommitmentMemo } from './get-commitment-memo';
 import { getFinalizedLeafIndex } from './get-finalized-leaf-index';
 import { getMerkleRoot } from './get-merkle-root';
 import { getNullifierStatus } from './get-nullifier-status';
@@ -30,6 +32,13 @@ export class PrivacyModule {
 
     getFinalizedLeafIndex(commitmentHex: string): Promise<number | null> {
         return getFinalizedLeafIndex(this.node, commitmentHex);
+    }
+
+    getCommitmentMemo(
+        commitmentHex: string,
+        finality: Finality = 'finalized'
+    ): Promise<string | null> {
+        return getCommitmentMemo(this.node, commitmentHex, finality);
     }
 
     getSubtreeRoots(treeId: number, start: number, count: number): Promise<RpcV2SubtreeRoots> {

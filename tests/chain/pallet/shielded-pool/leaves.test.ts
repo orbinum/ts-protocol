@@ -83,6 +83,22 @@ describe('insertedLeaves', () => {
         expect(leaves.size).toBe(0);
     });
 
+    it('reads a leaf index from text only as decimal digits, and skips a record with no method', () => {
+        const leaves = insertedLeaves([
+            ev('shieldedPool', 'Shielded', { commitment: C(1), leaf_index: '' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(2), leaf_index: '0x10' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(3), leaf_index: ' 7 ' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(4), leaf_index: 1n << 40n }),
+            ev('shieldedPool', 'Shielded', { commitment: C(5), leaf_index: '42' }),
+            ev('shieldedPool', 'Shielded', { commitment: C(6), leaf_index: 43n }),
+            { phase: {}, event: { section: 'shieldedPool', data: {} } } as unknown as EventRecord,
+        ]);
+        expect([...leaves]).toEqual([
+            [C(5), 42],
+            [C(6), 43],
+        ]);
+    });
+
     it('a repeated commitment keeps its first leaf', () => {
         const leaves = insertedLeaves([
             ev('shieldedPool', 'Shielded', { commitment: C(1), leaf_index: 4 }),

@@ -1,5 +1,6 @@
 import { createClient, type PolkadotClient } from 'polkadot-api';
 import { getWsProvider, WsEvent } from 'polkadot-api/ws';
+import { urlOrigin } from '../../../foundation';
 import { guardedMetadataCache } from '../metadata-cache';
 import type { SubstrateConnectOptions } from './substrate-connect-options';
 
@@ -36,7 +37,10 @@ export async function connectPapi(
             papi._request('system_name', []),
             new Promise<never>((_, reject) => {
                 timer = setTimeout(
-                    () => reject(new Error(`Connection timeout (${timeoutMs}ms) to ${wsUrl}`)),
+                    () =>
+                        reject(
+                            new Error(`Connection timeout (${timeoutMs}ms) to ${urlOrigin(wsUrl)}`)
+                        ),
                     timeoutMs
                 );
             }),

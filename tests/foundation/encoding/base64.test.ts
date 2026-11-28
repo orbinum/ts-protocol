@@ -101,7 +101,16 @@ describe('portability', () => {
 
 describe('malformed input', () => {
     it('rejects a character outside the alphabet', () => {
-        expect(() => fromBase64('Zm9v!')).toThrow(/Invalid base64 character/);
+        expect(() => fromBase64('Zm9v!A')).toThrow(/Invalid base64 character/);
+    });
+
+    it('refuses non-canonical spellings: a dangling character, set unused bits, bad padding', () => {
+        expect(() => fromBase64('Zm9vY')).toThrow(/length/);
+        expect(() => fromBase64('Zh==')).toThrow(/unused bits/);
+        expect(() => fromBase64('Zg==Zg==')).toThrow(/padding/);
+        expect(() => fromBase64('Zg=')).toThrow(/padding/);
+        expect(() => fromBase64('Zg===')).toThrow(/padding/);
+        expect(fromBase64('Zg')).toEqual(bytes(0x66));
     });
 
     it('tolerates whitespace, which transit sometimes inserts', () => {

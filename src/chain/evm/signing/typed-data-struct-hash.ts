@@ -13,7 +13,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const integerOf = (value: unknown, where: string): bigint => {
     if (typeof value === 'bigint') return value;
     if (typeof value === 'number' && Number.isSafeInteger(value)) return BigInt(value);
-    if (typeof value === 'string' && /^(-?\d+|0x[0-9a-fA-F]+)$/.test(value)) return BigInt(value);
+    if (typeof value === 'string' && /^(-?\d{1,78}|0x[0-9a-fA-F]{1,64})$/.test(value)) {
+        return BigInt(value);
+    }
     throw new Error(`${where}: expected an integer (number, decimal or 0x string)`);
 };
 
@@ -93,7 +95,9 @@ const encodeValue = (type: string, value: unknown, types: Types, where: string):
 /**
  * EIP-712 `hashStruct(type, value)` = `keccak256(typeHash ‖ encodeData(value))`, every
  * member encoded to one 32-byte word; a negative integer in two's complement over the
- * whole word, as the ABI encodes it. `where` names the value in errors.
+ * whole word, as the ABI encodes it. A member `type` does not declare throws, rather
+ * than being left out of the hash: a wallet would show the person a field the
+ * signature does not cover. `where` names the value in errors.
  */
 export function typedDataStructHash(
     type: string,
@@ -104,6 +108,9 @@ export function typedDataStructHash(
     const fields = types[type];
     if (fields === undefined) throw new Error(`${where}: no struct named "${type}"`);
     if (!isRecord(value)) throw new Error(`${where}: expected an object for ${type}`);
+    const declared = new Set(fields.map((field) => field.name));
+    const extra = Object.keys(value).find((key) => !declared.has(key));
+    if (extra !== undefined) throw new Error(`${where}: "${extra}" is not a member of ${type}`);
     const words = fields.map((field) =>
         encodeValue(field.type, value[field.name], types, `${where}.${field.name}`)
     );

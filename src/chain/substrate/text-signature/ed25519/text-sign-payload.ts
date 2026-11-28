@@ -6,7 +6,7 @@ import { assertTextSignable } from '../assert-text-signable';
 import { callNameFrom } from '../call-name';
 import { Ed25519TextSignatureError } from '../ed25519-text-signature-error';
 import { TAG_ED25519_TEXT, TAG_ED25519_WRAPPED_TEXT, textMessage, wrapBytes } from '../message';
-import { signingPayload } from '../payload';
+import { assertExpectedGenesis, signingPayload } from '../payload';
 import { summaryLines } from '../summary';
 import type { SignEd25519 } from './sign-ed25519';
 
@@ -22,14 +22,17 @@ const tagFor = (sig: Uint8Array, text: Uint8Array, publicKey: Uint8Array): numbe
  * The pjs `signPayload` of an ed25519 account: renders the text with call names from
  * `metadata` (the runtime the transaction is built against), signs it, and returns the
  * tagged `OrbinumSignature`: `0x04` for a signature over the `<Bytes>`-wrapped text,
- * `0x03` for the bare text.
+ * `0x03` for the bare text. Given `expectedGenesis`, a transaction for another chain
+ * is refused before signing.
  */
 export function textSignPayload(
     metadata: string,
     publicKey: Uint8Array,
-    sign: SignEd25519
+    sign: SignEd25519,
+    expectedGenesis?: string
 ): SignPayload {
     return async (p) => {
+        assertExpectedGenesis(p.genesisHash, expectedGenesis);
         const call = fromHex(p.method);
         const name = callNameFrom(metadata, call);
         assertTextSignable(call, name);

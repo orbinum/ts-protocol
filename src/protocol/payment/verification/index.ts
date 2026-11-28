@@ -1,8 +1,12 @@
 export {
+    COMMITMENT_MEMOS_PREFIX,
     COMMITMENT_TO_LEAF_INDEX_PREFIX,
     commitmentLeafIndexKey,
+    commitmentMemoKey,
+    decodeCommitmentMemo,
     decodeLeafIndex,
-} from './finalized-leaf';
+    encodeCommitmentMemo,
+} from './chain-storage';
 export { readPaymentSlip } from './read';
 export type { ReceivedPayment } from './read';
 export { verifyPayment } from './verify';

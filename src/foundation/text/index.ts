@@ -2,4 +2,4 @@
 export { formatBalance, formatORB } from './balance';
 export type { FormatOptions } from './balance';
 export { formatAmountPlain, parseAmount } from './amount';
-export { shortHash, truncateMiddle } from './string';
+export { shortHash, truncateMiddle, urlOrigin } from './string';

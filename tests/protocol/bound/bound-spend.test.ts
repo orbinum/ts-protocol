@@ -134,8 +134,23 @@ describe('decodeBoundAction', () => {
             { ...papi, value: { ...papi.value, value: { ...body, owner_pk: '0x00' } } },
             { ...papi, value: { ...papi.value, value: { ...body, blinding: toHex(key(0)) } } },
             { ...papi, value: { ...papi.value, value: { ...body, min_shares: '-1' } } },
+            { ...papi, value: { ...papi.value, value: { ...body, min_shares: '9'.repeat(40) } } },
         ]) {
             expect(decodeBoundAction(bad)).toBeNull();
         }
+    });
+
+    it('reads a pool id only from a whole number or decimal text, never coerced junk', () => {
+        const papi = stakingArg(enter());
+        const body = papi.value.value;
+        const withPool = (pool_id: unknown) => ({
+            ...papi,
+            value: { ...papi.value, value: { ...body, pool_id } },
+        });
+        for (const junk of ['', ' 3 ', '0x3', true, [3], null, undefined, 3.5, '3e0']) {
+            expect(decodeBoundAction(withPool(junk)), String(junk)).toBeNull();
+        }
+        expect(decodeBoundAction(withPool('3'))).toEqual(enter());
+        expect(decodeBoundAction(withPool(3n))).toEqual(enter());
     });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { verifyPayment, verifyPaymentProof, type NoteTreeLookup } from '../../../../src/protocol';
-import { ADDRESS, KEY, proofVector, vector } from '../vectors';
+import { chainMemo, ADDRESS, KEY, proofVector, vector } from '../vectors';
 
 /**
  * Threat: a payment confirmed in a block that a reorganisation then reverts.
@@ -24,6 +24,7 @@ const tree = (
     best: () => Promise<{ leafIndex: number }>
 ) => ({
     getFinalizedLeafIndex: vi.fn(finalized),
+    getCommitmentMemo: chainMemo,
     getMerkleProofByCommitment: vi.fn(best),
 });
 
@@ -76,7 +77,10 @@ describe('Threat: a payment confirmed in a block that is then reverted', () => {
 describe('Threat: a miswired tree silently drops the finality requirement', () => {
     it('a tree that cannot read the finalized chain throws TypeError before any query', async () => {
         const best = vi.fn(async () => ({ leafIndex: 1 }));
-        for (const run of both({ getMerkleProofByCommitment: best })) {
+        for (const run of both({
+            getMerkleProofByCommitment: best,
+            getCommitmentMemo: chainMemo,
+        })) {
             await expect(run).rejects.toThrow(/cannot read the finalized chain/);
         }
         expect(best).not.toHaveBeenCalled();

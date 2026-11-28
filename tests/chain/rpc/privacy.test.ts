@@ -1,11 +1,40 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PrivacyModule } from '../../../src/chain/rpc';
 import type { SubstrateClient } from '../../../src/chain/substrate/client';
+import { BN254_R, bigintTo32Le, toHex } from '../../../src/foundation';
+import { hashPair, MERKLE_DEPTH, zeroHash } from '../../../src/protocol';
 
 /**
  * Tests for `PrivacyModule`: `getMerkleRoot`, `getMerkleProof`, `getNullifierStatus`,
- * `getPoolStats`, `getMerkleProofByCommitment` and `getSubtreeRoots`.
+ * `getPoolStats`, `getMerkleProofByCommitment` and `getSubtreeRoots`, each node answer
+ * checked before it is believed.
  */
+const le = (v: bigint) => toHex(bigintTo32Le(v));
+const LEAVES = [11n, 22n, 33n, 44n];
+const nodeProof = (local: number) => {
+    const layers: bigint[][] = [LEAVES];
+    for (let l = 0; l < MERKLE_DEPTH; l++) {
+        const cur = layers[l]!;
+        const next: bigint[] = [];
+        for (let i = 0; i < cur.length; i += 2)
+            next.push(hashPair(cur[i]!, cur[i + 1] ?? zeroHash(l)));
+        layers.push(next);
+    }
+    return {
+        root: le(layers[MERKLE_DEPTH]![0]!),
+        path: Array.from({ length: MERKLE_DEPTH }, (_, l) =>
+            le(layers[l]![(local >> l) ^ 1] ?? zeroHash(l))
+        ),
+        leaf_index: local,
+        tree_depth: MERKLE_DEPTH,
+    };
+};
+const camel = (raw: ReturnType<typeof nodeProof>) => ({
+    path: raw.path,
+    leafIndex: raw.leaf_index,
+    treeDepth: raw.tree_depth,
+    root: raw.root,
+});
 function makeSubstrate(responses: Record<string, unknown>): SubstrateClient {
     return {
         request: vi.fn(async (method: string, _params: unknown[]) => {
@@ -25,75 +54,60 @@ describe('PrivacyModule.getMerkleRoot', () => {
 });
 
 describe('PrivacyModule.getMerkleProof', () => {
-    it('maps snake_case response to camelCase shape', async () => {
-        const substrate = makeSubstrate({
-            privacy_getMerkleProof: {
-                root: '0xr',
-                path: ['0xa', '0xb'],
-                leaf_index: 7,
-                tree_depth: 32,
-            },
-        });
-        const proof = await new PrivacyModule(substrate).getMerkleProof(7);
-        expect(proof).toEqual({
-            path: ['0xa', '0xb'],
-            leafIndex: 7,
-            treeDepth: 32,
-            root: '0xr',
-        });
-        expect(substrate.request).toHaveBeenCalledWith('privacy_getMerkleProof', [7]);
+    it('maps the snake_case answer, sending the index as is', async () => {
+        const substrate = makeSubstrate({ privacy_getMerkleProof: nodeProof(3) });
+        expect(await new PrivacyModule(substrate).getMerkleProof(3)).toEqual(camel(nodeProof(3)));
+        expect(substrate.request).toHaveBeenCalledWith('privacy_getMerkleProof', [3]);
     });
 
-    it('mapea tree_id del nodo a treeId', async () => {
-        const substrate = makeSubstrate({
-            privacy_getMerkleProof: {
-                path: ['0xa'],
-                leaf_index: 7,
-                tree_depth: 20,
-                tree_id: 3,
-            },
-        });
-        const proof = await new PrivacyModule(substrate).getMerkleProof(7);
-        expect(proof.treeId).toBe(3);
+    it('maps tree_id, and leaves it undefined against a pre-forest node', async () => {
+        const withTree = makeSubstrate({ privacy_getMerkleProof: { ...nodeProof(3), tree_id: 0 } });
+        expect((await new PrivacyModule(withTree).getMerkleProof(3)).treeId).toBe(0);
+        const without = makeSubstrate({ privacy_getMerkleProof: nodeProof(3) });
+        expect((await new PrivacyModule(without).getMerkleProof(3)).treeId).toBeUndefined();
     });
 
-    it('deja treeId indefinido contra un nodo pre-forest', async () => {
-        const substrate = makeSubstrate({
-            privacy_getMerkleProof: {
-                path: ['0xa'],
-                leaf_index: 7,
-                tree_depth: 20,
-            },
-        });
-        const proof = await new PrivacyModule(substrate).getMerkleProof(7);
-        expect(proof.treeId).toBeUndefined();
-    });
-
-    it('manda el índice tal cual, sin envolverlo', async () => {
-        const substrate = makeSubstrate({
-            privacy_getMerkleProof: { path: ['0xc'], leaf_index: 5, tree_depth: 32 },
-        });
-
-        await new PrivacyModule(substrate).getMerkleProof(5);
-
-        expect(substrate.request).toHaveBeenCalledWith('privacy_getMerkleProof', [5]);
+    it.each([
+        ['no proof', null],
+        ['another leaf', nodeProof(2)],
+        ['a tree id that is not the leaf’s', { ...nodeProof(3), tree_id: 1 }],
+        ['another depth', { ...nodeProof(3), tree_depth: 32 }],
+        ['a short path', { ...nodeProof(3), path: nodeProof(3).path.slice(1) }],
+        ['a short sibling', { ...nodeProof(3), path: ['0xaa', ...nodeProof(3).path.slice(1)] }],
+        [
+            'a sibling past r',
+            { ...nodeProof(3), path: [le(BN254_R), ...nodeProof(3).path.slice(1)] },
+        ],
+        ['a malformed root', { ...nodeProof(3), root: '0xr' }],
+        ['a negative index', { ...nodeProof(3), leaf_index: -1 }],
+    ])('refuses %s', async (_case, answer) => {
+        const substrate = makeSubstrate({ privacy_getMerkleProof: answer });
+        await expect(new PrivacyModule(substrate).getMerkleProof(3)).rejects.toThrow(
+            /merkle proof/
+        );
     });
 });
 
 describe('PrivacyModule.getNullifierStatus', () => {
     it('maps snake_case response to camelCase shape', async () => {
         const substrate = makeSubstrate({
-            privacy_getNullifierStatus: {
-                nullifier: '0xdead',
-                is_spent: true,
-            },
+            privacy_getNullifierStatus: { nullifier: '0xDEAD', is_spent: true },
         });
         const status = await new PrivacyModule(substrate).getNullifierStatus('0xdead');
-        expect(status).toEqual({
-            nullifier: '0xdead',
-            isSpent: true,
-        });
+        expect(status).toEqual({ nullifier: '0xDEAD', isSpent: true });
         expect(substrate.request).toHaveBeenCalledWith('privacy_getNullifierStatus', ['0xdead']);
+    });
+
+    it.each([
+        ['a non-boolean is_spent', { nullifier: '0xdead', is_spent: 'false' }],
+        ['no is_spent', { nullifier: '0xdead' }],
+        ['another nullifier', { nullifier: '0xbeef', is_spent: false }],
+        ['nothing', null],
+    ])('refuses %s', async (_case, answer) => {
+        const substrate = makeSubstrate({ privacy_getNullifierStatus: answer });
+        await expect(new PrivacyModule(substrate).getNullifierStatus('0xdead')).rejects.toThrow(
+            /nullifier status/
+        );
     });
 });
 
@@ -162,39 +176,29 @@ describe('PrivacyModule.getPoolStats', () => {
 });
 
 describe('PrivacyModule.getMerkleProofByCommitment', () => {
-    it('usa privacy_getMerkleProofByCommitment para garantizar root y path atómicos', async () => {
-        const substrate = makeSubstrate({
-            privacy_getMerkleProofByCommitment: {
-                root: '0xcurrentroot',
-                path: ['0xaa', '0xbb'],
-                leaf_index: 3,
-                tree_depth: 20,
-            },
-        });
-        const proof = await new PrivacyModule(substrate).getMerkleProofByCommitment('0xdeadbeef');
-        expect(proof).toEqual({
-            path: ['0xaa', '0xbb'],
-            leafIndex: 3,
-            treeDepth: 20,
-            root: '0xcurrentroot',
-        });
+    it('takes root and path from the one atomic endpoint, checked against the commitment', async () => {
+        const substrate = makeSubstrate({ privacy_getMerkleProofByCommitment: nodeProof(2) });
+        const proof = await new PrivacyModule(substrate).getMerkleProofByCommitment(le(33n));
+        expect(proof).toEqual(camel(nodeProof(2)));
         expect(substrate.request).toHaveBeenCalledWith('privacy_getMerkleProofByCommitment', [
-            '0xdeadbeef',
+            le(33n),
         ]);
         expect(substrate.request).not.toHaveBeenCalledWith('privacy_getMerkleRoot', []);
     });
 
-    it('incluye root en el resultado tomado del mismo endpoint atómico', async () => {
-        const substrate = makeSubstrate({
-            privacy_getMerkleProofByCommitment: {
-                root: '0xabcdef',
-                path: [],
-                leaf_index: 0,
-                tree_depth: 20,
-            },
-        });
-        const proof = await new PrivacyModule(substrate).getMerkleProofByCommitment('0x01');
-        expect(proof.root).toBe('0xabcdef');
+    it('refuses a path that does not take the commitment to the root', async () => {
+        const substrate = makeSubstrate({ privacy_getMerkleProofByCommitment: nodeProof(1) });
+        await expect(
+            new PrivacyModule(substrate).getMerkleProofByCommitment(le(33n))
+        ).rejects.toThrow(/does not take the commitment/);
+    });
+
+    it('refuses a commitment that is not 32-byte hex before asking', async () => {
+        const substrate = makeSubstrate({});
+        await expect(
+            new PrivacyModule(substrate).getMerkleProofByCommitment('0x01')
+        ).rejects.toThrow(TypeError);
+        expect(substrate.request).not.toHaveBeenCalled();
     });
 });
 
@@ -253,10 +257,10 @@ describe('PrivacyModule — a busy node', () => {
             request: vi.fn(async () => {
                 if (++calls < 3)
                     throw Object.assign(new Error('Merkle proof queue is full'), { code: -32009 });
-                return { root: '0xr', path: ['0xa'], leaf_index: 1, tree_depth: 20, tree_id: 0 };
+                return { ...nodeProof(1), tree_id: 0 };
             }),
         } as unknown as SubstrateClient;
-        const proof = await new PrivacyModule(substrate).getMerkleProofByCommitment('0xc');
+        const proof = await new PrivacyModule(substrate).getMerkleProofByCommitment(le(22n));
         expect(proof.leafIndex).toBe(1);
         expect(calls).toBe(3);
     });
@@ -268,7 +272,7 @@ describe('PrivacyModule — a busy node', () => {
             }),
         } as unknown as SubstrateClient;
         await expect(
-            new PrivacyModule(substrate).getMerkleProofByCommitment('0xc')
+            new PrivacyModule(substrate).getMerkleProofByCommitment(le(22n))
         ).rejects.toThrow('not found');
         expect(substrate.request).toHaveBeenCalledTimes(1);
     });

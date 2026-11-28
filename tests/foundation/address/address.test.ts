@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { blake2b } from '@noble/hashes/blake2.js';
+import { decodeAddress, encodeAddress } from '@polkadot/util-crypto';
 import {
     normalizeEvmAddress,
     parseEvmAddress,
@@ -52,8 +53,11 @@ describe('isEvmAddress', () => {
         expect(isEvmAddress('0xABCDEF1234567890ABCDEF1234567890ABCDEF12')).toBe(true);
     });
 
-    it('returns true for mixed-case (EIP-55 checksum)', () => {
-        expect(isEvmAddress('0xAbCdEf1234567890AbCdEF1234567890aBCDeF12')).toBe(true);
+    it('accepts a mixed case only when it is the EIP-55 checksum', () => {
+        expect(isEvmAddress('0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed')).toBe(true);
+        expect(isEvmAddress('0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359')).toBe(true);
+        expect(isEvmAddress('0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD')).toBe(false);
+        expect(isEvmAddress('0xAbCdEf1234567890AbCdEF1234567890aBCDeF12')).toBe(false);
     });
 
     it('returns false for too short', () => {
@@ -172,6 +176,17 @@ describe('isSubstrateAddress', () => {
 
     it('returns false for a short string', () => {
         expect(isSubstrateAddress('abc')).toBe(false);
+    });
+
+    it('given a prefix, refuses an address encoded for another network', () => {
+        const polkadot = encodeAddress(decodeAddress(ALICE_SS58), 0);
+        expect(isSubstrateAddress(polkadot)).toBe(true);
+        expect(isSubstrateAddress(polkadot, 42)).toBe(false);
+        expect(isSubstrateAddress(ALICE_SS58, 42)).toBe(true);
+        expect(substrateSs58ToAccountIdHex(polkadot, 42)).toBeNull();
+        expect(substrateSs58ToAccountIdHex(polkadot, 0)).toBe(
+            substrateSs58ToAccountIdHex(ALICE_SS58)
+        );
     });
 });
 

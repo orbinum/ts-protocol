@@ -8,7 +8,8 @@ import { isRecord } from '../values';
 /**
  * Within the runtime's bounds: 1 to 8 steps, 16 KiB of calldata each, and the steps'
  * values no more than `amount`. The chain would refuse anything else after taking the
- * fee, so a dapp learns it here instead.
+ * fee, so a dapp learns it here instead. Every slot is read by index, so a sparse array
+ * (whose holes `every` would skip) is refused.
  */
 export function isOrbinumPrivateCallParams(value: unknown): value is OrbinumPrivateCallParams {
     if (!isRecord(value)) return false;
@@ -17,8 +18,12 @@ export function isOrbinumPrivateCallParams(value: unknown): value is OrbinumPriv
     if (!Array.isArray(steps) || steps.length === 0 || steps.length > PRIVATE_CALL_MAX_STEPS) {
         return false;
     }
-    if (!steps.every(isStep)) return false;
-    const sent = steps.reduce((total, step) => total + BigInt(step.value), 0n);
+    let sent = 0n;
+    for (let i = 0; i < steps.length; i++) {
+        const step: unknown = steps[i];
+        if (!isStep(step)) return false;
+        sent += BigInt(step.value);
+    }
     return sent <= BigInt(amount);
 }
 

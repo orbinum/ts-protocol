@@ -97,9 +97,10 @@ describe('hexToNumber', () => {
         expect(hexToNumber('0x100')).toBe(256);
     });
 
-    it('converts unprefixed hex to number', () => {
-        expect(hexToNumber('ff')).toBe(255);
-        expect(hexToNumber('10')).toBe(16);
+    it('refuses a quantity without 0x, which may as well be decimal', () => {
+        expect(() => hexToNumber('ff')).toThrow(/Invalid hex quantity/);
+        expect(() => hexToNumber('10')).toThrow(/Invalid hex quantity/);
+        expect(() => hexToNumber('0x')).toThrow(/Invalid hex quantity/);
     });
 
     it('converts 0x0 to 0', () => {
@@ -210,6 +211,12 @@ describe('isHexOfLength', () => {
         expect(isHexOfLength('0x' + 'ab'.repeat(31), 32)).toBe(false);
         expect(isHexOfLength('0x' + 'ab'.repeat(33), 32)).toBe(false);
         expect(isHexOfLength('0x' + 'ab'.repeat(32) + 'c', 32)).toBe(false);
+    });
+
+    it('matches nothing for a byte length that is not a whole number', () => {
+        expect(isHexOfLength('0xa{NaN}', NaN)).toBe(false);
+        expect(isHexOfLength('0xab', 0.5)).toBe(false);
+        expect(isHexOfLength('0x', -1)).toBe(false);
     });
 
     it('requires the 0x prefix', () => {

@@ -40,8 +40,11 @@ export { decodePaymentProof, encodePaymentProof, PAYMENT_PROOF_SCHEME } from './
 export type { PaymentProof } from './proof';
 export {
     checkPaymentProof,
+    COMMITMENT_MEMOS_PREFIX,
     COMMITMENT_TO_LEAF_INDEX_PREFIX,
     commitmentLeafIndexKey,
+    commitmentMemoKey,
+    encodeCommitmentMemo,
     readPaymentSlip,
     verifyPayment,
     verifyPaymentProof,

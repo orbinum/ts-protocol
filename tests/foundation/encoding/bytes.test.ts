@@ -160,20 +160,23 @@ describe('bigintTo32LeArr', () => {
 });
 
 describe('leHexToBigint', () => {
-    it('decodes 0x00 to 0n', () => {
-        expect(leHexToBigint('0x00')).toBe(0n);
+    const le32 = (...head: number[]) =>
+        '0x' +
+        [...head, ...Array(32 - head.length).fill(0)]
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+
+    it('decodes 32 little-endian bytes, with or without 0x', () => {
+        expect(leHexToBigint(le32())).toBe(0n);
+        expect(leHexToBigint(le32().slice(2))).toBe(0n);
+        expect(leHexToBigint(le32(1))).toBe(1n);
+        expect(leHexToBigint(le32(0, 1))).toBe(256n);
     });
 
-    it('decodes bare 00 to 0n', () => {
-        expect(leHexToBigint('00')).toBe(0n);
-    });
-
-    it('decodes 0x01 to 1n', () => {
-        expect(leHexToBigint('0x01')).toBe(1n);
-    });
-
-    it('decodes 0x0001 (LE) to 256n', () => {
-        expect(leHexToBigint('0x0001')).toBe(256n);
+    it('refuses any length but 32 bytes', () => {
+        expect(() => leHexToBigint('0x01')).toThrow(/32 bytes/);
+        expect(() => leHexToBigint(le32() + '00')).toThrow(/32 bytes/);
+        expect(() => leHexToBigint('0x')).toThrow(/32 bytes/);
     });
 
     it('roundtrips with bigintTo32Le via hex', () => {

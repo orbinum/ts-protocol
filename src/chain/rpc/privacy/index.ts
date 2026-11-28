@@ -1,3 +1,4 @@
+export { getCommitmentMemo } from './get-commitment-memo';
 export { getFinalizedLeafIndex } from './get-finalized-leaf-index';
 export { getMerkleRoot } from './get-merkle-root';
 export { getNullifierStatus } from './get-nullifier-status';

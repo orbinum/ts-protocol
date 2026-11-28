@@ -1,19 +1,23 @@
 import { withBusyRetry } from '../../busy';
 import type { PrivacyMerkleProof, RpcRequester } from '../../types';
-import type { RawRpcV2MerkleProof } from '../../types/raw';
 import { mapMerkleProof } from './map-merkle-proof';
 
 /**
  * The Merkle proof for a LEAF INDEX. The node declares the parameter `u32`, so a
  * commitment hex is rejected by deserialisation before any lookup runs;
- * `getMerkleProofByCommitment` is the one that takes a commitment.
+ * `getMerkleProofByCommitment` is the one that takes a commitment. A proof for any
+ * other index than the one asked for throws.
  */
 export async function getMerkleProof(
     node: RpcRequester,
     leafIndex: number
 ): Promise<PrivacyMerkleProof> {
     const raw = await withBusyRetry(() =>
-        node.request<RawRpcV2MerkleProof>('privacy_getMerkleProof', [leafIndex])
+        node.request<unknown>('privacy_getMerkleProof', [leafIndex])
     );
-    return mapMerkleProof(raw);
+    const proof = mapMerkleProof(raw);
+    if (proof.leafIndex !== leafIndex) {
+        throw new Error('merkle proof: the node answered for another leaf index');
+    }
+    return proof;
 }

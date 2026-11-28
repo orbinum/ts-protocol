@@ -6,7 +6,8 @@ import type { HexString } from '../values';
  * before signing. `from` must be the account this origin is connected with; `to` is
  * absent to deploy `data` as a contract; `input` is calldata as some libraries send it,
  * and must equal `data` when both are given; `gasPrice` (legacy pricing) is read as both
- * fee caps of a type-2 transaction.
+ * fee caps of a type-2 transaction; `type`, when a library sends it, is `0x0` or `0x2`,
+ * and either way the wallet signs a type-2 transaction. No other field is accepted.
  */
 export interface EthTransactionRequest {
     from: HexString;
@@ -20,4 +21,5 @@ export interface EthTransactionRequest {
     gasPrice?: HexString;
     nonce?: HexString;
     chainId?: HexString;
+    type?: '0x0' | '0x2';
 }

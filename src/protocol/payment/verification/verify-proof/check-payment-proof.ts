@@ -7,8 +7,10 @@ import { usableAddress } from './usable-address';
 
 /**
  * Whether `proof` is a consistent payment of exactly `expected` to `address`, offline:
- * everything but the chain. Never throws on a bad proof; throws a `TypeError` on an
- * unusable address or expectation.
+ * everything but the chain. The `sender` is only what the memo says: anyone holding
+ * the proof can re-encrypt it under another name, and only `verifyPaymentProof`
+ * (comparing the memo with the one the chain stored) pins it. Never throws on a bad
+ * proof; throws a `TypeError` on an unusable address or expectation.
  */
 export function checkPaymentProof(
     proof: string,

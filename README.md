@@ -94,10 +94,13 @@ if (result.ok) markPaid(order, result.payment.commitmentHex); // one payment, on
 
 `ok: false` carries a `reason` (`invalid-proof`, `wrong-asset`, `wrong-amount`,
 `not-on-chain`, or `not-final` — landed, not finalized yet: retry in a few
-seconds); a node that cannot answer throws, so you retry instead of rejecting
+seconds). The proof's memo must be the one the chain stored with the note, so a
+holder who rewrites it to claim another sender gets `invalid-proof`; a node that cannot answer throws, so you retry instead of rejecting
 a paid order. `finality: 'best'` accepts the node's best block instead — faster,
 but a reorganisation can revert it; only for amounts you can afford to lose. `verifyPayment(slip, { key, … })` does the same from a
-payment slip with your viewing key (`orbview1:`), which also proves a sender
+payment slip with your viewing key (`orbview1:`), answering one `not-accepted`
+for every refusal of the slip itself (so a probing sender learns nothing), and
+also proves a sender
 named by address. A slip proves a note **to you** exists, not who made it:
 its fields are public on chain and anyone can seal them to your address. Settle
 orders from the public only with proofs; use slips for your own wallet,
@@ -111,13 +114,17 @@ about the commitment itself.
 ```sh
 echo '{"proof":"orbproof1:…","address":"orbpriv3:…","value":"1500","assetId":"0"}' \
   | wasmtime orbinum-verify.wasm
-# {"ok":true,"payment":{"commitmentHex":"0x…","value":"1500","assetId":"0","sender":{"kind":"anonymous"}},"storageKey":"0x…"}
+# {"ok":true,"payment":{"commitmentHex":"0x…","value":"1500","assetId":"0","sender":{"kind":"anonymous"}},
+#  "storageKey":"0x…","memoStorageKey":"0x…","memoStorageValue":"0x…"}
 ```
 
-On `ok: true`, read `storageKey` in the finalized chain on your node:
-`state_getStorage(storageKey, chain_getFinalizedHead())`. Non-null means paid
-and final; null means not paid, or not final yet (retry in a few seconds); an
-RPC error means retry. `assetId` is required. The released module is the
+On `ok: true`, take `head = chain_getFinalizedHead()` on your node and read two
+keys at it. `state_getStorage(storageKey, head)`: non-null means paid and final;
+null means not paid, or not final yet (retry in a few seconds).
+`state_getStorage(memoStorageKey, head)` must equal `memoStorageValue` exactly:
+the chain stores each note's memo as the payer's proof bound it, so any other
+answer means someone holding the proof rewrote its memo (to swap the declared
+sender) and you must refuse it. An RPC error means retry. `assetId` is required. The released module is the
 exact build CI tested, attested: `gh attestation verify orbinum-verify.wasm -R orbinum/ts-protocol`.
 Python (`wasmtime`), Go (`wazero`), Rust, PHP and Ruby all embed WASI modules.
 

@@ -269,6 +269,22 @@ describe('parseAmount', () => {
         expect(parseAmount('.5', 18)).toBe(5n * 10n ** 17n);
         expect(parseAmount('5.', 18)).toBe(5n * 10n ** 18n);
     });
+
+    it('refuses overlong input, a bad decimals count and an amount past u128', () => {
+        expect(parseAmount('1'.repeat(101), 0)).toBeNull();
+        expect(parseAmount('1.' + '0'.repeat(98), 18)).toBe(10n ** 18n);
+        expect(parseAmount('1', -1)).toBeNull();
+        expect(parseAmount('1', 1.5)).toBeNull();
+        expect(parseAmount('1', 39)).toBeNull();
+        expect(parseAmount(((1n << 128n) - 1n).toString(), 0)).toBe((1n << 128n) - 1n);
+        expect(parseAmount((1n << 128n).toString(), 0)).toBeNull();
+    });
+
+    it('answers a pathological near-number in linear time', () => {
+        const started = performance.now();
+        expect(parseAmount('1'.repeat(99) + 'x', 18)).toBeNull();
+        expect(performance.now() - started).toBeLessThan(50);
+    });
 });
 
 describe('formatAmountPlain', () => {
@@ -285,5 +301,24 @@ describe('formatAmountPlain', () => {
         for (const planck of [1n, 10n ** 18n, 12345678901234567891000n, 999n * 10n ** 15n]) {
             expect(parseAmount(formatAmountPlain(planck, 18), 18)).toBe(planck);
         }
+    });
+
+    it('keeps one leading minus on a negative amount', () => {
+        expect(formatAmountPlain(-15n * 10n ** 17n, 18)).toBe('-1.5');
+        expect(formatAmountPlain(-1n, 2)).toBe('-0.01');
+        expect(formatAmountPlain(-5n, 0)).toBe('-5');
+    });
+});
+
+describe('grouping long integers', () => {
+    it('groups by slicing, in linear time, and leaves non-digits as given', () => {
+        expect(formatBalance(1234567n * 10n ** 18n)).toBe('1,234,567 ORB');
+        expect(formatBalance('123', { decimals: 0 })).toBe('123 ORB');
+        const long = 10n ** 5001n;
+        const started = performance.now();
+        const out = formatBalance(long, { decimals: 0, showSymbol: false });
+        expect(performance.now() - started).toBeLessThan(200);
+        expect(out.startsWith('1,000,000')).toBe(true);
+        expect(out.replaceAll(',', '')).toBe(long.toString());
     });
 });

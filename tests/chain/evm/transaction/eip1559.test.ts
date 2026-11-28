@@ -128,4 +128,18 @@ describe('eip1559SigningHash + serializeSignedEip1559', () => {
         expect(() => eip1559SigningHash({ ...TX, to: '0x1234' })).toThrow('tx.to');
         expect(() => eip1559SigningHash({ ...TX, data: '0xabc' })).toThrow('tx.data');
     });
+
+    it('bounds every quantity: a positive 64-bit chain id, 64-bit nonce and gas, 256-bit fees', () => {
+        const U64 = 1n << 64n;
+        expect(() => eip1559SigningHash({ ...TX, chainId: 0n })).toThrow('tx.chainId');
+        expect(() => eip1559SigningHash({ ...TX, chainId: U64 })).toThrow('tx.chainId');
+        expect(() => eip1559SigningHash({ ...TX, nonce: U64 })).toThrow('tx.nonce');
+        expect(() => eip1559SigningHash({ ...TX, gas: U64 })).toThrow('tx.gas');
+        expect(() => eip1559SigningHash({ ...TX, value: 1n << 256n })).toThrow('tx.value');
+        expect(() => eip1559SigningHash({ ...TX, maxFeePerGas: -1n })).toThrow('tx.maxFeePerGas');
+        expect(() => eip1559SigningHash({ ...TX, nonce: 1 as unknown as bigint })).toThrow(
+            'tx.nonce'
+        );
+        expect(() => eip1559SigningHash({ ...TX, nonce: U64 - 1n })).not.toThrow();
+    });
 });

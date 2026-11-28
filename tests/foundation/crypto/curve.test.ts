@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { mulPointEscalar, Base8 } from '@zk-kit/baby-jubjub';
-import { fastMulBase, fastMulPoint } from '../../../src/foundation/crypto/curve';
-import { BABYJUB_SUBORDER } from '../../../src/foundation';
+import { fastMulBase, fastMulPoint, secretMulPoint } from '../../../src/foundation/crypto/curve';
+import { BjjPoint } from '../../../src/foundation/crypto/curve/bjj-point';
+import { BABYJUB_SUBORDER, BN254_R } from '../../../src/foundation';
 
 /**
  * bjj-fast — the noble-backed BabyJubJub multiplication MUST be byte-identical
@@ -48,8 +49,7 @@ describe('bjj-fast ≡ zk-kit', () => {
 });
 
 describe('secretMulPoint ≡ fastMulPoint (same point, constant-time path)', () => {
-    it('agrees on random and edge scalars', async () => {
-        const { secretMulPoint } = await import('../../../src/foundation/crypto/curve');
+    it('agrees on random and edge scalars', () => {
         const points = [fastMulBase(7n), fastMulBase(123456789n), Base8 as [bigint, bigint]];
         const scalars = [
             1n,
@@ -65,5 +65,31 @@ describe('secretMulPoint ≡ fastMulPoint (same point, constant-time path)', () 
                 expect(secretMulPoint(p, s), `${s}`).toEqual(fastMulPoint(p, s));
             }
         }
+    });
+});
+
+describe('points a caller chose', () => {
+    const order2: [bigint, bigint] = [0n, BN254_R - 1n];
+    const mixed = (() => {
+        const { x, y } = BjjPoint.fromAffine({ x: Base8[0], y: Base8[1] })
+            .add(BjjPoint.fromAffine({ x: order2[0], y: order2[1] }))
+            .toAffine();
+        return [x, y] as [bigint, bigint];
+    })();
+
+    it('secretMulPoint refuses a point off the curve, the identity, small and mixed order', () => {
+        for (const p of [
+            [1n, 2n] as [bigint, bigint],
+            [0n, 1n] as [bigint, bigint],
+            order2,
+            mixed,
+        ]) {
+            expect(() => secretMulPoint(p, 12345n)).toThrow();
+        }
+    });
+
+    it('fastMulPoint refuses a point off the curve', () => {
+        expect(() => fastMulPoint([1n, 2n], 12345n)).toThrow();
+        expect(fastMulPoint(order2, 2n)).toEqual([0n, 1n]);
     });
 });

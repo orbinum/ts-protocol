@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { verifyPayment, type NoteTreeLookup } from '../../../../src/protocol';
 import { isMissingCommitment } from '../../../../src/protocol/payment/verification/verify';
-import { KEY, vector } from '../vectors';
+import { chainMemo, KEY, vector } from '../vectors';
 
 /** verifyPayment: amount, asset and the chain, after a successful read. */
 const landed: NoteTreeLookup = {
     getFinalizedLeafIndex: async () => 41,
+    getCommitmentMemo: chainMemo,
     getMerkleProofByCommitment: async () => ({ leafIndex: 41 }),
 };
 const expected = { value: 4200n, assetId: 0n };
@@ -24,30 +25,25 @@ describe('verifyPayment', () => {
         });
     });
 
-    it('reports wrong asset, wrong amount and not-for-you without the read payment', async () => {
+    it('refuses another asset, another amount and a stranger’s slip alike, without the payment', async () => {
+        const refused = { ok: false, reason: 'not-accepted' };
         expect(
             await verifyPayment(slip, {
                 key: KEY,
                 tree: landed,
                 expected: { ...expected, assetId: 7n },
             })
-        ).toEqual({ ok: false, reason: 'wrong-asset' });
+        ).toEqual(refused);
         expect(
             await verifyPayment(slip, {
                 key: KEY,
                 tree: landed,
                 expected: { ...expected, value: 4201n },
             })
-        ).toMatchObject({
-            ok: false,
-            reason: 'wrong-amount',
-        });
+        ).toEqual(refused);
         expect(
             await verifyPayment(vector('not-ours').slip, { key: KEY, tree: landed, expected })
-        ).toEqual({
-            ok: false,
-            reason: 'not-for-you',
-        });
+        ).toEqual(refused);
     });
 
     it('a big value in another asset verifies exactly', async () => {

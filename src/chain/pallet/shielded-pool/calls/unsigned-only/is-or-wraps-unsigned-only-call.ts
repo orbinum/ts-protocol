@@ -9,14 +9,12 @@ const MAX_DEPTH = 16;
 /**
  * Whether a PAPI decoded call (`{ type: pallet, value: { type: call, value } }`) is, or
  * wraps, a spend, followed into wrapper calls (batch, proxy…) up to 16 levels deep.
+ * Anything nested deeper answers true: a call too deep to inspect is refused rather
+ * than signed unseen.
  */
 export function isOrWrapsUnsignedOnlyCall(call: unknown, depth = 0): boolean {
-    if (
-        depth > MAX_DEPTH ||
-        call === null ||
-        typeof call !== 'object' ||
-        ArrayBuffer.isView(call)
-    ) {
+    if (depth > MAX_DEPTH) return true;
+    if (call === null || typeof call !== 'object' || ArrayBuffer.isView(call)) {
         return false;
     }
     const c = call as { type?: unknown; value?: { type?: unknown } };

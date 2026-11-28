@@ -6,7 +6,8 @@ import { ORBINUM_INITIALIZED_EVENT } from './orbinum-initialized-event';
 /**
  * `window.orbinum`, waiting up to `timeoutMs` for the wallet to inject it: a dapp's
  * script can run before the wallet's. Null when it does not appear in time, or there
- * is no page.
+ * is no page. An initialized event with no provider behind it (any script can
+ * dispatch one) does not end the wait.
  */
 export function waitForOrbinumProvider(
     options: { timeoutMs?: number } = {}
@@ -15,12 +16,15 @@ export function waitForOrbinumProvider(
     const page = getPageWindow();
     if (present !== null || page === null) return Promise.resolve(present);
     return new Promise((resolve) => {
-        const done = () => {
+        const finish = () => {
             clearTimeout(timer);
-            page.removeEventListener(ORBINUM_INITIALIZED_EVENT, done);
+            page.removeEventListener(ORBINUM_INITIALIZED_EVENT, onInitialized);
             resolve(getOrbinumProvider());
         };
-        const timer = setTimeout(done, options.timeoutMs ?? 3000);
-        page.addEventListener(ORBINUM_INITIALIZED_EVENT, done);
+        const onInitialized = () => {
+            if (getOrbinumProvider() !== null) finish();
+        };
+        const timer = setTimeout(finish, options.timeoutMs ?? 3000);
+        page.addEventListener(ORBINUM_INITIALIZED_EVENT, onInitialized);
     });
 }

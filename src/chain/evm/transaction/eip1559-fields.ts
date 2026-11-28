@@ -19,16 +19,20 @@ const dataBytes = (data: string): Uint8Array => {
 
 /**
  * The fields of `tx` as RLP items, in the order EIP-1559 fixes, checked: a malformed
- * field throws, naming it. Shared by the hash a wallet signs and the serialisation it
+ * field throws, naming it. The chain id must be positive and, like the nonce and gas,
+ * fit 64 bits; fees and value fit 256. Shared by the hash a wallet signs and the serialisation it
  * submits, so the two can never disagree.
  */
 export function eip1559Fields(tx: Eip1559Transaction): RlpInput[] {
+    if (typeof tx.chainId === 'bigint' && tx.chainId === 0n) {
+        throw new Error('tx.chainId: expected a positive chain id, got 0');
+    }
     return [
-        quantityBytes(tx.chainId, 'tx.chainId'),
-        quantityBytes(tx.nonce, 'tx.nonce'),
+        quantityBytes(tx.chainId, 'tx.chainId', 64),
+        quantityBytes(tx.nonce, 'tx.nonce', 64),
         quantityBytes(tx.maxPriorityFeePerGas, 'tx.maxPriorityFeePerGas'),
         quantityBytes(tx.maxFeePerGas, 'tx.maxFeePerGas'),
-        quantityBytes(tx.gas, 'tx.gas'),
+        quantityBytes(tx.gas, 'tx.gas', 64),
         tx.to === null ? new Uint8Array(0) : addressBytes(tx.to, 'tx.to'),
         quantityBytes(tx.value, 'tx.value'),
         dataBytes(tx.data),

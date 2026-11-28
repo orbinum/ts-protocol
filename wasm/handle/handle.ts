@@ -1,5 +1,9 @@
-import { checkPaymentProof } from '../../src/protocol';
-import { commitmentLeafIndexKey } from '../../src/protocol/payment/verification';
+import { checkPaymentProof, decodePaymentProof } from '../../src/protocol';
+import {
+    commitmentLeafIndexKey,
+    commitmentMemoKey,
+    encodeCommitmentMemo,
+} from '../../src/protocol/payment/verification';
 
 const DIGITS = /^(0|[1-9]\d{0,77})$/;
 
@@ -12,7 +16,7 @@ const plain = (value: unknown): unknown =>
  * runtime), kept apart from the stdin/stdout glue so it is tested as plain TypeScript.
  *
  *     in:  {"proof":"orbproof1:…","address":"orbpriv3:…","value":"1500","assetId":"0"}
- *     out: {"ok":true,"payment":{"commitmentHex":"0x…","value":"1500","assetId":"0","sender":{…}},"storageKey":"0x…"}
+ *     out: {"ok":true,"payment":{…},"storageKey":"0x…","memoStorageKey":"0x…","memoStorageValue":"0x…"}
  *        | {"ok":false,"reason":"invalid-proof"|"wrong-asset"|"wrong-amount","payment"?:…}
  *        | {"error":"…"}
  *
@@ -20,11 +24,14 @@ const plain = (value: unknown): unknown =>
  * not a customer to refuse. There is no default asset: a host that forgets it must not
  * accept native payments for an order priced in another asset. Bigints come back as
  * decimal strings, since JSON has none and a float would round amounts. The chain check
- * stays with the host, which already talks to its node: on `ok: true` it reads
- * `state_getStorage(storageKey, chain_getFinalizedHead())`; non-null means paid and
- * final, null not paid or not final yet (retry in a few seconds), an RPC error retry.
- * Then it stores `commitmentHex` with the order under a unique constraint: one payment,
- * one order.
+ * stays with the host, which already talks to its node: on `ok: true` it reads, at the
+ * same `head = chain_getFinalizedHead()`, `state_getStorage(storageKey, head)`
+ * (non-null means paid and final, null not paid or not final yet: retry in a few
+ * seconds) and `state_getStorage(memoStorageKey, head)`, which must equal
+ * `memoStorageValue` exactly; any other answer means the proof's memo was rewritten
+ * (its sender swapped) and the proof is refused. An RPC error means retry. Then it
+ * stores `commitmentHex` with the order under a unique constraint: one payment, one
+ * order.
  */
 export function handle(input: unknown): unknown {
     if (typeof input !== 'object' || input === null)
@@ -41,11 +48,14 @@ export function handle(input: unknown): unknown {
             address,
             expected: { value: BigInt(value), assetId: BigInt(assetId) },
         });
-        return plain(
-            result.ok
-                ? { ...result, storageKey: commitmentLeafIndexKey(result.payment.commitmentHex) }
-                : result
-        );
+        if (!result.ok) return plain(result);
+        const { commitmentHex } = result.payment;
+        return plain({
+            ...result,
+            storageKey: commitmentLeafIndexKey(commitmentHex),
+            memoStorageKey: commitmentMemoKey(commitmentHex),
+            memoStorageValue: encodeCommitmentMemo(decodePaymentProof(proof)!.encryptedMemo),
+        });
     } catch (error) {
         return { error: error instanceof Error ? error.message : String(error) };
     }

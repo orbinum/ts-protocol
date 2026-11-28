@@ -12,7 +12,14 @@ import {
 } from '../../../../src/protocol';
 import { decodePaymentAddress } from '../../../../src/protocol';
 import { memoSharedSecret, proofSharedSecret } from '../../../../src/protocol/payment/note';
-import { ADDRESS, ADDRESS_IVSK, OTHER_ADDRESS, PROOF_VECTORS, proofVector } from '../vectors';
+import {
+    chainMemo,
+    ADDRESS,
+    ADDRESS_IVSK,
+    OTHER_ADDRESS,
+    PROOF_VECTORS,
+    proofVector,
+} from '../vectors';
 
 /**
  * Security guarantees of proof verification (`orbproof1:`, public address
@@ -33,6 +40,7 @@ const counting = (): NoteTreeLookup & { calls: string[] } => {
     return {
         calls,
         getFinalizedLeafIndex: async (hex) => (calls.push(hex), 1),
+        getCommitmentMemo: chainMemo,
         getMerkleProofByCommitment: async (hex) => (calls.push(hex), { leafIndex: 1 }),
     };
 };
@@ -136,6 +144,7 @@ describe('Threat: a payer proves a payment never made, or made to someone else',
             expected,
             tree: {
                 getFinalizedLeafIndex: async () => null,
+                getCommitmentMemo: chainMemo,
                 getMerkleProofByCommitment: async () => {
                     throw new Error('No merkle leaf for commitment');
                 },
@@ -219,6 +228,7 @@ describe('Threat: an unreliable node decides an order', () => {
         for (const message of ['merkle proof queue is full', 'Request timeout', 'Internal error']) {
             const tree: NoteTreeLookup = {
                 getFinalizedLeafIndex: async () => null,
+                getCommitmentMemo: chainMemo,
                 getMerkleProofByCommitment: async () => {
                     throw new Error(message);
                 },
@@ -238,6 +248,7 @@ describe('Threat: an unreliable node decides an order', () => {
         for (const answer of [{}, { leafIndex: -1 }, { leafIndex: 0.5 }, null]) {
             const tree = {
                 getFinalizedLeafIndex: async () => null,
+                getCommitmentMemo: chainMemo,
                 getMerkleProofByCommitment: async () => answer,
             } as unknown as NoteTreeLookup;
             await expect(

@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handle } from '../../wasm/handle';
-import { commitmentLeafIndexKey } from '../../src/protocol/payment/verification/finalized-leaf';
+import {
+    commitmentLeafIndexKey,
+    commitmentMemoKey,
+    encodeCommitmentMemo,
+} from '../../src/protocol/payment/verification/chain-storage';
+import { decodePaymentProof } from '../../src/protocol';
 import { ADDRESS, PROOF_VECTORS, proofVector } from '../protocol/payment/vectors';
 
 /**
@@ -33,13 +38,19 @@ describe('handle (the module’s answer)', () => {
         });
     }
 
-    it('a valid proof comes with the storage key to read in the finalized chain', () => {
+    it('a valid proof comes with the leaf and memo keys to read, and the memo to expect', () => {
         const v = proofVector('anonymous');
         const out = handle({ proof: v.proof, address: ADDRESS, value: '1500', assetId: '0' }) as {
             payment: { commitmentHex: string };
             storageKey: string;
+            memoStorageKey: string;
+            memoStorageValue: string;
         };
         expect(out.storageKey).toBe(commitmentLeafIndexKey(out.payment.commitmentHex));
+        expect(out.memoStorageKey).toBe(commitmentMemoKey(out.payment.commitmentHex));
+        expect(out.memoStorageValue).toBe(
+            encodeCommitmentMemo(decodePaymentProof(v.proof)!.encryptedMemo)
+        );
         expect(
             handle({ proof: v.proof, address: ADDRESS, value: '1', assetId: '0' })
         ).not.toHaveProperty('storageKey');
@@ -159,6 +170,8 @@ describe('atob (the WASI module’s polyfill)', () => {
 
     it('refuses what is not base64', async () => {
         const { atob: polyfill } = await import('../../wasm/atob');
-        for (const bad of ['a', 'ab$c', 'a-b_']) expect(() => polyfill(bad)).toThrow();
+        for (const bad of ['a', 'ab$c', 'a-b_', 'Zg=', 'Zm9v=', 'Zg===']) {
+            expect(() => polyfill(bad), bad).toThrow();
+        }
     });
 });

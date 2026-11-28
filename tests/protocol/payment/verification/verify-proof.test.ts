@@ -4,11 +4,12 @@ import {
     verifyPaymentProof,
     type NoteTreeLookup,
 } from '../../../../src/protocol';
-import { ADDRESS, PROOF_VECTORS, proofVector } from '../vectors';
+import { chainMemo, ADDRESS, PROOF_VECTORS, proofVector } from '../vectors';
 
 /** checkPaymentProof / verifyPaymentProof against real notes, with the public address only. */
 const tree: NoteTreeLookup = {
     getFinalizedLeafIndex: async () => 9,
+    getCommitmentMemo: chainMemo,
     getMerkleProofByCommitment: async () => ({ leafIndex: 9 }),
 };
 const expectedOf = (name: string) => {
@@ -81,6 +82,7 @@ describe('verifyPaymentProof (chain)', () => {
     it('reports a note the node does not have as not-on-chain', async () => {
         const missing: NoteTreeLookup = {
             getFinalizedLeafIndex: async () => null,
+            getCommitmentMemo: chainMemo,
             getMerkleProofByCommitment: async () => {
                 throw new Error('Commitment not found in tree');
             },

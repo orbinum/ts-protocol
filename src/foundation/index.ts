@@ -38,6 +38,7 @@ export {
     parseAmount,
     shortHash,
     truncateMiddle,
+    urlOrigin,
 } from './text';
 export type { FormatOptions } from './text';
 export {

@@ -1,5 +1,5 @@
 import { toHex } from '../../../../foundation/encoding';
-import { readAmount, readBytes, readStruct } from '../../fields';
+import { readAmount, readBytes, readInteger, readStruct } from '../../fields';
 import type { PrivateCallRequest, PrivateCallStep } from '../types';
 
 /** The request from its decoded form, or null; not checked. */
@@ -20,6 +20,9 @@ export function readPrivateCall(raw: unknown): PrivateCallRequest | null {
     const minReturn = readAmount(body['min_return']);
     const ownerPk = readBytes(body['owner_pk'], 32);
     const blinding = readBytes(body['blinding'], 32);
-    if (gasLimit === null || minReturn === null || !ownerPk || !blinding) return null;
-    return { deadline: Number(body['deadline']), gasLimit, steps, minReturn, ownerPk, blinding };
+    const deadline = readInteger(body['deadline']);
+    if (gasLimit === null || minReturn === null || !ownerPk || !blinding || deadline === null) {
+        return null;
+    }
+    return { deadline, gasLimit, steps, minReturn, ownerPk, blinding };
 }

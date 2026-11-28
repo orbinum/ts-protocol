@@ -23,6 +23,12 @@ describe('providerRpcErrorOf', () => {
             'x',
             { code: '4001', message: 'x' },
             { code: 1.5, message: '' },
+            {
+                get code(): never {
+                    throw new Error('trap');
+                },
+                message: 'x',
+            },
         ]) {
             expect(providerRpcErrorOf(other)).toBeNull();
         }

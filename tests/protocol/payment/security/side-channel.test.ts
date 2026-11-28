@@ -18,7 +18,7 @@ vi.mock('../../../../src/foundation/crypto/curve', async (importOriginal) => {
 
 import { readPaymentSlip, verifyPayment } from '../../../../src/protocol';
 import { bytesToBjjScalar } from '../../../../src/protocol/memo/scalar';
-import { KEY, VECTORS } from '../vectors';
+import { chainMemo, KEY, VECTORS } from '../vectors';
 
 /** Tests for Threat: timing the verifier reveals its viewing key. */
 const IVSK_SCALAR = bytesToBjjScalar(KEY.viewingSecretKey);
@@ -34,6 +34,7 @@ describe('Threat: timing the verifier reveals its viewing key', () => {
                 expected: { value: 1n, assetId: 0n },
                 tree: {
                     getFinalizedLeafIndex: async () => 1,
+                    getCommitmentMemo: chainMemo,
                     getMerkleProofByCommitment: async () => ({ leafIndex: 1 }),
                 },
             });

@@ -18,22 +18,31 @@ import { bytesToBjjScalar } from '../../../../src/protocol/memo/scalar';
 import { memoSharedSecret } from '../../../../src/protocol/payment/note';
 import { ownerPkPoint } from '../../../../src/protocol';
 import { handle } from '../../../../wasm/handle';
-import { ADDRESS, KEY, OTHER_ADDRESS, RECIPIENT_IVK, proofVector, vector } from '../vectors';
+import {
+    chainMemo,
+    ADDRESS,
+    KEY,
+    OTHER_ADDRESS,
+    RECIPIENT_IVK,
+    proofVector,
+    vector,
+} from '../vectors';
 
 /**
  * Defences added after the 0.15.0 audit, each as the attack it stops:
  *
  * - one payment, many orders: a slip resealed with its commitment in another
  *   letter case must verify to the SAME `commitmentHex` string;
- * - a slip verifier as an oracle: `verifyPayment` refusals carry no payment, so
- *   whoever submits slips (built from public chain data) learns nothing about
- *   the recipient's notes;
+ * - a slip verifier as an oracle: `verifyPayment` refusals carry no payment and
+ *   share one `not-accepted` reason, so whoever submits slips (built from
+ *   public chain data) learns nothing about the recipient's notes;
  * - leaking the viewing key mod 8: mixed-order ephemeral keys are refused;
  * - garbage that throws: the public decoders answer null for non-strings;
  * - the per-key caches never answer one key for another.
  */
 const finalTree = {
     getFinalizedLeafIndex: async () => 3,
+    getCommitmentMemo: chainMemo,
     getMerkleProofByCommitment: async () => ({ leafIndex: 3 }),
 };
 const SLIP_DOMAIN = new TextEncoder().encode('orbinum-payment-slip-v1');
@@ -64,19 +73,39 @@ describe('Threat: one payment settles many orders under other letter cases', () 
 describe('Threat: a slip verifier decrypts the recipient’s notes for whoever asks', () => {
     const missing = {
         getFinalizedLeafIndex: async () => null,
+        getCommitmentMemo: chainMemo,
         getMerkleProofByCommitment: async () => {
             throw new Error('Commitment not found in tree');
         },
     };
     const notFinal = { ...finalTree, getFinalizedLeafIndex: async () => null };
     it.each([
-        ['wrong-amount', finalTree, { ...expected, value: expected.value + 1n }],
-        ['wrong-asset', finalTree, { ...expected, assetId: 7n }],
-        ['not-on-chain', missing, expected],
-        ['not-final', notFinal, expected],
-    ])('a %s refusal carries no payment', async (reason, tree, want) => {
+        ['another amount', 'not-accepted', finalTree, { ...expected, value: expected.value + 1n }],
+        ['another asset', 'not-accepted', finalTree, { ...expected, assetId: 7n }],
+        ['a missing note', 'not-on-chain', missing, expected],
+        ['an unfinalized note', 'not-final', notFinal, expected],
+    ])('%s is refused as %s, with no payment', async (_case, reason, tree, want) => {
         const result = await verifyPayment(anonymous.slip, { key: KEY, tree, expected: want });
         expect(result).toEqual({ ok: false, reason });
+    });
+
+    it('a stranger’s slip, another amount and another asset all read the same', async () => {
+        const answers = await Promise.all([
+            verifyPayment(vector('not-ours').slip, { key: KEY, tree: finalTree, expected }),
+            verifyPayment(anonymous.slip, {
+                key: KEY,
+                tree: finalTree,
+                expected: { ...expected, value: 1n },
+            }),
+            verifyPayment(anonymous.slip, {
+                key: KEY,
+                tree: finalTree,
+                expected: { ...expected, assetId: 1n },
+            }),
+        ]);
+        expect(new Set(answers.map((a) => JSON.stringify(a)))).toEqual(
+            new Set([JSON.stringify({ ok: false, reason: 'not-accepted' })])
+        );
     });
 });
 

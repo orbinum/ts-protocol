@@ -8,6 +8,7 @@ export type { BatchOptions, JsonRpcCall } from './http';
 export { withBusyRetry } from './busy';
 export type { BusyRetryOptions } from './busy';
 export {
+    getCommitmentMemo,
     getFinalizedLeafIndex,
     getMerkleProof,
     getMerkleProofByCommitment,

@@ -190,4 +190,22 @@ describe('batchResults', () => {
         expect(() => batchResults({ error: 'x' }, [0])).toThrow(/array/);
         expect(() => batchResults(null, [0])).toThrow(/array/);
     });
+
+    it('refuses an id answered twice, and nulls a slot that carries an error', () => {
+        expect(() =>
+            batchResults(
+                [
+                    { jsonrpc: '2.0', id: 0, result: 'a' },
+                    { jsonrpc: '2.0', id: 0, result: 'b' },
+                ],
+                [0]
+            )
+        ).toThrow(/answered twice/);
+        expect(
+            batchResults(
+                [{ jsonrpc: '2.0', id: 0, result: 'a', error: { code: 1, message: 'x' } }, 7],
+                [0]
+            )
+        ).toEqual([null]);
+    });
 });

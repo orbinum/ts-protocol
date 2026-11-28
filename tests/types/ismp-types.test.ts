@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type {
-    IsmpRequest,
-    PostRequest,
-    StateMachineQuery,
-} from '../../src/chain/pallet/ismp/IsmpModule';
+import type { IsmpRequest, PostRequest, StateMachineQuery } from '../../src/chain/pallet/ismp';
 import type {
     RequestDispatchedEvent,
     MessageReceivedEvent,

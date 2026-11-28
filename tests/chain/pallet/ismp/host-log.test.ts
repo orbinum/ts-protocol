@@ -3,7 +3,7 @@ import { keccakAsHex } from '@polkadot/util-crypto';
 import {
     POST_REQUEST_HANDLED_TOPIC,
     postRequestHandledRelayer,
-} from '../../../../src/chain/pallet/ismp/hostLog';
+} from '../../../../src/chain/pallet/ismp';
 
 describe('ISMP host delivery log', () => {
     it('topic 0 is keccak256 of the event signature', () => {

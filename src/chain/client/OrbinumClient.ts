@@ -7,7 +7,7 @@ import { PrivateStakingModule } from '../pallet/private-staking/PrivateStakingMo
 import { ChainModule } from '../rpc';
 import { PrivacyModule } from '../rpc';
 import { ZkVerifierModule } from '../pallet/zk-verifier';
-import { IsmpModule } from '../pallet/ismp/IsmpModule';
+import { IsmpModule } from '../pallet/ismp';
 import { ShieldedPoolPrecompile } from '../evm';
 import { CryptoPrecompiles } from '../evm';
 import type { OrbinumClientConfig } from './types';

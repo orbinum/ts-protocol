@@ -10,8 +10,8 @@ describe('ISMP keys without Node Buffer', () => {
     it('loads and derives keys and commitments with Buffer undefined', async () => {
         vi.stubGlobal('Buffer', undefined);
         vi.resetModules();
-        const ismp = await import('../../src/chain/pallet/ismp/IsmpModule');
-        const { requestCommitment } = await import('../../src/chain/pallet/ismp/commitment');
+        const ismp = await import('../../../../src/chain/pallet/ismp');
+        const { requestCommitment } = await import('../../../../src/chain/pallet/ismp/commitment');
 
         expect(ismp.ISMP_CHILD_TRIE).toBe(
             '0x3a6368696c645f73746f726167653a64656661756c743a49534d507632'

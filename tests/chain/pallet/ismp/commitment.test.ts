@@ -3,8 +3,8 @@ import {
     encodeGetRequest,
     encodePostRequest,
     requestCommitment,
-} from '../../src/chain/pallet/ismp/commitment';
-import type { GetRequest, PostRequest } from '../../src/chain/pallet/ismp/IsmpModule';
+} from '../../../../src/chain/pallet/ismp/commitment';
+import type { GetRequest, PostRequest } from '../../../../src/chain/pallet/ismp';
 
 /**
  * Ground truth, printed by the pallet itself.

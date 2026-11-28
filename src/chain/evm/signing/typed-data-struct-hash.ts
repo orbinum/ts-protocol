@@ -1,33 +1,41 @@
-/**
- * EIP-712 `hashStruct`: a struct value hashed with its type, every member encoded
- * to one 32-byte word.
- */
 import { keccak_256 } from '@noble/hashes/sha3.js';
+import { concatBytes } from '@noble/hashes/utils.js';
 import { fromHex } from '../../../foundation';
-import { concatBytes } from '../transaction/concat-bytes';
+import { baseTypeOf } from './base-type-of';
 import type { TypedDataField } from './typed-data';
-import { baseTypeOf, typedDataTypeHash } from './typed-data-type-hash';
+import { typedDataTypeHash } from './typed-data-type-hash';
 
 type Types = Record<string, TypedDataField[]>;
 
-/** `hashStruct(type, value)` = `keccak256(typeHash ‖ encodeData(value))`. */
-export function typedDataStructHash(
-    type: string,
-    value: unknown,
-    types: Types,
-    where: string
-): Uint8Array {
-    const fields = types[type];
-    if (fields === undefined) throw new Error(`${where}: no struct named "${type}"`);
-    if (!isRecord(value)) throw new Error(`${where}: expected an object for ${type}`);
-    const words = fields.map((field) =>
-        encodeValue(field.type, value[field.name], types, `${where}.${field.name}`)
-    );
-    return keccak_256(concatBytes([typedDataTypeHash(type, types), ...words]));
-}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** One member as its 32-byte word. */
-function encodeValue(type: string, value: unknown, types: Types, where: string): Uint8Array {
+const integerOf = (value: unknown, where: string): bigint => {
+    if (typeof value === 'bigint') return value;
+    if (typeof value === 'number' && Number.isSafeInteger(value)) return BigInt(value);
+    if (typeof value === 'string' && /^(-?\d+|0x[0-9a-fA-F]+)$/.test(value)) return BigInt(value);
+    throw new Error(`${where}: expected an integer (number, decimal or 0x string)`);
+};
+
+const bytesOf = (value: unknown, where: string): Uint8Array => {
+    if (value instanceof Uint8Array) return value;
+    if (typeof value === 'string' && /^0x([0-9a-fA-F]{2})*$/.test(value)) return fromHex(value);
+    throw new Error(`${where}: expected 0x hex bytes`);
+};
+
+const word = (n: bigint): Uint8Array => {
+    const out = new Uint8Array(32);
+    for (let i = 31, rest = n; i >= 0; i--, rest >>= 8n) out[i] = Number(rest & 0xffn);
+    return out;
+};
+
+const leftPad = (bytes: Uint8Array): Uint8Array => {
+    const out = new Uint8Array(32);
+    out.set(bytes, 32 - bytes.length);
+    return out;
+};
+
+const encodeValue = (type: string, value: unknown, types: Types, where: string): Uint8Array => {
     const array = /^(.*)\[(\d*)\]$/.exec(type);
     if (array) {
         const [, element, length] = array as unknown as [string, string, string];
@@ -36,7 +44,9 @@ function encodeValue(type: string, value: unknown, types: Types, where: string):
             throw new Error(`${where}: expected ${length} items, got ${value.length}`);
         }
         return keccak_256(
-            concatBytes(value.map((item, i) => encodeValue(element, item, types, `${where}[${i}]`)))
+            concatBytes(
+                ...value.map((item, i) => encodeValue(element, item, types, `${where}[${i}]`))
+            )
         );
     }
     if (types[baseTypeOf(type)] !== undefined)
@@ -75,37 +85,27 @@ function encodeValue(type: string, value: unknown, types: Types, where: string):
         const max = unsigned ? (1n << BigInt(bits)) - 1n : (1n << BigInt(bits - 1)) - 1n;
         const min = unsigned ? 0n : -(1n << BigInt(bits - 1));
         if (n < min || n > max) throw new Error(`${where}: ${n} does not fit ${type}`);
-        // Two's complement over the whole word, as the ABI encodes a negative integer.
         return word(n < 0n ? (1n << 256n) + n : n);
     }
     throw new Error(`${where}: unsupported type ${type}`);
-}
+};
 
-function integerOf(value: unknown, where: string): bigint {
-    if (typeof value === 'bigint') return value;
-    if (typeof value === 'number' && Number.isSafeInteger(value)) return BigInt(value);
-    if (typeof value === 'string' && /^(-?\d+|0x[0-9a-fA-F]+)$/.test(value)) return BigInt(value);
-    throw new Error(`${where}: expected an integer (number, decimal or 0x string)`);
-}
-
-function bytesOf(value: unknown, where: string): Uint8Array {
-    if (value instanceof Uint8Array) return value;
-    if (typeof value === 'string' && /^0x([0-9a-fA-F]{2})*$/.test(value)) return fromHex(value);
-    throw new Error(`${where}: expected 0x hex bytes`);
-}
-
-function word(n: bigint): Uint8Array {
-    const out = new Uint8Array(32);
-    for (let i = 31, rest = n; i >= 0; i--, rest >>= 8n) out[i] = Number(rest & 0xffn);
-    return out;
-}
-
-function leftPad(bytes: Uint8Array): Uint8Array {
-    const out = new Uint8Array(32);
-    out.set(bytes, 32 - bytes.length);
-    return out;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
+/**
+ * EIP-712 `hashStruct(type, value)` = `keccak256(typeHash ‖ encodeData(value))`, every
+ * member encoded to one 32-byte word; a negative integer in two's complement over the
+ * whole word, as the ABI encodes it. `where` names the value in errors.
+ */
+export function typedDataStructHash(
+    type: string,
+    value: unknown,
+    types: Types,
+    where: string
+): Uint8Array {
+    const fields = types[type];
+    if (fields === undefined) throw new Error(`${where}: no struct named "${type}"`);
+    if (!isRecord(value)) throw new Error(`${where}: expected an object for ${type}`);
+    const words = fields.map((field) =>
+        encodeValue(field.type, value[field.name], types, `${where}.${field.name}`)
+    );
+    return keccak_256(concatBytes(typedDataTypeHash(type, types), ...words));
 }

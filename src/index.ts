@@ -114,8 +114,8 @@ export {
     encodeAbiAddress,
     encodeAbiUint256,
     decodeTokenTransfers,
-} from './chain/evm/erc';
-export type { EvmLogLike, DecodedTokenTransfer } from './chain/evm/erc';
+} from './chain/evm';
+export type { EvmLogLike, DecodedTokenTransfer } from './chain/evm';
 // What an EVM account signs, built without a key: the wallet signs the hash.
 export {
     rlpEncode,

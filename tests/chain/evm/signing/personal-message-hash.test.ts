@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toHex } from '../../../../src/foundation';
-import { personalMessageHash } from '../../../../src/chain/evm/signing/personal-message-hash';
+import { personalMessageHash } from '../../../../src/chain/evm';
 
 describe('personalMessageHash (EIP-191)', () => {
     it('matches the reference hash of "Hello World"', () => {

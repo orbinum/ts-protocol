@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { toHex } from '../../../../src/foundation';
-import { quantityBytes } from '../../../../src/chain/evm/transaction/quantity-bytes';
-import { rlpEncode, type RlpInput } from '../../../../src/chain/evm/transaction/rlp-encode';
+import { quantityBytes } from '../../../../src/chain/evm';
+import { rlpEncode, type RlpInput } from '../../../../src/chain/evm';
 
 const text = (s: string) => new TextEncoder().encode(s);
 const rlp = (input: RlpInput) => toHex(rlpEncode(input));

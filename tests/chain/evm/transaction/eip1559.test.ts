@@ -8,10 +8,10 @@ import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { describe, expect, it } from 'vitest';
 import { fromHex, toHex } from '../../../../src/foundation';
-import { rlpEncode } from '../../../../src/chain/evm/transaction/rlp-encode';
-import { eip1559SigningHash } from '../../../../src/chain/evm/transaction/eip1559-signing-hash';
-import type { Eip1559Transaction } from '../../../../src/chain/evm/transaction/eip1559-transaction';
-import { serializeSignedEip1559 } from '../../../../src/chain/evm/transaction/serialize-signed-eip1559';
+import { rlpEncode } from '../../../../src/chain/evm';
+import { eip1559SigningHash } from '../../../../src/chain/evm';
+import type { Eip1559Transaction } from '../../../../src/chain/evm';
+import { serializeSignedEip1559 } from '../../../../src/chain/evm';
 
 // web3.js documentation's example key.
 const PRIVATE_KEY = fromHex('0x4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318');

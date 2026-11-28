@@ -1,6 +1,5 @@
 import { SubstrateClient } from '../substrate/SubstrateClient';
-import { EvmClient } from '../evm/EvmClient';
-import { EvmExplorer } from '../evm/explorer/EvmExplorer';
+import { EvmClient, EvmExplorer } from '../evm';
 import { ShieldedPoolModule } from '../pallet/shielded-pool/ShieldedPoolModule';
 import { StakingModule } from '../pallet/staking/StakingModule';
 import { NominationPoolsModule } from '../pallet/nomination-pools/NominationPoolsModule';
@@ -9,8 +8,8 @@ import { ChainModule } from '../rpc';
 import { PrivacyModule } from '../rpc';
 import { ZkVerifierModule } from '../pallet/zk-verifier/ZkVerifierModule';
 import { IsmpModule } from '../pallet/ismp/IsmpModule';
-import { ShieldedPoolPrecompile } from '../evm/precompiles/ShieldedPoolPrecompile';
-import { CryptoPrecompiles } from '../evm/precompiles/CryptoPrecompiles';
+import { ShieldedPoolPrecompile } from '../evm';
+import { CryptoPrecompiles } from '../evm';
 import type { OrbinumClientConfig } from './types';
 import { assertSupportedRuntime } from './runtimeGuard';
 import { BalancesModule } from '../pallet/balances/index';

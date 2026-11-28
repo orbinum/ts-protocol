@@ -7,7 +7,7 @@ import {
     decodeTokenTransfers,
     encodeAbiAddress,
     ercEventName,
-} from '../../../src/chain/evm/erc';
+} from '../../../src/chain/evm';
 
 const pad = (hex: string) => hex.replace(/^0x/, '').padStart(64, '0');
 const A = '0x' + '11'.repeat(20);

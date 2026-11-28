@@ -1,9 +1,8 @@
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { concatBytes } from '../transaction/concat-bytes';
+import { concatBytes } from '@noble/hashes/utils.js';
 import type { TypedData, TypedDataField } from './typed-data';
 import { typedDataStructHash } from './typed-data-struct-hash';
 
-/** The domain members EIP-712 defines, in the order a derived `EIP712Domain` lists them. */
 const DOMAIN_FIELDS: TypedDataField[] = [
     { name: 'name', type: 'string' },
     { name: 'version', type: 'string' },
@@ -15,10 +14,10 @@ const DOMAIN_FIELDS: TypedDataField[] = [
 /**
  * The 32 bytes `eth_signTypedData_v4` signs:
  * `keccak256(0x19 0x01 ‖ domainSeparator ‖ hashStruct(primaryType, message))`.
- *
  * `EIP712Domain` is taken from `types` when the dapp sent it, and otherwise derived
- * from the members `domain` has. With `primaryType: 'EIP712Domain'` the message part
- * is left out, as the reference implementations do.
+ * from the members `domain` has, in the order EIP-712 lists them. With
+ * `primaryType: 'EIP712Domain'` the message part is left out, as the reference
+ * implementations do.
  */
 export function typedDataHash(typedData: TypedData): Uint8Array {
     const types = {
@@ -44,5 +43,5 @@ export function typedDataHash(typedData: TypedData): Uint8Array {
             )
         );
     }
-    return keccak_256(concatBytes(parts));
+    return keccak_256(concatBytes(...parts));
 }

@@ -1,4 +1,3 @@
-/** The recipient's public `orbpriv3:` address, as a proof verifier decodes it. */
 import { describe, expect, it } from 'vitest';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { toHex } from '../../../../src';
@@ -10,6 +9,7 @@ import {
 import { BN254_R } from '../../../../src/foundation';
 import { ADDRESS } from '../vectors';
 
+/** The recipient's public `orbpriv3:` address, as a proof verifier decodes it. */
 const withChecksum = (body: string) =>
     `${body}:${toHex(sha256(new TextEncoder().encode(body)).slice(0, 4)).slice(2)}`;
 const [ownerHex, ivkHex] = ADDRESS.split(':').slice(1, 3) as [string, string];
@@ -32,7 +32,6 @@ describe('decodePaymentAddress', () => {
     it('refuses keys no wallet could hold, even with a valid checksum', () => {
         const offCurve = '0x' + BN254_R.toString(16).padStart(64, '0');
         expect(decodePaymentAddress(withChecksum(`orbpriv3:${offCurve}:${ivkHex}`))).toBeNull();
-        // The identity point packs to zero: low order, the ECDH would be public.
         expect(
             decodePaymentAddress(withChecksum(`orbpriv3:${ownerHex}:0x${'00'.repeat(32)}`))
         ).toBeNull();

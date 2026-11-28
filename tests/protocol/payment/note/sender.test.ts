@@ -1,8 +1,8 @@
-/** Reading the declared sender strictly: anything not canonical is anonymous. */
 import { describe, expect, it } from 'vitest';
 import { BN254_R, bigintTo32Le, bytesToBigintLE } from '../../../../src';
 import { decodeSenderClaim } from '../../../../src/protocol';
 
+/** Reading the declared sender strictly: anything not canonical is anonymous. */
 const pseudonym = (name: string, extra?: (bytes: Uint8Array) => void) => {
     const bytes = new Uint8Array(32);
     for (let i = 0; i < name.length; i++) bytes[i] = name.charCodeAt(i);

@@ -6,15 +6,15 @@ import {
 import { OrbinumClient } from '../../../src/chain/client/orbinum-client';
 import type { ConnectionStatus } from '../../../src/chain/client/provider';
 
-// ─── Module mocks ─────────────────────────────────────────────────────────────
-
+/**
+ * Tests for `OrbinumClientProvider`: `connect`, `getOrbinumClient`, `onStatusChange`,
+ * `reset`, `rpcSend`, `evmRpc` and `evmRpcBatch`.
+ */
 vi.mock('../../../src/chain/client/orbinum-client', () => ({
     OrbinumClient: {
         connect: vi.fn(),
     },
 }));
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function makeOrbinumClient(requestResult: unknown = { peers: 1 }): OrbinumClient {
     return {
@@ -44,8 +44,6 @@ beforeEach(() => {
     vi.clearAllMocks();
 });
 
-// ─── Initial status ───────────────────────────────────────────────────────────
-
 describe('OrbinumClientProvider — initial state', () => {
     it('starts in "idle" status', () => {
         const provider = makeProvider();
@@ -64,8 +62,6 @@ describe('OrbinumClientProvider — initial state', () => {
     });
 });
 
-// ─── connect() ────────────────────────────────────────────────────────────────
-
 describe('OrbinumClientProvider.connect', () => {
     it('transitions to "connecting" and then "connected" on success', async () => {
         const orbClient = makeOrbinumClient();
@@ -76,7 +72,6 @@ describe('OrbinumClientProvider.connect', () => {
 
         expect(provider.status).toBe<ConnectionStatus>('connecting');
 
-        // Wait for the microtask queue to drain (the promise resolves synchronously in mock)
         await Promise.resolve();
         await Promise.resolve();
 
@@ -89,7 +84,7 @@ describe('OrbinumClientProvider.connect', () => {
 
         const provider = makeProvider();
         provider.connect();
-        provider.connect(); // second call ignored
+        provider.connect();
 
         await Promise.resolve();
         await Promise.resolve();
@@ -108,7 +103,6 @@ describe('OrbinumClientProvider.connect', () => {
         await new Promise((r) => setTimeout(r, 10));
 
         expect(statuses).toContain('disconnected');
-        // Provider schedules a reconnect attempt after disconnect
         expect(statuses).toContain('reconnecting');
     });
 
@@ -127,7 +121,6 @@ describe('OrbinumClientProvider.connect', () => {
     });
 
     it('transitions to "disconnected" then "reconnecting" when connection times out', async () => {
-        // connect() never resolves — simulating a hung connection
         vi.mocked(OrbinumClient.connect).mockReturnValue(new Promise(() => {}));
 
         const statuses: ConnectionStatus[] = [];
@@ -137,13 +130,10 @@ describe('OrbinumClientProvider.connect', () => {
 
         await new Promise((r) => setTimeout(r, 50));
 
-        // After timeout: disconnected, then reconnecting
         expect(statuses).toContain('disconnected');
         expect(statuses).toContain('reconnecting');
     });
 });
-
-// ─── getOrbinumClient ─────────────────────────────────────────────────────────
 
 describe('OrbinumClientProvider.getOrbinumClient', () => {
     it('returns the connected client', async () => {
@@ -167,7 +157,6 @@ describe('OrbinumClientProvider.getOrbinumClient', () => {
         const provider = makeProvider();
         provider.connect();
 
-        // getOrbinumClient while still "connecting" should still return the client
         const resultPromise = provider.getOrbinumClient();
 
         await Promise.resolve();
@@ -177,8 +166,6 @@ describe('OrbinumClientProvider.getOrbinumClient', () => {
         expect(result).toBe(orbClient);
     });
 });
-
-// ─── onStatusChange ───────────────────────────────────────────────────────────
 
 describe('OrbinumClientProvider.onStatusChange', () => {
     it('notifies listener on each status transition', async () => {
@@ -205,7 +192,7 @@ describe('OrbinumClientProvider.onStatusChange', () => {
         const provider = makeProvider();
         const unsub = provider.onStatusChange((ev) => statuses.push(ev.status));
 
-        unsub(); // unsubscribe before connecting
+        unsub();
         provider.connect();
 
         await Promise.resolve();
@@ -224,7 +211,6 @@ describe('OrbinumClientProvider.onStatusChange', () => {
         });
         provider.connect();
 
-        // Should not throw
         await Promise.resolve();
         await Promise.resolve();
 
@@ -232,10 +218,7 @@ describe('OrbinumClientProvider.onStatusChange', () => {
     });
 });
 
-// ─── Socket reopened under the live client ──────────────────────────────────
-
 describe('OrbinumClientProvider: a socket that reopens on its own', () => {
-    /** The `onSocketReopen` the provider handed its last `OrbinumClient.connect`. */
     const reopen = () =>
         (
             vi.mocked(OrbinumClient.connect).mock.calls.at(-1)![0] as { onSocketReopen: () => void }
@@ -270,8 +253,6 @@ describe('OrbinumClientProvider: a socket that reopens on its own', () => {
     });
 });
 
-// ─── reset() ─────────────────────────────────────────────────────────────────
-
 describe('OrbinumClientProvider.reset', () => {
     async function connectProvider(): Promise<{
         provider: OrbinumClientProvider;
@@ -298,8 +279,6 @@ describe('OrbinumClientProvider.reset', () => {
         expect(client.destroy).toHaveBeenCalledOnce();
     });
 });
-
-// ─── rpcSend / evmRpc helpers ─────────────────────────────────────────────────
 
 describe('OrbinumClientProvider.rpcSend', () => {
     it('delegates to substrate.request', async () => {
@@ -392,8 +371,6 @@ describe('OrbinumClientProvider.evmRpcBatch', () => {
     });
 });
 
-// ─── Reconnect backoff on flapping ──────────────────────────────────────────────
-
 describe('OrbinumClientProvider — flapping backoff', () => {
     beforeEach(() => {
         vi.useFakeTimers();
@@ -402,11 +379,6 @@ describe('OrbinumClientProvider — flapping backoff', () => {
         vi.useRealTimers();
     });
 
-    // A node that connects then immediately drops, repeatedly, must NOT reset the
-    // backoff on each brief connect — otherwise it reconnects every reconnectBaseMs
-    // forever. The backoff should keep growing until the connection stays live for
-    // stableAfterMs. We observe this through the scheduled reconnect delay growing
-    // across flaps (measured via setTimeout call args).
     it('does not reset backoff on a connect shorter than stableAfterMs', async () => {
         const orbClient = makeOrbinumClient({ peers: 1 });
         vi.mocked(OrbinumClient.connect).mockResolvedValue(orbClient);
@@ -422,8 +394,6 @@ describe('OrbinumClientProvider — flapping backoff', () => {
 
         const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
         const reconnectDelays: number[] = [];
-        // Capture only the reconnect delays: they use the base/backoff range,
-        // distinct from the heartbeat interval (500) and stable timer (10_000).
         const record = () => {
             for (const call of setTimeoutSpy.mock.calls) {
                 const d = call[1] as number;
@@ -433,20 +403,17 @@ describe('OrbinumClientProvider — flapping backoff', () => {
         };
 
         provider.connect();
-        await vi.advanceTimersByTimeAsync(1); // resolve connect
+        await vi.advanceTimersByTimeAsync(1);
         expect(provider.status).toBe<ConnectionStatus>('connected');
 
-        // Flap 3 times, each connect lasting < stableAfterMs (drop after ~600ms via
-        // a failing heartbeat). Make the node fail probes now.
         (orbClient.substrate.request as ReturnType<typeof vi.fn>).mockRejectedValue(
             new Error('down')
         );
 
         for (let i = 0; i < 3; i++) {
             record();
-            await vi.advanceTimersByTimeAsync(600); // heartbeat fires, probe fails → disconnected → scheduleReconnect
+            await vi.advanceTimersByTimeAsync(600);
             record();
-            // Let the reconnect timer fire and reconnect succeed again (flap back up).
             (orbClient.substrate.request as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
                 peers: 1,
             });
@@ -454,20 +421,14 @@ describe('OrbinumClientProvider — flapping backoff', () => {
         }
 
         record();
-        // The captured reconnect delays should be non-decreasing (backoff grows),
-        // NOT pinned at the base delay — proving the flap didn't reset it.
         expect(reconnectDelays.length).toBeGreaterThan(0);
         const maxDelay = Math.max(...reconnectDelays);
-        // With reset-on-connect (the bug), every delay would be ~base (≤1000).
-        // With the fix, later delays exceed the base as the backoff grows.
         expect(maxDelay).toBeGreaterThan(1_000);
 
         provider.reset();
         setTimeoutSpy.mockRestore();
     });
 });
-
-// ─── Connect-timeout cleanup ──────────────────────────────────────────────────
 
 describe('OrbinumClientProvider — connect timeout cleanup', () => {
     beforeEach(() => {
@@ -498,13 +459,10 @@ describe('OrbinumClientProvider — connect timeout cleanup', () => {
         const provider = makeProvider({ connectTimeoutMs: 100 });
         provider.connect();
 
-        // Outer race times out first: the attempt fails and a reconnect is scheduled.
         await vi.advanceTimersByTimeAsync(150);
         expect(provider.status).toBe<ConnectionStatus>('reconnecting');
         expect(lateClient.destroy).not.toHaveBeenCalled();
 
-        // The in-flight connect resolves late — the orphan must be destroyed,
-        // otherwise it lives on unowned with papi reconnecting it forever.
         await vi.advanceTimersByTimeAsync(100);
         expect(lateClient.destroy).toHaveBeenCalledTimes(1);
 
@@ -522,14 +480,11 @@ describe('OrbinumClientProvider — connect timeout cleanup', () => {
         provider.connect();
 
         await vi.advanceTimersByTimeAsync(300);
-        // No unhandled rejection, provider keeps its reconnecting lifecycle.
         expect(provider.status).toBe<ConnectionStatus>('reconnecting');
 
         provider.reset();
     });
 });
-
-// ─── Heartbeat probe-failure tolerance ────────────────────────────────────────
 
 describe('OrbinumClientProvider — heartbeat probe tolerance', () => {
     beforeEach(() => {
@@ -574,7 +529,6 @@ describe('OrbinumClientProvider — heartbeat probe tolerance', () => {
         const orbClient = makeOrbinumClient();
         const provider = await connectProvider(orbClient);
 
-        // Every probe times out for a while — many more than two in a row — then the node answers.
         request(orbClient).mockImplementation(() => new Promise(() => {}));
         await vi.advanceTimersByTimeAsync(UNRESPONSIVE_MS - HEARTBEAT_MS);
         request(orbClient).mockResolvedValue({ peers: 1 });
@@ -590,7 +544,6 @@ describe('OrbinumClientProvider — heartbeat probe tolerance', () => {
         const orbClient = makeOrbinumClient();
         request(orbClient).mockImplementation(() => new Promise(() => {}));
         vi.mocked(OrbinumClient.connect).mockResolvedValue(orbClient);
-        // Each probe waits four ticks before it counts as failed.
         const provider = makeProvider({
             heartbeatIntervalMs: HEARTBEAT_MS,
             heartbeatTimeoutMs: HEARTBEAT_MS * 4,
@@ -609,7 +562,6 @@ describe('OrbinumClientProvider — heartbeat probe tolerance', () => {
 
         request(orbClient).mockRejectedValue(new Error('down'));
 
-        // First failure at HEARTBEAT_MS; the streak is UNRESPONSIVE_MS old one tick past that.
         await vi.advanceTimersByTimeAsync(UNRESPONSIVE_MS);
         expect(provider.status).toBe<ConnectionStatus>('connected');
 
@@ -631,7 +583,6 @@ describe('OrbinumClientProvider — heartbeat probe tolerance', () => {
         expect(provider.status).toBe<ConnectionStatus>('connected');
         expect(orbClient.destroy).not.toHaveBeenCalled();
 
-        // Even an in-flight tx can't hold a dead node.
         await vi.advanceTimersByTimeAsync(HEARTBEAT_MS + 10);
         expect(provider.status).not.toBe<ConnectionStatus>('connected');
         expect(orbClient.destroy).toHaveBeenCalledTimes(1);
@@ -639,8 +590,6 @@ describe('OrbinumClientProvider — heartbeat probe tolerance', () => {
         provider.reset();
     });
 });
-
-// ─── A reset while connecting ─────────────────────────────────────────────────
 
 describe('OrbinumClientProvider — reset while an attempt is in flight', () => {
     it('destroys the late client and never comes back connected with it', async () => {
@@ -653,7 +602,6 @@ describe('OrbinumClientProvider — reset while an attempt is in flight', () => 
         const statuses: ConnectionStatus[] = [];
         provider.onStatusChange((e) => statuses.push(e.status));
         provider.connect();
-        // A caller already waiting on the attempt is told to ask again, not that it failed.
         const waiting = provider.getOrbinumClient();
         provider.reset();
         land(late);

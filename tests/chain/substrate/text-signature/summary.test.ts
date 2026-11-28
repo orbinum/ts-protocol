@@ -1,7 +1,3 @@
-/**
- * The summary must render what the runtime renders, or the signature is a `BadProof`:
- * unit cases per call, then the runtime's own vectors byte for byte.
- */
 import { describe, it, expect } from 'vitest';
 import { concatBytes } from '@noble/hashes/utils.js';
 import { compactBn, u128, u32 } from '@polkadot-api/substrate-bindings';
@@ -17,6 +13,10 @@ import {
 } from '../../../../src/chain/substrate/text-signature';
 import { VECTORS, nameOf } from './fixtures';
 
+/**
+ * The summary must render what the runtime renders, or the signature is a `BadProof`:
+ * unit cases per call, then the runtime's own vectors byte for byte.
+ */
 const ORB = 10n ** 18n;
 const BOB = fromHex('0x' + 'b0'.repeat(32));
 
@@ -105,7 +105,6 @@ describe('summaryLines', () => {
     });
 
     it('shows what a bond stakes and where its rewards go', () => {
-        // A 4-byte compact: the payee starts after it, not at a fixed offset.
         const value = compactBn.enc(10n * ORB);
         expect(summary(staking(0x00, value, Uint8Array.of(0)))).toBe(
             `Staking.bond\namount: 10 ORB\nrewards to: staked${NEVER}`
@@ -264,7 +263,6 @@ describe('summaryLines', () => {
     });
 
     it('refuses pool calls it cannot show in full', () => {
-        // A role change that does not decode exactly: an account cut short.
         const cut = pools(0x0c, u32.enc(7), Uint8Array.of(1), BOB.slice(1), Uint8Array.of(0, 0));
         expect(isTextSignable(cut, nameOf(cut))).toBe(false);
         const tooMany = pools(0x08, u32.enc(7), compactBn.enc(17n), new Uint8Array(17 * 32));
@@ -277,12 +275,10 @@ describe('summaryLines', () => {
     });
 
     it('shows a mortal era’s period, and neither expiry, nonce nor tip for bytes that are no era', () => {
-        // Period 64 (`log2 - 1` = 5), phase 10: `10 << 4 | 5`.
         expect(textExpiry(Uint8Array.of(0xa5, 0x00))).toBe('within 64 blocks');
         expect(summary(transfer(3, ORB), ORB, Uint8Array.of(0xa5, 0x00))).toMatch(
             /\nexpires: within 64 blocks\nnonce: 0\ntip: 1 ORB$/
         );
-        // Period 4, phase 7: the phase is not below the period.
         expect(textExpiry(Uint8Array.of(0x71, 0x00))).toBeNull();
         expect(summary(transfer(3, ORB), ORB, Uint8Array.of(0x71, 0x00))).toMatch(/amount: 1 ORB$/);
     });

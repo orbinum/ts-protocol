@@ -19,6 +19,10 @@ import {
 } from '../../../src/protocol';
 import { toHex } from '../../../src/foundation';
 
+/**
+ * Tests for PrivateCall encoding, the executor, gas and fee, assertPrivateCallRequest,
+ * private call gas and terms, keys and the action.
+ */
 const key = (b: number) => new Uint8Array(32).fill(b);
 const target = '0x' + 'aa'.repeat(20);
 

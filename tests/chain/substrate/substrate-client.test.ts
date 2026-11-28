@@ -2,8 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { SubstrateClient } from '../../../src/chain/substrate/client';
 import { buildDataProxy, toEventRecords } from '../../../src/chain/substrate/reads/events';
 
-// ─── Module mocks ─────────────────────────────────────────────────────────────
-
 vi.mock('polkadot-api/ws', () => ({
     getWsProvider: vi.fn().mockReturnValue('mock-provider'),
     WsEvent: { CONNECTING: 'CONNECTING', CONNECTED: 'CONNECTED', ERROR: 'ERROR', CLOSE: 'CLOSE' },
@@ -39,8 +37,11 @@ import { getDynamicBuilder, getLookupFn } from '@polkadot-api/metadata-builders'
 import { decAnyMetadata, unifyMetadata } from '@polkadot-api/substrate-bindings';
 import type { EventRecord } from '../../../src/chain/substrate/types/index';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
+/**
+ * Tests for `SubstrateClient`: `connect`, `request`, `batchRequest`, `getChainInfo`,
+ * `getHealth`, `getNodeVersion`, `getGenesisHash`, `polkadotClient`, `blocks$`,
+ * `getBlockHeader` and more; also toEventRecords and buildDataProxy.
+ */
 type MockPapi = {
     _request: ReturnType<typeof vi.fn>;
     getMetadata: ReturnType<typeof vi.fn>;
@@ -63,8 +64,6 @@ function makeMockPapi(overrides: Partial<MockPapi> = {}): MockPapi {
         ...overrides,
     };
 }
-
-// ─── Builder mock factory ────────────────────────────────────────────────────
 
 function makeBuilderMock(decResult: unknown[] = []) {
     const dec = vi.fn().mockReturnValue(decResult);
@@ -97,8 +96,6 @@ beforeEach(() => {
     vi.mocked(getWsProvider).mockReturnValue('mock-provider' as never);
 });
 
-// ─── SubstrateClient.connect ──────────────────────────────────────────────────
-
 describe('SubstrateClient.connect', () => {
     it('returns a SubstrateClient instance on successful connection', async () => {
         const { client } = await makeClient();
@@ -107,8 +104,6 @@ describe('SubstrateClient.connect', () => {
 
     it('calls getWsProvider with the provided wsUrl and a ws-level heartbeat', async () => {
         await makeClient();
-        // heartbeatTimeout keeps the socket alive through CF's idle cutoff, which
-        // otherwise dropped and reopened it in a reconnect storm.
         expect(vi.mocked(getWsProvider)).toHaveBeenCalledWith(
             'ws://localhost:9944',
             expect.objectContaining({ heartbeatTimeout: expect.any(Number) })
@@ -116,8 +111,6 @@ describe('SubstrateClient.connect', () => {
     });
 
     it('gives the socket as long to open as the whole connect, not the PAPI default of 5 s', async () => {
-        // A distant or busy node can take longer than 5 s to finish the handshake; PAPI
-        // would drop it and start another from scratch, so the connect never landed.
         await SubstrateClient.connect('ws://localhost:9944', 12_000);
         expect(vi.mocked(getWsProvider)).toHaveBeenLastCalledWith(
             'ws://localhost:9944',
@@ -132,10 +125,9 @@ describe('SubstrateClient.connect', () => {
             onStatusChanged: (s: { type: string }) => void;
         };
         onStatusChanged({ type: 'CONNECTING' });
-        onStatusChanged({ type: 'CONNECTED' }); // the first open: the connect itself
+        onStatusChanged({ type: 'CONNECTED' });
         expect(onSocketReopen).not.toHaveBeenCalled();
 
-        // PAPI drops and reopens the socket on its own.
         onStatusChanged({ type: 'CLOSE' });
         onStatusChanged({ type: 'CONNECTING' });
         onStatusChanged({ type: 'CONNECTED' });
@@ -189,8 +181,6 @@ describe('SubstrateClient.connect', () => {
     });
 });
 
-// ─── SubstrateClient.request ──────────────────────────────────────────────────
-
 describe('SubstrateClient.request', () => {
     it('delegates to _papi._request with method and params', async () => {
         const { client, papi } = await makeClient();
@@ -222,13 +212,11 @@ describe('SubstrateClient.request', () => {
     });
 });
 
-// ─── SubstrateClient.batchRequest ─────────────────────────────────────────────
-
 describe('SubstrateClient.batchRequest', () => {
     afterEach(() => vi.unstubAllGlobals());
 
     it('POSTs the batch to the HTTP URL derived from the WS URL', async () => {
-        const { client } = await makeClient(); // connected via ws://localhost:9944
+        const { client } = await makeClient();
         const fetchMock = vi.fn().mockResolvedValue({
             ok: true,
             json: async () => [
@@ -244,7 +232,6 @@ describe('SubstrateClient.batchRequest', () => {
         ]);
 
         expect(out).toEqual(['0xh1', '0xh2']);
-        // ws://localhost:9944 → http://localhost:9944 (not the WS transport)
         expect(fetchMock.mock.calls[0]![0]).toBe('http://localhost:9944');
     });
 
@@ -256,8 +243,6 @@ describe('SubstrateClient.batchRequest', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });
-
-// ─── SubstrateClient.getChainInfo ───────────────────────────────────────────
 
 describe('SubstrateClient.getChainInfo', () => {
     it('returns name, version, ss58Prefix, symbol and decimals from parallel RPC calls', async () => {
@@ -326,8 +311,6 @@ describe('SubstrateClient.getChainInfo', () => {
     });
 });
 
-// ─── SubstrateClient.getHealth ──────────────────────────────────────────────
-
 describe('SubstrateClient.getHealth', () => {
     it('returns the raw health object', async () => {
         const health = { peers: 5, isSyncing: false, shouldHavePeers: true };
@@ -338,8 +321,6 @@ describe('SubstrateClient.getHealth', () => {
     });
 });
 
-// ─── SubstrateClient.getNodeVersion ─────────────────────────────────────────
-
 describe('SubstrateClient.getNodeVersion', () => {
     it('returns the version string', async () => {
         const { client, papi } = await makeClient();
@@ -348,8 +329,6 @@ describe('SubstrateClient.getNodeVersion', () => {
         expect(await client.getNodeVersion()).toBe('0.9.42-dev');
     });
 });
-
-// ─── SubstrateClient.getGenesisHash ─────────────────────────────────────────
 
 describe('SubstrateClient.getGenesisHash', () => {
     it('returns the genesis hash hex', async () => {
@@ -361,16 +340,12 @@ describe('SubstrateClient.getGenesisHash', () => {
     });
 });
 
-// ─── SubstrateClient.polkadotClient ───────────────────────────────────────────
-
 describe('SubstrateClient.polkadotClient', () => {
     it('returns the underlying PolkadotClient (_papi)', async () => {
         const { client, papi } = await makeClient();
         expect(client.polkadotClient).toBe(papi);
     });
 });
-
-// ─── SubstrateClient.blocks$ ─────────────────────────────────────────────────
 
 describe('SubstrateClient.blocks$', () => {
     it('delegates blocks$ to the underlying PolkadotClient', async () => {
@@ -380,8 +355,6 @@ describe('SubstrateClient.blocks$', () => {
         expect(client.blocks$).toBe(fakeBlocks$);
     });
 });
-
-// ─── SubstrateClient.getBlockHeader ──────────────────────────────────────────
 
 describe('SubstrateClient.getBlockHeader', () => {
     it('delegates getBlockHeader to the underlying PolkadotClient', async () => {
@@ -394,8 +367,6 @@ describe('SubstrateClient.getBlockHeader', () => {
         expect(result).toBe(fakeHeader);
     });
 });
-
-// ─── SubstrateClient.unsafe ───────────────────────────────────────────────────
 
 describe('SubstrateClient.unsafe', () => {
     it('returns the result of _papi.getUnsafeApi()', async () => {
@@ -417,8 +388,6 @@ describe('SubstrateClient.unsafe', () => {
     });
 });
 
-// ─── SubstrateClient.signAndSubmit ────────────────────────────────────────────
-
 describe('SubstrateClient.signAndSubmit', () => {
     it('refuses call data that decodes to a shielded-pool spend, before signing', async () => {
         const mockTx = {
@@ -436,8 +405,6 @@ describe('SubstrateClient.signAndSubmit', () => {
         expect(mockTx.createAndSubmit).not.toHaveBeenCalled();
     });
 });
-
-// ─── SubstrateClient.txFromCallData ───────────────────────────────────────────
 
 describe('SubstrateClient.txFromCallData', () => {
     it('calls unsafeApi.txFromCallData with the callData directly', async () => {
@@ -478,8 +445,6 @@ describe('SubstrateClient.txFromCallData', () => {
     });
 });
 
-// ─── SubstrateClient.submit ───────────────────────────────────────────────────
-
 describe('SubstrateClient.submit', () => {
     it('calls _papi.submit with the signed hex', async () => {
         const { client, papi } = await makeClient({
@@ -507,8 +472,6 @@ describe('SubstrateClient.submit', () => {
     });
 });
 
-// ─── SubstrateClient.submitAndWatch ───────────────────────────────────────────
-
 describe('SubstrateClient.submitAndWatch', () => {
     it('calls _papi.submitAndWatch with the signed hex', async () => {
         const obs = { subscribe: vi.fn() };
@@ -530,8 +493,6 @@ describe('SubstrateClient.submitAndWatch', () => {
         expect(result).toBe(obs);
     });
 });
-
-// ─── SubstrateClient.signAndSubmit ────────────────────────────────────────────
 
 describe('SubstrateClient.signAndSubmit', () => {
     it('builds the tx from callData and signs+submits with the signer', async () => {
@@ -576,8 +537,6 @@ describe('SubstrateClient.signAndSubmit', () => {
     });
 });
 
-// ─── SubstrateClient.destroy ──────────────────────────────────────────────────
-
 describe('SubstrateClient.destroy', () => {
     it('calls _papi.destroy()', async () => {
         const { client, papi } = await makeClient();
@@ -594,8 +553,6 @@ describe('SubstrateClient.destroy', () => {
     });
 });
 
-// ─── Factory helpers for raw PAPI decoded events ──────────────────────────────
-
 function makeRawEvent(
     phaseType: string,
     phaseValue: number | undefined,
@@ -609,16 +566,11 @@ function makeRawEvent(
     };
 }
 
-// A minimal valid SCALE hex (System.Events entry for test purposes):
-// We don't need a real SCALE payload — the decoder is mocked.
 const FAKE_SCALE_HEX = '0x0000' as `0x${string}`;
-
-// ─── SubstrateClient.queryBlockEvents ────────────────────────────────────────
 
 describe('SubstrateClient.queryBlockEvents', () => {
     const BLOCK_HASH = '0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef';
 
-    /** The node's RPC for one block: its runtime, its metadata, its events. */
     function nodeRpc(papi: MockPapi, events: string | null = FAKE_SCALE_HEX, spec = 17) {
         papi._request.mockImplementation((method: string) => {
             if (method === 'state_getRuntimeVersion') return Promise.resolve({ specVersion: spec });
@@ -806,8 +758,6 @@ describe('SubstrateClient.getExtrinsicDecoder', () => {
     });
 });
 
-// ─── toEventRecords ───────────────────────────────────────────────────────────
-
 describe('toEventRecords', () => {
     it('maps ApplyExtrinsic phase correctly', () => {
         const raw = [makeRawEvent('ApplyExtrinsic', 3, 'ShieldedPool', 'Shielded', {})];
@@ -881,8 +831,6 @@ describe('toEventRecords', () => {
     });
 });
 
-// ─── buildDataProxy ───────────────────────────────────────────────────────────
-
 describe('buildDataProxy', () => {
     it('wraps an array as an array-like with element accessors', () => {
         const proxy = buildDataProxy([42n, 'hello']);
@@ -938,7 +886,6 @@ describe('buildDataProxy', () => {
         expect(() => proxy[0]!.toHuman()).not.toThrow();
     });
 
-    // ── Binary / asHex() support (polkadot-api H160, H256, etc.) ────────────
     it('serializes an object with asHex() by calling asHex — not returning {}', () => {
         const binary = { asHex: () => '0xdeadbeef' };
         const proxy = buildDataProxy([binary]);
@@ -962,7 +909,6 @@ describe('buildDataProxy', () => {
         };
         const proxy = buildDataProxy([broken]);
         const json = proxy.toJSON() as { field: string }[];
-        // Should not be '{}' — falls through to generic object traversal
         expect(json[0]).toMatchObject({ field: 'value' });
     });
 
@@ -978,8 +924,6 @@ describe('buildDataProxy', () => {
         const json = proxy.toJSON() as string[];
         expect(json[0]).toBe('0x00');
     });
-
-    // ── Simulated ethereum.Executed event data ───────────────────────────────
 
     it('handles positional [from, to, txHash] array of Binary objects (ethereum.Executed)', () => {
         const binaryFrom = { asHex: () => '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' };
@@ -1001,9 +945,7 @@ describe('buildDataProxy', () => {
             transactionHash: { asHex: () => '0x' + 'cc'.repeat(32) },
         });
         const json = proxy.toJSON() as Record<string, unknown>;
-        // toJSON of the top-level object uses Object.values ordering, so check on raw call
         const topJson = json as unknown;
-        // The top-level toJSON wraps the whole value — values should contain the hex strings
         expect(JSON.stringify(topJson)).toContain('0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
         expect(JSON.stringify(topJson)).toContain('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
         expect(JSON.stringify(topJson)).toContain('0x' + 'cc'.repeat(32));
@@ -1023,8 +965,6 @@ describe('buildDataProxy', () => {
         expect(json[0]).toBe('0xplainstring');
     });
 });
-
-// ─── SubstrateClient.getBlockHash ────────────────────────────────────────────
 
 const VALID_HASH = '0x' + 'ab'.repeat(32);
 const ZERO_HASH = '0x' + '00'.repeat(32);
@@ -1067,8 +1007,6 @@ describe('SubstrateClient.getBlockHash', () => {
         expect(await client.getBlockHash(1)).toBeNull();
     });
 });
-
-// ─── SubstrateClient.getBlock ─────────────────────────────────────────────────
 
 const BLOCK_HEADER = {
     parentHash: '0x' + '00'.repeat(32),
@@ -1160,7 +1098,6 @@ describe('SubstrateClient.getBlock', () => {
         const { client, papi } = await makeClient();
         papi._request.mockImplementation((method: string) => {
             if (method === 'chain_getBlock')
-                // No es `timestamp.set`: b[2] no es el índice del pallet.
                 return Promise.resolve({
                     block: { header: BLOCK_HEADER, extrinsics: ['0x01020304'] },
                 });
@@ -1172,13 +1109,6 @@ describe('SubstrateClient.getBlock', () => {
     });
 
     it('LEE la hora del bloque del `timestamp.set` cuando el storage falla', async () => {
-        // El camino que nunca funcionó: buscaba el pallet 0x03 (que es Grandpa,
-        // no Timestamp) en b[4] (que ya es argumento), y luego leía un entero
-        // COMPACT como si fuera u64 crudo. Nunca casaba, así que el fallback
-        // devolvía null en silencio y el bloque salía sin hora.
-        //
-        // Extrínseco real: Compact(len) || 0x04 version || 0x01 pallet ||
-        // 0x00 call || Compact(1700000000000).
         makeBuilderMock();
         const { client, papi } = await makeClient();
         papi._request.mockImplementation((method: string) => {
@@ -1214,8 +1144,6 @@ describe('SubstrateClient.getBlock', () => {
     });
 });
 
-// ─── SubstrateClient.extractAuthorFromLogs ────────────────────────────────────
-
 describe('SubstrateClient.connect — cleanup on failure', () => {
     afterEach(() => {
         vi.useRealTimers();
@@ -1231,7 +1159,6 @@ describe('SubstrateClient.connect — cleanup on failure', () => {
         await vi.advanceTimersByTimeAsync(51);
         await assertion;
 
-        // Without this destroy the papi ws provider keeps reconnecting forever.
         expect(papi.destroy).toHaveBeenCalledTimes(1);
     });
 
@@ -1248,8 +1175,6 @@ describe('SubstrateClient.connect — cleanup on failure', () => {
         expect(papi.destroy).not.toHaveBeenCalled();
     });
 });
-
-// ─── In-flight tx tracking ────────────────────────────────────────────────────
 
 describe('SubstrateClient.hasInflightTx', () => {
     it('is true while a bare submit is pending and false after it settles', async () => {
@@ -1292,14 +1217,6 @@ describe('SubstrateClient.hasInflightTx', () => {
     });
 });
 
-// ─── adopt(): sharing the caller's PAPI client ───────────────────────────────
-//
-// A dApp with its own connection manager would otherwise get a second
-// WebSocket and a second view of chain state, because connect() builds its
-// provider internally. The ownership rule is what makes sharing safe: an
-// adopted client is the caller's, and disposing the SDK object must not close
-// a connection the rest of their application is still using.
-
 describe('SubstrateClient.adopt', () => {
     it('wraps an existing client without opening a connection', async () => {
         const papi = makeMockPapi();
@@ -1308,7 +1225,6 @@ describe('SubstrateClient.adopt', () => {
         await client.request('system_name');
 
         expect(papi._request).toHaveBeenCalledWith('system_name', []);
-        // connect() would have called getWsProvider; adopt() must not.
         expect(vi.mocked(getWsProvider)).not.toHaveBeenCalled();
     });
 
@@ -1317,8 +1233,6 @@ describe('SubstrateClient.adopt', () => {
 
         SubstrateClient.adopt(papi as never).destroy();
 
-        // The single most important assertion here: closing this would take the
-        // host application's connection down with it.
         expect(papi.destroy).not.toHaveBeenCalled();
     });
 
@@ -1333,18 +1247,12 @@ describe('SubstrateClient.adopt', () => {
     });
 
     it('rejects batchRequest without an HTTP endpoint, and allows it with one', async () => {
-        // An adopted transport may not be a WebSocket at all, so there is nothing
-        // to derive the HTTP URL from — say so rather than fetch `null`.
         await expect(
             SubstrateClient.adopt(makeMockPapi() as never).batchRequest([
                 { method: 'x', params: [] },
             ])
         ).rejects.toThrow(/HTTP RPC endpoint/);
 
-        // With an endpoint the guard steps aside and the call reaches the
-        // transport. `fetch` is stubbed because otherwise this test POSTs to a
-        // real localhost:9944 — it passed or failed depending on whether a dev
-        // node happened to be running, which is not a property of the code.
         const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
             new Response(JSON.stringify([{ jsonrpc: '2.0', id: 0, result: 'ok' }]), {
                 status: 200,
@@ -1357,10 +1265,6 @@ describe('SubstrateClient.adopt', () => {
                 'http://localhost:9944'
             );
 
-            // The assertion that matters: the guard did NOT fire, so the result
-            // comes from the transport. (`.rejects.not.toThrow()` cannot express
-            // this — it still demands a rejection, so it failed the moment the
-            // transport answered successfully.)
             await expect(withHttp.batchRequest([{ method: 'x', params: [] }])).resolves.toEqual([
                 'ok',
             ]);

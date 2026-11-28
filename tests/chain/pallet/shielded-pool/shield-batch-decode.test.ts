@@ -1,7 +1,7 @@
-/** A `shield_batch` operation read back, in the runtime's tuple order. */
 import { describe, expect, it } from 'vitest';
 import { decodeShieldBatchOperation } from '../../../../src/chain/pallet/shielded-pool/calls/args';
 
+/** A `shield_batch` operation read back, in the runtime's tuple order. */
 const COMMITMENT = '0x' + 'AB'.repeat(32);
 
 describe('decodeShieldBatchOperation', () => {

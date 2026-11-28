@@ -7,6 +7,7 @@ import {
     leHexToBigint,
 } from '../../../src/foundation';
 
+/** Tests for bigintTo32Le, bytesToBigintLE, bigintTo32Be, bigintTo32LeArr and leHexToBigint. */
 describe('bigintTo32Le', () => {
     it('encodes 0n as 32 zero bytes', () => {
         expect(bigintTo32Le(0n)).toEqual(new Uint8Array(32));
@@ -119,7 +120,6 @@ describe('bigintTo32Be', () => {
     });
 
     it('produces correct ABI uint256 encoding for known values', () => {
-        // uint256(1) in ABI = 31 zero bytes + 0x01
         const result = bigintTo32Be(1n);
         expect(result[31]).toBe(1);
         expect(result.slice(0, 31).every((b) => b === 0)).toBe(true);

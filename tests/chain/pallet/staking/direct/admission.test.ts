@@ -21,6 +21,10 @@ import type {
     StakingAccount,
 } from '../../../../../src/chain/pallet/staking/direct/types/index';
 
+/**
+ * Tests for candidacyChecklist, changesApplyFrom, claimableEras, candidacyRejection
+ * and keyless accounts.
+ */
 const ORB = 10n ** 18n;
 const MIN = 1_000n * ORB;
 
@@ -62,7 +66,6 @@ describe('candidacyChecklist', () => {
         expect(failure(low, admission())).toBe('InsufficientSelfBond');
         expect(failure(account(), admission(), 200_000_001, 200_000_000)).toBe('CommissionTooHigh');
         expect(failure(account(), admission(), 200_000_000, 200_000_000)).toBeNull();
-        // No ceiling on-chain: any commission.
         expect(failure(account(), admission(), PERBILL)).toBeNull();
     });
 
@@ -104,9 +107,7 @@ describe('candidacyChecklist', () => {
 
 describe('changesApplyFrom', () => {
     it('counts from the era after the latest planned one', () => {
-        // Next era not planned yet: its election still takes the change.
         expect(changesApplyFrom({ activeEra: 7, plannedEra: 7 })).toBe(8);
-        // Era 8's election started: the change counts from era 9.
         expect(changesApplyFrom({ activeEra: 7, plannedEra: 8 })).toBe(9);
         expect(changesApplyFrom({ activeEra: null, plannedEra: null })).toBeNull();
     });
@@ -114,7 +115,6 @@ describe('changesApplyFrom', () => {
 
 describe('claimableEras', () => {
     it('runs from the oldest era staking keeps to the last closed one', () => {
-        // Era 101 planned: era 16 already left staking's 84-era history.
         expect(claimableEras({ activeEra: 100, plannedEra: 101, historyDepth: 84 })).toEqual({
             from: 17,
             to: 99,
@@ -167,7 +167,6 @@ describe('candidacyRejection', () => {
 
 describe('keyless accounts', () => {
     it('match the runtime’s PalletId accounts', () => {
-        // The fee pool as the local network reports it (`orb/feep`).
         expect(ERA_FEE_POOL_ACCOUNT).toBe('5EYCAe5iXnakC7cHHXU2dakFt2yzq3mCRkzZcJShnnKiqhkc');
         expect(GOVERNANCE_ACCOUNT).toBe('5EYCAe5ijiYfyeZ2JJCGq56LmPyNRAKzpG4QkoQkkQNB5e6Z');
     });

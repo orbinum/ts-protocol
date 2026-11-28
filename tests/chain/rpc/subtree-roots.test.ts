@@ -8,8 +8,8 @@ import { commitmentHexOf } from '../../../src/foundation';
 import { BN254_R } from '../../../src/foundation';
 import type { RawRpcV2SubtreeRoots } from '../../../src/chain/rpc/types/raw';
 
+/** Tests for parseSubtreeRoots. */
 const hex = (v: bigint) => commitmentHexOf(v);
-/** A well-formed answer for tree 1 from block 0: 130 leaves, three blocks. */
 const good = (): RawRpcV2SubtreeRoots => ({
     tree_id: 1,
     level: 6,

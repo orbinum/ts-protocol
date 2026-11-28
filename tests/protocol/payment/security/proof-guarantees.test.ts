@@ -1,12 +1,3 @@
-/**
- * Security guarantees of proof verification (`orbproof1:`, public address
- * only), one test per property, grouped by the threat each answers. A change
- * that weakens a defence fails the test named after it.
- *
- * The property everything rests on: a proof is accepted only for a note the
- * recipient's WALLET opens the same way, so what the server confirms is money
- * the recipient can spend.
- */
 import { describe, expect, it } from 'vitest';
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -23,6 +14,15 @@ import { decodePaymentAddress } from '../../../../src/protocol';
 import { memoSharedSecret, proofSharedSecret } from '../../../../src/protocol/payment/note';
 import { ADDRESS, ADDRESS_IVSK, OTHER_ADDRESS, PROOF_VECTORS, proofVector } from '../vectors';
 
+/**
+ * Security guarantees of proof verification (`orbproof1:`, public address
+ * only), one test per property, grouped by the threat each answers. A change
+ * that weakens a defence fails the test named after it.
+ *
+ * The property everything rests on: a proof is accepted only for a note the
+ * recipient's WALLET opens the same way, so what the server confirms is money
+ * the recipient can spend.
+ */
 const fieldsOf = (name: string) => decodePaymentProof(proofVector(name).proof)!;
 const encode = (p: PaymentProof) => encodePaymentProof(p);
 const expected = { value: 1500n, assetId: 0n };
@@ -36,7 +36,6 @@ const counting = (): NoteTreeLookup & { calls: string[] } => {
         getMerkleProofByCommitment: async (hex) => (calls.push(hex), { leafIndex: 1 }),
     };
 };
-/** Replace `length` bytes of a hex field at `offset`. */
 const splice = (hex: string, offset: number, bytes: Uint8Array) => {
     const b = fromHex(hex);
     b.set(bytes, offset);
@@ -57,9 +56,6 @@ describe('Property: the server reaches the secret the recipient’s wallet reach
 
 describe('Threat: a payer proves a payment the recipient cannot spend', () => {
     it('a memo whose ephemeral key is not [ephSk]·B is refused (the wallet could not open it)', () => {
-        // The memo still decrypts under the proof's secret; only the ephemeral
-        // key the wallet reads is swapped. Accepting it would confirm a note
-        // the recipient's wallet derives a different secret for.
         const p = fieldsOf('anonymous');
         const otherEph = fromHex(fieldsOf('pseudonym').encryptedMemo).subarray(148);
         expect(
@@ -68,8 +64,6 @@ describe('Threat: a payer proves a payment the recipient cannot spend', () => {
     });
 
     it('a memo the recipient’s scanner would skip (wrong view tag) is refused', () => {
-        // Re-sealed under the right key with a nonce whose first byte is not
-        // the view tag: it opens, but a wallet scanning the chain never tries it.
         const p = fieldsOf('anonymous');
         const memo = fromHex(p.encryptedMemo);
         const { viewingKey } = decodePaymentAddress(ADDRESS)!;
@@ -259,7 +253,6 @@ describe('Threat: an unreliable node decides an order', () => {
 
 describe('Threat: one payment settles two orders', () => {
     it('every spelling of a proof yields the same commitmentHex to store', () => {
-        // A proof re-typed in uppercase, with a checksum that matches it.
         const body = proofVector('anonymous').proof.replace(/:[0-9a-f]{8}$/, '');
         const [scheme, commitment, ...rest] = body.split(':');
         const shouty = `${scheme}:0x${commitment!.slice(2).toUpperCase()}:${rest.join(':')}`;

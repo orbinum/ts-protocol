@@ -1,4 +1,3 @@
-/** The shared formulas a wallet imports: each one agrees with what it composes. */
 import { describe, expect, it } from 'vitest';
 import { Base8, addPoint, mulPointEscalar } from '@zk-kit/baby-jubjub';
 import {
@@ -11,6 +10,7 @@ import {
 } from '../../../src/protocol';
 import { ENCRYPTED_MEMO_SIZE } from '../../../src/protocol';
 
+/** The shared formulas a wallet imports: each one agrees with what it composes. */
 const SECRET = new Uint8Array(32).fill(7);
 
 describe('stealth keys', () => {

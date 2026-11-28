@@ -1,8 +1,3 @@
-/**
- * The built `orbinum-verify.wasm`, run as a WASI command the way a Python or Go
- * backend runs it: JSON on stdin, JSON on stdout. Skipped until the module is
- * built (`pnpm build:wasm`, which needs Javy); CI builds it and runs this.
- */
 import {
     closeSync,
     existsSync,
@@ -19,7 +14,11 @@ import { describe, expect, it } from 'vitest';
 import { handle } from '../../wasm/handle';
 import { ADDRESS, PROOF_VECTORS } from '../protocol/payment/vectors';
 
-/** The WebAssembly global, typed for this use: the tsconfig has no DOM lib. */
+/**
+ * The built `orbinum-verify.wasm`, run as a WASI command the way a Python or Go
+ * backend runs it: JSON on stdin, JSON on stdout. Skipped until the module is
+ * built (`pnpm build:wasm`, which needs Javy); CI builds it and runs this.
+ */
 const { WebAssembly: wasm } = globalThis as unknown as {
     WebAssembly: {
         compile(bytes: Uint8Array): Promise<object>;
@@ -30,7 +29,6 @@ const { WebAssembly: wasm } = globalThis as unknown as {
 const MODULE = join(import.meta.dirname, '../../dist-wasm/orbinum-verify.wasm');
 const built = existsSync(MODULE);
 
-/** One WASI run: `input` on stdin, stdout parsed as JSON. */
 async function run(input: string): Promise<unknown> {
     const dir = mkdtempSync(join(tmpdir(), 'orbinum-verify-'));
     try {
@@ -59,7 +57,6 @@ async function run(input: string): Promise<unknown> {
     }
 }
 
-/** CI builds the module before testing: there, a missing one is a failure, not a skip. */
 const required = process.env['ORBINUM_REQUIRE_WASM'] === '1';
 
 it.runIf(required)('orbinum-verify.wasm is built', () => {

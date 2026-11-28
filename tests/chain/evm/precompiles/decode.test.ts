@@ -4,13 +4,11 @@ import { buildShieldCalldata } from '../../../../src/chain/evm';
 import { PRECOMPILE_ADDR } from '../../../../src/chain/evm';
 import type { ShieldParams } from '../../../../src/chain/pallet/shielded-pool/types/index';
 
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
-
+/** Tests for `decodePrecompileCalldata`. */
 const SP_ADDR = PRECOMPILE_ADDR.SHIELDED_POOL;
 
 const COMMITMENT = '0x' + 'aa'.repeat(32);
 
-/** A stand-in shield proof: the calls carry it, nothing here verifies it. */
 const SHIELD_PROOF = new Uint8Array(128).fill(1);
 
 function shieldCalldata(overrides: Partial<ShieldParams> = {}): string {
@@ -24,8 +22,6 @@ function shieldCalldata(overrides: Partial<ShieldParams> = {}): string {
         ...overrides,
     });
 }
-
-// ─── Null / edge cases ────────────────────────────────────────────────────────
 
 describe('decodePrecompileCalldata — null cases', () => {
     it('returns null for an unknown address', () => {
@@ -52,9 +48,6 @@ describe('decodePrecompileCalldata — null cases', () => {
         expect(result?.fnSig).toMatch(/^shield\(/);
     });
 });
-
-// ─── shield(uint32,bytes32,bytes,bytes,uint32) — round-trip ──────────────────
-// amount is msg.value (NOT in calldata)
 
 describe('decodePrecompileCalldata — shield', () => {
     it('decodes fnSig and method', () => {
@@ -87,23 +80,12 @@ describe('decodePrecompileCalldata — shield', () => {
     });
 });
 
-// ─── Truncated calldata is not a source of invented values ───────────────────
-//
-// This decoder reads calldata taken FROM THE CHAIN, so its input is whatever
-// anyone chose to submit — including a call that was never valid. `decodeUint`
-// reads a fixed 32-byte window and substitutes `?? 0` for bytes past the end,
-// so a half-present field is completed with zeros and returns a number nobody
-// encoded.
-
 describe('decodePrecompileCalldata — truncated input', () => {
-    /** A well-formed call, cut to `bytes` of payload after the selector. */
     function truncate(fullCalldata: string, bytes: number): string {
         return fullCalldata.slice(0, 10 + bytes * 2);
     }
 
     it('does not report a circuit version when its slot is cut in half', () => {
-        // The circuit_version slot is [128,160): half of it plus substituted
-        // zeros would decode to a version the sender never wrote.
         const decoded = decodePrecompileCalldata(SP_ADDR, truncate(shieldCalldata(), 144));
         expect(decoded?.args['circuitVersion']).toBeUndefined();
     });
@@ -114,8 +96,6 @@ describe('decodePrecompileCalldata — truncated input', () => {
     });
 
     it('still names the method for a truncated call', () => {
-        // Losing the args must not lose the classification: the UI can still
-        // label the row, it just has no values to show.
         const decoded = decodePrecompileCalldata(SP_ADDR, truncate(shieldCalldata(), 40));
         expect(decoded?.method).toBe('shield');
     });

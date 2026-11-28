@@ -16,6 +16,7 @@ import { getDynamicBuilder } from '@polkadot-api/metadata-builders';
 import { getExtrinsicDecoder } from '@polkadot-api/tx-utils';
 import { RuntimeDecoders } from '../../../src/chain/substrate/decoders';
 
+/** Tests for RuntimeDecoders. */
 const rpc = (spec = 17) =>
     vi.fn(async (method: string) =>
         method === 'state_getRuntimeVersion' ? { specVersion: spec } : '0x6d657461'
@@ -68,7 +69,6 @@ describe('RuntimeDecoders', () => {
     });
 
     it('drops the oldest runtime once 16 are cached', async () => {
-        // A node that claims a new spec for every block must not grow the cache.
         let spec = 0;
         const blockSpec = new Map<string, number>();
         const call = vi.fn(async (method: string, params: unknown[]) => {
@@ -88,9 +88,9 @@ describe('RuntimeDecoders', () => {
         for (let i = 0; i < 17; i++) await decoders.builder(`0x${i}`);
         expect(metadataFetches()).toBe(17);
 
-        await decoders.builder('0x16'); // newest: still cached
+        await decoders.builder('0x16');
         expect(metadataFetches()).toBe(17);
-        await decoders.builder('0x0'); // oldest: evicted, fetched again
+        await decoders.builder('0x0');
         expect(metadataFetches()).toBe(18);
     });
 });

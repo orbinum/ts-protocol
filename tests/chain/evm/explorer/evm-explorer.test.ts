@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { EvmExplorer } from '../../../../src/chain/evm';
 import type { EvmClient } from '../../../../src/chain/evm';
 
-// Minimal raw block the parser accepts. Only fields read by parseBlock matter.
+/** Minimal raw block the parser accepts. Only fields read by parseBlock matter. */
 function rawBlock(n: number) {
     return {
         hash: `0x${n.toString(16).padStart(2, '0')}`,
@@ -16,7 +16,6 @@ function rawBlock(n: number) {
     };
 }
 
-// Builds an EvmExplorer over a fake EvmClient that records how it was called.
 function makeExplorer(latest: number) {
     const request = vi.fn(async (method: string, params: unknown[] = []) => {
         if (method === 'eth_blockNumber') return `0x${latest.toString(16)}`;
@@ -64,7 +63,6 @@ describe('EvmExplorer.getTransactionsByAddress — chunks block fetches', () => 
 
         await explorer.getTransactionsByAddress('0xabc', 120);
 
-        // 120 blocks / 50 per chunk = 3 batch calls (50 + 50 + 20).
         const blockBatches = batchRequest.mock.calls.filter((c) =>
             (c[0] as Array<{ method: string }>).some((x) => x.method === 'eth_getBlockByNumber')
         );

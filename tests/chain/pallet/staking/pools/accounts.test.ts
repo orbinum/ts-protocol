@@ -10,10 +10,10 @@ import {
 } from '../../../../../src/chain/pallet/staking/private/index';
 import { substrateSs58ToAccountIdHex } from '../../../../../src/foundation';
 
+/** Tests for poolAccounts and privateMemberPoolId. */
 describe('poolAccounts', () => {
     it('derives the bonded and reward accounts as the pools pallet does', () => {
         const { bonded, reward } = poolAccounts(1);
-        // "modl" ‖ "orb/pool" ‖ type ‖ u32_le(1), zero-padded.
         expect(substrateSs58ToAccountIdHex(bonded)).toBe(
             '0x6d6f646c6f72622f706f6f6c0001000000000000000000000000000000000000'
         );

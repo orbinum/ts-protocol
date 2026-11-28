@@ -7,6 +7,10 @@ import {
     type PrivatePoolQuote,
 } from '../../../../../src/chain/pallet/staking/private/index';
 
+/**
+ * Tests for privateExitValue, privateExitRefusal and an exit beside rewards not
+ * compounded yet.
+ */
 const ORB = 10n ** 18n;
 const quote = (over: Partial<PrivatePoolQuote> = {}): PrivatePoolQuote => ({
     poolId: 1,
@@ -55,13 +59,10 @@ describe('privateExitRefusal', () => {
     });
 
     it('keeps the join minimum unless what else is left is dust', () => {
-        // Worth 109.5 ORB of the member's 110: half an ORB would be left.
         const shares = (1095n * ORB * 101n) / (111n * 10n);
         expect(privateExitRefusal(state(), shares, 0n, 0n)).toBe('RemainderBelowMinimum');
-        // The same remainder when the other shares are dust: the exit sweeps it.
         const dust = state({ minSpendFee: 10n * ORB });
         expect(privateExitRefusal(dust, shares, 0n, 0n)).toBeNull();
-        // Not while entries are pending.
         expect(privateExitRefusal({ ...dust, pendingEntryPoints: 1n }, shares, 0n, 0n)).toBe(
             'RemainderBelowMinimum'
         );
@@ -88,7 +89,6 @@ describe('privateExitRefusal', () => {
 });
 
 describe('an exit beside rewards not compounded yet', () => {
-    // 10 ORB paid to the private member that no compounding has bonded.
     const paid = quote({ uncompounded: 10n * ORB });
 
     it('is paid its bonded part and its part of the rewards', () => {
@@ -100,7 +100,6 @@ describe('an exit beside rewards not compounded yet', () => {
     });
 
     it('keeps the join minimum on the bonded part only', () => {
-        // The bonded part leaves half an ORB of the member's 110, as without rewards.
         const shares = (1095n * ORB * 101n) / (111n * 10n);
         expect(privateExitRefusal(state({ quote: paid }), shares, 0n, 0n)).toBe(
             'RemainderBelowMinimum'
@@ -110,7 +109,6 @@ describe('an exit beside rewards not compounded yet', () => {
     it('takes every reward when the last holder sweeps the fee', () => {
         const s = state({ quote: paid, poolStake: 400n * ORB });
         const fee = ORB / 100n;
-        // Everything: the 110 bonded and the 10 not compounded, the fee's part included.
         expect(privateExitRefusal(s, 100n * ORB - fee, fee, 120n * ORB)).toBeNull();
         expect(privateExitRefusal(s, 100n * ORB - fee, fee, 120n * ORB + 1n)).toBe(
             'BelowMinimumOutput'

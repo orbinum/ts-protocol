@@ -1,3 +1,9 @@
+import { describe, it, expect, vi } from 'vitest';
+import { signAndSubmitTx, submitBareTx, feePaidFrom } from '../../../src/chain/tx';
+import type { UnsafeTx } from '../../../src/chain/tx';
+import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
+import type { SubstrateClient } from '../../../src/chain/substrate/client';
+
 /**
  * signAndSubmitTx / submitBareTx — the submit paths and their broadcast hook.
  *
@@ -6,12 +12,6 @@
  * the first and records the block on the second; collapsing them would either
  * freeze the UI until finality or report a block that does not exist yet.
  */
-import { describe, it, expect, vi } from 'vitest';
-import { signAndSubmitTx, submitBareTx, feePaidFrom } from '../../../src/chain/tx';
-import type { UnsafeTx } from '../../../src/chain/tx';
-import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
-import type { SubstrateClient } from '../../../src/chain/substrate/client';
-
 const SIGNER = {} as SubstrateSigner;
 
 const FINALIZED = {
@@ -21,7 +21,6 @@ const FINALIZED = {
     ok: true,
 };
 
-/** A tx whose watch stream replays `events` in order; createAndSubmit resolves directly. */
 function fakeTx(events: Array<Record<string, unknown>> = [{ ...FINALIZED }], failure?: unknown) {
     const createAndSubmit = vi.fn().mockResolvedValue(FINALIZED);
     const createSubmitAndWatch = vi.fn().mockReturnValue({
@@ -40,8 +39,6 @@ function fakeTx(events: Array<Record<string, unknown>> = [{ ...FINALIZED }], fai
 
 describe('signAndSubmitTx', () => {
     it('keeps the plain promise path when no onBroadcast is given', async () => {
-        // The watch stream is a behaviour change; callers that never asked for
-        // the hook must stay on the code path they always had.
         const { tx, createAndSubmit, createSubmitAndWatch } = fakeTx();
 
         const result = await signAndSubmitTx(tx, SIGNER);
@@ -66,8 +63,6 @@ describe('signAndSubmitTx', () => {
     });
 
     it('still resolves when the stream never emits broadcasted', async () => {
-        // A node can finalize faster than it reports intermediate states; the
-        // result must not depend on the hook having fired.
         const { tx } = fakeTx([{ ...FINALIZED }]);
         const onBroadcast = vi.fn();
 
@@ -111,7 +106,6 @@ describe('signAndSubmitTx', () => {
     });
 
     it('forwards remaining tx options and strips the hook', async () => {
-        // PAPI would choke on an unknown `onBroadcast` field in its options.
         const { tx, createSubmitAndWatch } = fakeTx([{ ...FINALIZED }]);
 
         await signAndSubmitTx(tx, SIGNER, { onBroadcast: () => {}, mortality: { mortal: false } });
@@ -130,7 +124,6 @@ describe('signAndSubmitTx', () => {
                 ? {}
                 : { dispatchError: { type: 'Module', value: { type: 'Staking.BadTarget' } } }),
         });
-        // Not yet in a block: keeps waiting. The first inclusion settles it.
         const { tx, createSubmitAndWatch } = fakeTx([
             { type: 'broadcasted' },
             inBest(false),
@@ -139,7 +132,6 @@ describe('signAndSubmitTx', () => {
         ]);
         const result = await signAndSubmitTx(tx, SIGNER, { resolveAt: 'best' });
         expect(result).toMatchObject({ ok: true, blockHash: '0xbest', blockNumber: 5 });
-        // The option is ours, never PAPI's.
         expect(createSubmitAndWatch).toHaveBeenCalledWith(SIGNER);
 
         const failed = fakeTx([inBest(true, false)]);
@@ -200,7 +192,6 @@ describe('signAndSubmitTx', () => {
         });
         expect(seen).toEqual(['left']);
 
-        // Invalid on the finalized chain: it will not land, so the error is passed.
         const invalid = Object.assign(new Error('Stale'), { name: 'InvalidTxError' });
         const dropped = fakeTx([inBest], invalid);
         const result = await signAndSubmitTx(dropped.tx, SIGNER, {
@@ -208,7 +199,6 @@ describe('signAndSubmitTx', () => {
             onReorg: (e) => seen.push(e ?? 'unknown'),
         });
         expect(result.blockNumber).toBe(5);
-        // Tracking lost (a stream failure): it may still land, so no error is passed.
         const lost = fakeTx([inBest], new Error('BlockNotPinnedError'));
         await signAndSubmitTx(lost.tx, SIGNER, {
             resolveAt: 'best',
@@ -235,8 +225,6 @@ describe('signAndSubmitTx', () => {
 
 describe('submitBareTx', () => {
     it('fires onBroadcast before awaiting finalization', async () => {
-        // The unsigned path has no event stream, so "before the await" is the
-        // closest observable moment to the tx leaving the wallet.
         const seen: string[] = [];
         const client = {
             trackTx: <T>(p: Promise<T>) => p,
@@ -254,15 +242,6 @@ describe('submitBareTx', () => {
     });
 });
 
-/**
- * feePaidFrom — the fee a signed extrinsic actually paid.
- *
- * It exists only in the finalized block's events: the charge depends on the
- * extrinsic's real weight and the block's congestion, so it is not knowable
- * before submission and is not carried on the transaction. A caller that does
- * not read it here has no second chance, which is how substrate-signed
- * operations ended up displaying a blank fee.
- */
 describe('feePaidFrom', () => {
     const withEvents = (events: unknown[]) =>
         ({
@@ -278,8 +257,6 @@ describe('feePaidFrom', () => {
     };
 
     it('reads actual_fee out of TransactionFeePaid', () => {
-        // The figure is from a real dev-chain shield, so the magnitude is honest:
-        // a few billion planck, far below what six-digit formatting can show.
         expect(feePaidFrom(withEvents([FEE_EVENT]))).toBe('4954577217');
     });
 
@@ -296,9 +273,6 @@ describe('feePaidFrom', () => {
         ).toBe('4954577217');
     });
 
-    // Null, never '0': an unsigned (gasless) extrinsic pays no fee and emits no
-    // such event, and a zero would assert the operation was free rather than
-    // admitting the cost is unknown.
     it('returns null when no fee was paid', () => {
         expect(feePaidFrom(withEvents([]))).toBeNull();
         expect(

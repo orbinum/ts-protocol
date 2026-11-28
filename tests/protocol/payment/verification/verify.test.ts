@@ -1,9 +1,9 @@
-/** verifyPayment: amount, asset and the chain, after a successful read. */
 import { describe, expect, it } from 'vitest';
 import { verifyPayment, type NoteTreeLookup } from '../../../../src/protocol';
 import { isMissingCommitment } from '../../../../src/protocol/payment/verification/verify';
 import { KEY, vector } from '../vectors';
 
+/** verifyPayment: amount, asset and the chain, after a successful read. */
 const landed: NoteTreeLookup = {
     getFinalizedLeafIndex: async () => 41,
     getMerkleProofByCommitment: async () => ({ leafIndex: 41 }),

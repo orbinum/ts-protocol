@@ -1,7 +1,3 @@
-/**
- * Finding the wallet from a dapp, on a page (an `EventTarget` standing in for
- * `window`, which is all the provider uses of it) and off-page.
- */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     ORBINUM_INITIALIZED_EVENT,
@@ -17,6 +13,10 @@ import {
 import type { Eip1193Provider } from '../../../src/provider/eip1193/index';
 import type { OrbinumProvider } from '../../../src/provider/orbinum/index';
 
+/**
+ * Finding the wallet from a dapp, on a page (an `EventTarget` standing in for
+ * `window`, which is all the provider uses of it) and off-page.
+ */
 const globals = globalThis as { window?: unknown };
 const hadWindow = 'window' in globals;
 const realWindow = globals.window;

@@ -1,7 +1,3 @@
-/**
- * EIP-712 against the specification's own example (`Mail`), whose type hash,
- * domain separator, struct hash and digest the EIP publishes.
- */
 import { describe, expect, it } from 'vitest';
 import { toHex } from '../../../../src/foundation';
 import type { TypedData } from '../../../../src/chain/evm';
@@ -9,6 +5,10 @@ import { typedDataHash } from '../../../../src/chain/evm';
 import { typedDataStructHash } from '../../../../src/chain/evm';
 import { encodeTypedDataType, typedDataTypeHash } from '../../../../src/chain/evm/signing';
 
+/**
+ * EIP-712 against the specification's own example (`Mail`), whose type hash,
+ * domain separator, struct hash and digest the EIP publishes.
+ */
 const MAIL: TypedData = {
     types: {
         EIP712Domain: [

@@ -9,6 +9,7 @@ import {
     type PrivatePoolQuote,
 } from '../../../../../src/chain/pallet/staking/private/index';
 
+/** Tests for privateMemberAccountId, share pricing and rewards not compounded yet. */
 const ORB = 10n ** 18n;
 const quote = (over: Partial<PrivatePoolQuote> = {}): PrivatePoolQuote => ({
     poolId: 3,
@@ -37,12 +38,10 @@ describe('privateMemberAccountId', () => {
 
 describe('share pricing', () => {
     it('values shares with the virtual offset, rounding down', () => {
-        // 10·(110+1)/(100+1) = 10.990099… ORB
         expect(privateShareValue(quote(), 10n * ORB)).toBe((10n * ORB * 111n) / 101n);
     });
 
     it('never values shares above pro rata, as after a slash', () => {
-        // Price 0.5: the offset price 10·(50+1)/(100+1) would be 5.049… ORB.
         const slashed = quote({ netValue: 50n * ORB });
         expect(privateShareValue(slashed, 10n * ORB)).toBe(5n * ORB);
         const fee = privateMinFeeShares(slashed, ORB / 100n);
@@ -75,12 +74,10 @@ describe('share pricing', () => {
 });
 
 describe('rewards not compounded yet', () => {
-    // 10 ORB paid to the private member that no compounding has bonded.
     const paid = quote({ uncompounded: 10n * ORB });
 
     it('belong to the minted shares', () => {
         expect(privateOwnedValue(paid)).toBe(120n * ORB);
-        // 10·(120+1)/(100+1) = 11.98… ORB, up from 10.99… without them.
         expect(privateShareValue(paid, 10n * ORB)).toBe((10n * ORB * 121n) / 101n);
         expect(privateShareValue(paid, 100n * ORB)).toBe(120n * ORB);
     });

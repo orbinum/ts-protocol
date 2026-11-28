@@ -1,8 +1,3 @@
-/**
- * `getEd25519TextSigner` hands each transaction to polkadot-api's pjs creator with a
- * `signPayload` that names calls from that transaction's own metadata, and exposes the
- * account's key and its signer like any `SubstrateSigner`.
- */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { AccountId } from '@polkadot-api/substrate-bindings';
@@ -11,6 +6,11 @@ import { wrapBytes } from '../../../../src/chain/substrate/text-signature';
 import { getEd25519TextSigner } from '../../../../src/chain/substrate/text-signature';
 import { nameOf, pjs, remark } from './fixtures';
 
+/**
+ * `getEd25519TextSigner` hands each transaction to polkadot-api's pjs creator with a
+ * `signPayload` that names calls from that transaction's own metadata, and exposes the
+ * account's key and its signer like any `SubstrateSigner`.
+ */
 const mocks = vi.hoisted(() => ({ getTxCreatorFromPjs: vi.fn(), callNameFrom: vi.fn() }));
 vi.mock('polkadot-api/pjs-signer', () => ({ getTxCreatorFromPjs: mocks.getTxCreatorFromPjs }));
 vi.mock('../../../../src/chain/substrate/text-signature/call-name', () => ({
@@ -20,7 +20,6 @@ vi.mock('../../../../src/chain/substrate/text-signature/call-name', () => ({
 const SECRET = new Uint8Array(32).fill(3);
 const PUBLIC = ed25519.getPublicKey(SECRET);
 const ADDRESS = AccountId(42).dec(PUBLIC);
-/** What an extension's signRaw does: sign the bytes inside `<Bytes>`. */
 const sign = async (m: Uint8Array) => ed25519.sign(wrapBytes(m), SECRET);
 
 type Creator = (...args: unknown[]) => Promise<string>;

@@ -19,6 +19,13 @@ import {
 import { bytesToBigintLE } from '../../../src/foundation';
 import { BN254_R } from '../../../src/foundation';
 
+/**
+ * Tests for normalizeEvmAddress, isEvmAddress, evmToImplicitSubstrate,
+ * isImplicitEvmAccount, implicitSubstrateToEvm, isSubstrateAddress, isUnifiedAddress,
+ * substrateToEvm, evmToSubstrate, accountIdHexToSs58, substrateSs58ToAccountIdHex,
+ * addressToAccountIdHex, addressToFieldElement, parseEvmAddress, un H160 se rellena
+ * por el final and Solana accounts.
+ */
 describe('normalizeEvmAddress', () => {
     it('lowercases and keeps 0x prefix', () => {
         expect(normalizeEvmAddress('0xABCDEF1234567890abcdef1234567890ABCDEF12')).toBe(
@@ -148,9 +155,6 @@ describe('implicitSubstrateToEvm', () => {
     });
 });
 
-// ─── isSubstrateAddress ───────────────────────────────────────────────────────
-
-// Known Alice SS58 (prefix 42) from @polkadot test vectors
 const ALICE_SS58 = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 
 describe('isSubstrateAddress', () => {
@@ -171,11 +175,8 @@ describe('isSubstrateAddress', () => {
     });
 });
 
-// ─── isUnifiedAddress ─────────────────────────────────────────────────────────
-
 describe('isUnifiedAddress', () => {
     it('returns true for an EVM address mapped to Substrate', () => {
-        // Create a unified address: 20-byte evm + 12 zero bytes
         const evm = '0xd43593c715fdd31c61141abd04a99fd6822c8558';
         const unified = evmToSubstrate(evm);
         expect(unified).not.toBeNull();
@@ -190,8 +191,6 @@ describe('isUnifiedAddress', () => {
         expect(isUnifiedAddress('0x1234567890abcdef1234567890abcdef12345678')).toBe(false);
     });
 });
-
-// ─── substrateToEvm ───────────────────────────────────────────────────────────
 
 describe('substrateToEvm', () => {
     it('converts unified SS58 → EVM H160', () => {
@@ -210,8 +209,6 @@ describe('substrateToEvm', () => {
         expect(substrateToEvm(evm)).toBe(evm);
     });
 });
-
-// ─── evmToSubstrate ───────────────────────────────────────────────────────────
 
 describe('evmToSubstrate', () => {
     it('produces a valid unified SS58 from an EVM address', () => {
@@ -234,8 +231,6 @@ describe('evmToSubstrate', () => {
     });
 });
 
-// ─── accountIdHexToSs58 ───────────────────────────────────────────────────────
-
 describe('accountIdHexToSs58', () => {
     it('refuses 64 characters that are not all hex', () => {
         expect(accountIdHexToSs58('0x' + 'zz'.repeat(32))).toBeNull();
@@ -257,8 +252,6 @@ describe('accountIdHexToSs58', () => {
     });
 });
 
-// ─── substrateSs58ToAccountIdHex ─────────────────────────────────────────────
-
 describe('substrateSs58ToAccountIdHex', () => {
     it('returns 0x-prefixed 64-char hex for a valid SS58', () => {
         const hex = substrateSs58ToAccountIdHex(ALICE_SS58);
@@ -275,8 +268,6 @@ describe('substrateSs58ToAccountIdHex', () => {
     });
 });
 
-// ─── addressToAccountIdHex ────────────────────────────────────────────────────
-
 describe('addressToAccountIdHex', () => {
     it('handles SS58 input', () => {
         const expected = substrateSs58ToAccountIdHex(ALICE_SS58);
@@ -287,7 +278,6 @@ describe('addressToAccountIdHex', () => {
         const evm = '0xd43593c715fdd31c61141abd04a99fd6822c8558';
         const result = addressToAccountIdHex(evm);
         expect(result).toMatch(/^0x[0-9a-f]{64}$/);
-        // First 40 hex chars = evm address, last 24 = zeros
         expect(result!.slice(2, 42)).toBe(evm.slice(2).toLowerCase());
         expect(result!.slice(42)).toBe('0'.repeat(24));
     });
@@ -302,20 +292,14 @@ describe('addressToAccountIdHex', () => {
     });
 });
 
-// ─── addressToFieldElement ────────────────────────────────────────────────────
-
 describe('addressToFieldElement', () => {
-    // The mapping is circuit-defined: H160 ++ [0x00; 12], then blake2_256 of the
-    // 32 bytes read little-endian, reduced mod BN254_R. A wrong scalar makes the
-    // proof verify against a DIFFERENT recipient — funds go to whoever that value
-    // names.
     const blake2Field = (bytes: Uint8Array) =>
         bytesToBigintLE(blake2b(bytes, { dkLen: 32 })) % BN254_R;
 
     it('maps an EVM address as the hash of H160 zero-padded', () => {
         const evm = '0x' + '11'.repeat(20);
         const bytes = new Uint8Array(32);
-        bytes.set(new Uint8Array(20).fill(0x11), 0); // H160 first, zero tail
+        bytes.set(new Uint8Array(20).fill(0x11), 0);
 
         expect(addressToFieldElement(evm, 3)).toBe(blake2Field(bytes));
     });
@@ -341,9 +325,6 @@ describe('addressToFieldElement', () => {
         expect(() => addressToFieldElement('not-an-address', 3)).toThrow(/Cannot resolve/);
     });
 
-    // Shared with node (`pallet_zk_verifier::encoding`,
-    // `memo_bound_recipient_matches_the_cross_repo_vectors`) and wallet-sdk: a
-    // client that disagrees proves against a recipient the chain does not bind.
     it('matches the cross-repo vectors', () => {
         expect(addressToFieldElement('0x' + '01'.repeat(32), 3)).toBe(
             12675418817533800860329266028882352101389659889650399640801977044751956446451n
@@ -355,7 +336,7 @@ describe('addressToFieldElement', () => {
 
     it('tells an account from its R + r alias', () => {
         const r = BN254_R;
-        const account = 1n; // AccountId32 with a single low byte set
+        const account = 1n;
         const toHex = (v: bigint) =>
             '0x' +
             Array.from({ length: 32 }, (_, i) =>
@@ -373,14 +354,6 @@ describe('addressToFieldElement', () => {
     });
 });
 
-/**
- * `parseEvmAddress` — la variante que comprueba.
- *
- * `normalizeEvmAddress` reformatea lo que le den: `'hello'` sale como
- * `'0xhello'`. Es correcto cuando quien llama ya sabe que es una dirección, y
- * peligroso en un campo de formulario — de ahí que cada host acabara
- * escribiendo este wrapper por su cuenta.
- */
 describe('parseEvmAddress', () => {
     const ADDR = '0x1234567890abcdef1234567890abcdef12345678';
 
@@ -390,8 +363,6 @@ describe('parseEvmAddress', () => {
     });
 
     it('rechaza lo que no es una dirección, donde normalizeEvmAddress no', () => {
-        // La diferencia que justifica que exista: la forma sin comprobación
-        // devuelve una cadena con pinta de dirección para cualquier basura.
         expect(normalizeEvmAddress('hello')).toBe('0xhello');
         expect(parseEvmAddress('hello')).toBeNull();
     });
@@ -406,11 +377,6 @@ describe('parseEvmAddress', () => {
     });
 });
 
-/**
- * `evmToImplicitSubstrate` añade los 12 ceros al FINAL (`EeSuffixAddressMapping`),
- * la única regla que el runtime aplica. Anteponerlos, como hace Ethereum, da una
- * cuenta bien formada que esta cadena no reconoce.
- */
 describe('un H160 se rellena por el final', () => {
     it('evmToImplicitSubstrate añade al final (el runtime)', () => {
         const hex = evmToImplicitSubstrate('0x' + 'ab'.repeat(20)).slice(2);
@@ -433,7 +399,7 @@ describe('Solana accounts', () => {
     it('refuses what is not a 32-byte base58 key', async () => {
         const { solanaToSs58, ss58ToSolana } = await import('../../../src/foundation');
         const { encodeAddress } = await import('@polkadot/util-crypto');
-        expect(solanaToSs58(encodeAddress(key, 42))).toBeNull(); // SS58 decodes to 35 bytes
+        expect(solanaToSs58(encodeAddress(key, 42))).toBeNull();
         expect(solanaToSs58('0OIl')).toBeNull();
         expect(ss58ToSolana('nope')).toBeNull();
     });

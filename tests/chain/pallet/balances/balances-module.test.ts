@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BalancesModule } from '../../../../src/chain/pallet/balances';
 
+/** Tests for BalancesModule. */
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 
 function client(account: unknown) {

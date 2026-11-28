@@ -1,22 +1,17 @@
-/** Shared inputs for the ed25519Text suites. */
 import { readFileSync } from 'node:fs';
 import { compactBn } from '@polkadot-api/substrate-bindings';
 import { toHex } from '../../../../src/foundation';
 import type { CallName, PjsPayload } from '../../../../src/chain/substrate/text-signature';
 import { textHashFingerprint } from '../../../../src/chain/substrate/text-signature';
 
+/** Shared inputs for the ed25519Text suites. */
 export const GENESIS = '0x58e2de05e550e64bb73bb2aeb706431dae70dcd1b589d477033c6e3aef3680ae';
 
-/** `system.remark("orbinum solana probe")`, spec 19, tx 7, nonce 0, immortal. */
 export const SHORT_PAYLOAD =
     '0x0000506f7262696e756d20736f6c616e612070726f626500000000130000000700000058e2de05e550e64b' +
     'b73bb2aeb706431dae70dcd1b589d477033c6e3aef3680ae58e2de05e550e64bb73bb2aeb706431dae70dc' +
     'd1b589d477033c6e3aef3680ae00';
 
-/**
- * The runtime's own vectors (`node/template/runtime/src/signature/text/tests/fixtures/`,
- * copied to `tests/fixtures/`): each payload must render this text, byte for byte.
- */
 export const VECTORS = JSON.parse(
     readFileSync(new URL('../../../fixtures/ed25519_text_vectors.json', import.meta.url), 'utf8')
 ) as {
@@ -41,7 +36,6 @@ export const VECTORS = JSON.parse(
     }[];
 };
 
-/** The runtime's names (spec 21) for the calls the suites build, by pallet and call index. */
 const NAMES: Record<string, CallName> = {
     '0000': { pallet: 'System', call: 'remark' },
     '0400': { pallet: 'Balances', call: 'transfer_allow_death' },
@@ -98,7 +92,6 @@ export const remark = (text: string): string => {
     return toHex(new Uint8Array([0, 0, ...compactBn.enc(BigInt(body.length)), ...body]));
 };
 
-/** The `action:` value of an immortal, tip-free `remark(text)` at nonce 0. */
 export const remarkSummary = (text: string): string => {
     const body = new TextEncoder().encode(text);
     return `System.remark\nlength: ${body.length} bytes\nremark: ${textHashFingerprint(body)}\nexpires: never\nnonce: 0`;

@@ -5,6 +5,7 @@ import {
     postRequestHandledRelayer,
 } from '../../../../src/chain/pallet/ismp';
 
+/** Tests for ISMP host delivery log. */
 describe('ISMP host delivery log', () => {
     it('topic 0 is keccak256 of the event signature', () => {
         expect(POST_REQUEST_HANDLED_TOPIC).toBe(keccakAsHex('PostRequestHandled(bytes32,address)'));

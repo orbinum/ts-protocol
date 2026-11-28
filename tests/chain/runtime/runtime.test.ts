@@ -7,10 +7,9 @@ import {
 } from '../../../src/chain/runtime';
 import { MIN_SPEC_VERSION } from '../../../src/chain/client/runtime-guard';
 
+/** Tests for runtime event fields. */
 describe('runtime event fields', () => {
     it('are read from a runtime this SDK supports', () => {
-        // Fields are optional when read, so a newer runtime's list types an older
-        // runtime's events too: spec 24 only added fields, no calls changed.
         expect(EVENT_FIELDS_SPEC).toBeGreaterThanOrEqual(MIN_SPEC_VERSION);
     });
 

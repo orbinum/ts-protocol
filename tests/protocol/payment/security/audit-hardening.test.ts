@@ -1,15 +1,3 @@
-/**
- * Defences added after the 0.15.0 audit, each as the attack it stops:
- *
- * - one payment, many orders: a slip resealed with its commitment in another
- *   letter case must verify to the SAME `commitmentHex` string;
- * - a slip verifier as an oracle: `verifyPayment` refusals carry no payment, so
- *   whoever submits slips (built from public chain data) learns nothing about
- *   the recipient's notes;
- * - leaking the viewing key mod 8: mixed-order ephemeral keys are refused;
- * - garbage that throws: the public decoders answer null for non-strings;
- * - the per-key caches never answer one key for another.
- */
 import { chacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -32,6 +20,18 @@ import { ownerPkPoint } from '../../../../src/protocol';
 import { handle } from '../../../../wasm/handle';
 import { ADDRESS, KEY, OTHER_ADDRESS, RECIPIENT_IVK, proofVector, vector } from '../vectors';
 
+/**
+ * Defences added after the 0.15.0 audit, each as the attack it stops:
+ *
+ * - one payment, many orders: a slip resealed with its commitment in another
+ *   letter case must verify to the SAME `commitmentHex` string;
+ * - a slip verifier as an oracle: `verifyPayment` refusals carry no payment, so
+ *   whoever submits slips (built from public chain data) learns nothing about
+ *   the recipient's notes;
+ * - leaking the viewing key mod 8: mixed-order ephemeral keys are refused;
+ * - garbage that throws: the public decoders answer null for non-strings;
+ * - the per-key caches never answer one key for another.
+ */
 const finalTree = {
     getFinalizedLeafIndex: async () => 3,
     getMerkleProofByCommitment: async () => ({ leafIndex: 3 }),
@@ -40,7 +40,6 @@ const SLIP_DOMAIN = new TextEncoder().encode('orbinum-payment-slip-v1');
 const anonymous = vector('anonymous');
 const expected = { value: BigInt(anonymous.expected!.value), assetId: 0n };
 const fields = () => openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(anonymous.slip)!)!;
-/** `point` plus the order-2 point (0, -1): same prime-order part, mixed order. */
 const mixed = (packed: bigint): bigint => {
     const point = unpackPoint(packed)!;
     return packPoint(addPoint(point, [0n, BN254_R - 1n]));
@@ -92,8 +91,6 @@ describe('Threat: mixed-order ephemeral keys leak the viewing key mod 8', () => 
     });
 
     it('a slip sealed under a P + T ephemeral key does not open', () => {
-        // Sealed the way an attacker probing s mod 8 would: under [s](P + T),
-        // one of the candidate secrets. The recipient must refuse the key itself.
         const ephPk = mixed(packPoint(mulPointEscalar(Base8, 12345n)));
         const shared = mulPointEscalar(unpackPoint(ephPk)!, bytesToBjjScalar(KEY.viewingSecretKey));
         const key = hkdf(sha256, bigintTo32Le(shared[0]), undefined, SLIP_DOMAIN, 32);

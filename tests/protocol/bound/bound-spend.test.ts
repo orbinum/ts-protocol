@@ -12,12 +12,12 @@ import { BN254_R } from '../../../src/foundation';
 import { bytesToBigintLE } from '../../../src/foundation';
 import { fromHex, toHex } from '../../../src/foundation';
 
+/** Tests for encodeBoundAction, bound action checks, boundSpendDigest and decodeBoundAction. */
 const key = (b: number) => new Uint8Array(32).fill(b);
 const enter = (minShares = 7n): Extract<BoundAction, { type: 'PrivateStaking' }> => ({
     type: 'PrivateStaking',
     value: { type: 'Enter', value: { poolId: 3, ownerPk: key(1), blinding: key(2), minShares } },
 });
-/** A private staking action's call argument, narrowed to its variant. */
 const stakingArg = (action: BoundAction) =>
     boundActionArg(action) as Extract<
         ReturnType<typeof boundActionArg>,
@@ -66,10 +66,8 @@ describe('bound action checks', () => {
 });
 
 describe('boundSpendDigest', () => {
-    /** The runtime's preimage, assembled by hand: domain ‖ genesis ‖ H(action) ‖ H(SCALE([memo])). */
     function reference(action: BoundAction, memo: Uint8Array): bigint {
         const h = (b: Uint8Array) => blake2b(b, { dkLen: 32 });
-        // SCALE(Vec<Vec<u8>>) of one memo: compact(1), compact(len), bytes.
         const lenPrefix =
             memo.length < 64
                 ? [memo.length << 2]

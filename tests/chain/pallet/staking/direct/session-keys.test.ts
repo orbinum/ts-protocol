@@ -5,6 +5,7 @@ import {
     shieldTextLines,
 } from '../../../../../src/chain/substrate/text-signature';
 
+/** Tests for decodeSessionKeys and transaction text, read back. */
 describe('decodeSessionKeys', () => {
     it('splits Aura then GRANDPA, 32 bytes each', () => {
         const keys = '0x' + 'AA'.repeat(32) + 'bb'.repeat(32);

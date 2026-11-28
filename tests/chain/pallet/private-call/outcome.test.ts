@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { privateCallOutcome } from '../../../../src/chain/pallet/private-call/index';
 
+/** Tests for privateCallOutcome. */
 describe('privateCallOutcome', () => {
     const executed = (data: unknown) => ({
         phase: { applyExtrinsic: 1 },

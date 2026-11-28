@@ -8,8 +8,10 @@ import {
 } from '../../../src/protocol';
 import { BN254_R } from '../../../src/foundation';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
+/**
+ * Tests for createNoteDisclosureKey, portability, decodeNoteDisclosureKey,
+ * createNoteDisclosureKey / decodeNoteDisclosureKey round-trip and canonical ranges.
+ */
 function makeInput(overrides: Partial<NoteDisclosureInput> = {}): NoteDisclosureInput {
     const value = overrides.value ?? 1_000_000n;
     const assetId = overrides.assetId ?? 0n;
@@ -19,8 +21,6 @@ function makeInput(overrides: Partial<NoteDisclosureInput> = {}): NoteDisclosure
 
     return { value, assetId, ownerPk, blinding, commitment };
 }
-
-// ─── createNoteDisclosureKey ──────────────────────────────────────────────────
 
 describe('createNoteDisclosureKey', () => {
     it('returns a string starting with "orbdisc:"', () => {
@@ -52,9 +52,6 @@ describe('createNoteDisclosureKey', () => {
     });
 
     it('never carries a spending key or nullifier field (spending privacy preserved)', () => {
-        // The INPUT type already cannot hold a spending key — this pins the
-        // wire payload to the same promise, so a future field addition that
-        // widens the input cannot silently widen the disclosure.
         const key = createNoteDisclosureKey(makeInput());
         const b64 = key.slice('orbdisc:'.length).replace(/-/g, '+').replace(/_/g, '/');
         const payload = JSON.parse(atob(b64));
@@ -84,12 +81,7 @@ describe('createNoteDisclosureKey', () => {
     });
 });
 
-// ─── Portability ──────────────────────────────────────────────────────────────
-
 describe('portability', () => {
-    // React Native has neither `btoa` nor `atob`. A disclosure key the official
-    // mobile wallet cannot produce or read is not a shareable format, so the
-    // module must round-trip with both globals absent.
     const saved = {
         btoa: globalThis.btoa,
         atob: globalThis.atob,
@@ -116,8 +108,6 @@ describe('portability', () => {
     });
 
     it('produces the SAME key a btoa-capable runtime does', () => {
-        // Desktop encodes, mobile decodes. If the two encoders disagreed by one
-        // character the key would simply fail to verify on the other device.
         const input = makeInput();
         const withoutGlobals = createNoteDisclosureKey(input);
 
@@ -127,8 +117,6 @@ describe('portability', () => {
         expect(createNoteDisclosureKey(input)).toBe(withoutGlobals);
     });
 });
-
-// ─── decodeNoteDisclosureKey ──────────────────────────────────────────────────
 
 describe('decodeNoteDisclosureKey', () => {
     it('refuses an oversized key before parsing it', () => {
@@ -267,8 +255,6 @@ describe('decodeNoteDisclosureKey', () => {
     });
 });
 
-// ─── Round-trip ───────────────────────────────────────────────────────────────
-
 describe('createNoteDisclosureKey / decodeNoteDisclosureKey round-trip', () => {
     it('preserves all fields across encode → decode', () => {
         const input = makeInput({ value: 500n, assetId: 3n, ownerPk: 42n, blinding: 7n });
@@ -315,11 +301,10 @@ describe('createNoteDisclosureKey / decodeNoteDisclosureKey round-trip', () => {
 
     it('decoding noteA key with noteB data fails verification (cross-note forgery)', () => {
         const inputA = makeInput({ value: 100n });
-        // Build a key that has noteA's commitment but noteB's value → should fail Poseidon check
         const keyA = createNoteDisclosureKey(inputA);
         const b64 = keyA.slice('orbdisc:'.length).replace(/-/g, '+').replace(/_/g, '/');
         const payload = JSON.parse(atob(b64));
-        payload.val = '0x' + 200n.toString(16); // swap value, keep commitment
+        payload.val = '0x' + 200n.toString(16);
         const forged = btoa(JSON.stringify(payload))
             .replace(/\+/g, '-')
             .replace(/\//g, '_')
@@ -328,16 +313,10 @@ describe('createNoteDisclosureKey / decodeNoteDisclosureKey round-trip', () => {
     });
 });
 
-// ─── Canonical ranges ─────────────────────────────────────────────────────────
-
 describe('canonical ranges', () => {
-    // Poseidon reduces inputs mod r, so each of these hashes to a real note's
-    // commitment (or IS one, shifted by r) — only the range check stands between
-    // a 1-planck note and a disclosure of ~2^254.
     const base = makeInput({ value: 1n });
     const toHex = (n: bigint) => '0x' + n.toString(16);
 
-    /** A key carrying `fields` verbatim, bypassing createNoteDisclosureKey's checks. */
     function rawKey(fields: Partial<Record<'c' | 'val' | 'aid' | 'opk' | 'bld', string>>): string {
         const payload = {
             v: 1,

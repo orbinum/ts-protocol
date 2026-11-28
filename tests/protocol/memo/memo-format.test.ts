@@ -10,13 +10,11 @@ import {
 } from '../../../src/index';
 import { MemoFormat } from '../../../src/internal';
 
+/** Tests for memo format constants and memo format byte. */
 const NONCE_SIZE = 12;
 const EPH_PK_SIZE = 32;
 
 describe('memo format constants', () => {
-    // Mirrors `pallet-shielded-pool` `types/memo.rs` (`MAX_ENCRYPTED_MEMO_SIZE`,
-    // `MEMO_FORMAT_BYTE_INDEX`, `MEMO_FORMAT_TAGGED`, `MEMO_FORMAT_HANDSHAKE`), which
-    // pins the same values in `the_memo_format_constants_are_stable`.
     it('match the pallet', () => {
         expect(ENCRYPTED_MEMO_SIZE).toBe(180);
         expect(MEMO_FORMAT_OFFSET).toBe(1);
@@ -27,7 +25,7 @@ describe('memo format constants', () => {
     it('lay the format byte and the tag inside the public nonce, apart from the view tag', () => {
         expect(MEMO_TAG_OFFSET).toBe(2);
         expect(MEMO_TAG_SIZE).toBe(8);
-        expect(MEMO_FORMAT_OFFSET).toBeGreaterThan(0); // byte 0 is the view tag
+        expect(MEMO_FORMAT_OFFSET).toBeGreaterThan(0);
         expect(MEMO_TAG_OFFSET).toBeGreaterThan(MEMO_FORMAT_OFFSET);
         expect(MEMO_TAG_OFFSET + MEMO_TAG_SIZE).toBeLessThanOrEqual(NONCE_SIZE);
     });
@@ -49,7 +47,6 @@ describe('memo format byte', () => {
             const memo = new Uint8Array(size).fill(MEMO_FORMAT_TAGGED);
             expect(memoFormatOf(memo)).toBeNull();
         }
-        // A hex string or a plain array of the right length is no memo either.
         const notBytes = Array.from({ length: ENCRYPTED_MEMO_SIZE }, () => MEMO_FORMAT_TAGGED);
         expect(memoFormatOf(notBytes as unknown as Uint8Array)).toBeNull();
         expect(memoFormatOf('01'.repeat(90) as unknown as Uint8Array)).toBeNull();
@@ -69,9 +66,7 @@ describe('memo format byte', () => {
         expect(dummy).toHaveLength(ENCRYPTED_MEMO_SIZE);
         expect(memoFormatOf(dummy)).toBe(MEMO_FORMAT_TAGGED);
         expect(dummy.every((b, i) => i === MEMO_FORMAT_OFFSET || b === 0)).toBe(true);
-        // The all-zero dummy older wallets built declares no format.
         expect(memoFormatOf(new Uint8Array(ENCRYPTED_MEMO_SIZE))).toBeNull();
-        // Each call is a fresh buffer: mutating one never changes the next.
         dummy[MEMO_FORMAT_OFFSET] = 0;
         expect(memoFormatOf(MemoFormat.dummy())).toBe(MEMO_FORMAT_TAGGED);
     });

@@ -31,8 +31,6 @@ describe('assertMerkleRoots', () => {
         }
     });
 
-    // The pallet matches roots byte for byte: `r + x` is the same field element
-    // as `x` but a root no tree ever had.
     it('refuses a non-canonical field element', () => {
         for (const bad of [commitmentHexOf(BN254_R), '0x' + 'ff'.repeat(32)]) {
             expect(() => assertMerkleRoots([bad, root], 'w')).toThrow(/canonical/);
@@ -40,7 +38,6 @@ describe('assertMerkleRoots', () => {
     });
 });
 
-/** `claim_fees(asset_id: u32, amount: u128)`. */
 describe('assertClaimFeesParams', () => {
     it('accepts the full valid range', () => {
         for (const params of [
@@ -68,7 +65,6 @@ describe('assertClaimFeesParams', () => {
     });
 });
 
-/** `shield`; the pallet call, the batch and the precompile calldata use this check. */
 describe('assertShieldParams', () => {
     const valid = {
         assetId: 0,

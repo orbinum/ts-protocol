@@ -1,14 +1,13 @@
-/** Moved from wallet-sdk: the leaves a block's shielded-pool events insert. */
 import { describe, it, expect } from 'vitest';
 import type { EventRecord } from '../../../../src/chain/substrate/types/index';
 import { insertedLeaves, mintedLeaves } from '../../../../src/chain/pallet/shielded-pool/leaves';
 
+/** Moved from wallet-sdk: the leaves a block's shielded-pool events insert. */
 const C = (n: number) => '0x' + n.toString(16).padStart(64, '0');
 
 const ev = (section: string, method: string, data: Record<string, unknown>): EventRecord =>
     ({ phase: {}, event: { section, method, data } }) as unknown as EventRecord;
 
-/** A codec u32 as the dynamic decoder yields it: an object that serialises to the number. */
 const codec = (n: number) => ({ toJSON: () => n });
 
 describe('insertedLeaves', () => {
@@ -33,7 +32,6 @@ describe('insertedLeaves', () => {
     });
 
     it('reads events as the node decodes them: positional, codec-wrapped fields', () => {
-        // What `queryBlockEvents` yields: numeric keys, every value a codec object.
         const codecOf = (v: unknown) => ({ toJSON: () => v });
         const leaves = insertedLeaves([
             ev('shieldedPool', 'Shielded', {

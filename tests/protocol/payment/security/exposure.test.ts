@@ -1,11 +1,3 @@
-/**
- * What a developer's backend gets from payment verification — and what it must
- * never get. Results carry only checked facts (commitment, amount, asset,
- * declared sender); no key material, memo, blinding or shared secret ever
- * reaches a result, an error message or the WASI module's output, where it
- * would end up in logs. And one payment has exactly one identity to key an
- * order on.
- */
 import { describe, expect, it } from 'vitest';
 import {
     BN254_R,
@@ -31,12 +23,19 @@ import {
 import { handle } from '../../../../wasm/handle';
 import { ADDRESS, KEY, RECIPIENT_IVK, VECTORS, proofVector, vector } from '../vectors';
 
+/**
+ * What a developer's backend gets from payment verification — and what it must
+ * never get. Results carry only checked facts (commitment, amount, asset,
+ * declared sender); no key material, memo, blinding or shared secret ever
+ * reaches a result, an error message or the WASI module's output, where it
+ * would end up in logs. And one payment has exactly one identity to key an
+ * order on.
+ */
 const tree = {
     getFinalizedLeafIndex: async () => 3,
     getMerkleProofByCommitment: async () => ({ leafIndex: 3 }),
 };
 const IVSK_HEX = toHex(KEY.viewingSecretKey).slice(2);
-/** The same field element, written as c + r: a different 32-byte string. */
 const aliasOf = (commitmentHex: string) =>
     toHex(bigintTo32Le(bytesToBigintLE(fromHex(commitmentHex)) + BN254_R));
 const throwsMessage = async (run: () => unknown) => {

@@ -1,9 +1,9 @@
-/** Owner keys: only prime-subgroup points, and stealth ownership from the memo's secret. */
 import { describe, expect, it } from 'vitest';
 import { BN254_R } from '../../../../src';
 import { isOwnedBy, ownerPkPoint, stealthOwnerPk } from '../../../../src/protocol';
 import { KEY } from '../vectors';
 
+/** Owner keys: only prime-subgroup points, and stealth ownership from the memo's secret. */
 describe('owner', () => {
     it('recovers the recipient’s owner point', () => {
         expect(ownerPkPoint(KEY.ownerPk)).not.toBeNull();
@@ -13,7 +13,6 @@ describe('owner', () => {
         for (const ax of [0n, -1n, BN254_R, BN254_R + 1n])
             expect(ownerPkPoint(ax), String(ax)).toBeNull();
         expect(ownerPkPoint(1 as never)).toBeNull();
-        // About half of all x have no point on the curve: some small one is among them.
         const offCurve = Array.from({ length: 64 }, (_, i) => BigInt(i + 2)).filter(
             (ax) => ownerPkPoint(ax) === null
         );

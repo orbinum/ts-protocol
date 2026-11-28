@@ -6,8 +6,6 @@ import type { SubmitOptions } from '../../../../src/chain/tx';
 /** A stand-in shield proof: the calls carry it, nothing here verifies it. */
 const SHIELD_PROOF = new Uint8Array(128).fill(1);
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 const FINALIZED_OK: unknown = {
     txHash: '0xabc',
     ok: true,
@@ -21,7 +19,6 @@ const FINALIZED_ERR: unknown = {
     dispatchError: { type: 'Module' },
 };
 
-/** Stub with a single tx call in shieldedPool pallet. */
 function txClient(
     call: string,
     payload: unknown = FINALIZED_OK
@@ -45,9 +42,6 @@ function txClient(
 
 const mockSigner = {} as never;
 
-// ─── bareTx helpers ───────────────────────────────────────────────────────────
-
-/** Stub that returns a tx with getBareTx (unsigned path). */
 function bareTxClient(call: string): SubstrateClient & {
     _txEntry: ReturnType<typeof vi.fn>;
     _getBareTx: ReturnType<typeof vi.fn>;
@@ -71,7 +65,6 @@ function bareTxClient(call: string): SubstrateClient & {
     };
 }
 
-// Common test params
 const SHIELD_PARAMS = {
     assetId: 0,
     amount: 1000n,
@@ -102,8 +95,6 @@ const TRANSFER_PARAMS = {
     merkleRoots: ['0x' + 'a1'.repeat(31) + '00', '0x' + 'a2'.repeat(31) + '00'] as [string, string],
     circuitVersion: 3,
 };
-
-// ─── shield ───────────────────────────────────────────────────────────────────
 
 describe('ShieldedPoolModule.shield', () => {
     it('returns a TxResult on success', async () => {
@@ -182,8 +173,6 @@ describe('ShieldedPoolModule.shield', () => {
     });
 });
 
-// ─── boundSpend ───────────────────────────────────────────────────────────────
-
 const key = (b: number) => new Uint8Array(32).fill(b);
 const { recipientAddress: _recipient, ...SPEND_PARAMS } = UNSHIELD_PARAMS;
 const ENTER = {
@@ -212,7 +201,6 @@ describe('ShieldedPoolModule.boundSpend', () => {
             type: 'PrivateStaking',
             value: {
                 type: 'Enter',
-                // PAPI takes `[u8; 32]` as hex.
                 value: {
                     pool_id: 3,
                     owner_pk: '0x' + '01'.repeat(32),
@@ -270,8 +258,6 @@ describe('ShieldedPoolModule.boundSpend', () => {
     });
 });
 
-// ─── unshield ─────────────────────────────────────────────────────────────────
-
 describe('ShieldedPoolModule.unshield', () => {
     it('returns a TxResult on success', async () => {
         const mod = new ShieldedPoolModule(bareTxClient('unshield'));
@@ -292,8 +278,6 @@ describe('ShieldedPoolModule.unshield', () => {
         await expect(mod.unshield(UNSHIELD_PARAMS)).rejects.toThrow(/ShieldedPool/);
     });
 });
-
-// ─── privateTransfer ──────────────────────────────────────────────────────────
 
 describe('ShieldedPoolModule.privateTransfer', () => {
     it('returns a TxResult on success', async () => {
@@ -335,8 +319,6 @@ describe('ShieldedPoolModule.privateTransfer', () => {
         );
     });
 });
-
-// ─── shieldBatch ──────────────────────────────────────────────────────────────
 
 const BATCH_ITEM_A = {
     assetId: 0,
@@ -457,11 +439,8 @@ describe('ShieldedPoolModule.shieldBatch', () => {
     });
 });
 
-// ─── spends are never signed ──────────────────────────────────────────────────
-
 describe('ShieldedPoolModule spends – unsigned only', () => {
     it('takes no signer: the second argument is the submit options', () => {
-        // A signer parameter would be a signed path the runtime refuses (BadOrigin).
         expect(ShieldedPoolModule.prototype.unshield.length).toBeLessThanOrEqual(2);
         expect(ShieldedPoolModule.prototype.privateTransfer.length).toBeLessThanOrEqual(2);
         type UnshieldArgs = Parameters<ShieldedPoolModule['unshield']>;
@@ -495,8 +474,6 @@ describe('ShieldedPoolModule spends – unsigned only', () => {
     });
 });
 
-// ─── unshield – fee ───────────────────────────────────────────────────────────
-
 describe('ShieldedPoolModule.unshield – fee arg', () => {
     it('passes default fee 0n as named field to tx entry', async () => {
         const client = bareTxClient('unshield');
@@ -515,8 +492,6 @@ describe('ShieldedPoolModule.unshield – fee arg', () => {
         expect(arg['fee']).toBe(1_000_000_000_000_000n);
     });
 });
-
-// ─── privateTransfer – fee & assetId ──────────────────────────────────────────
 
 describe('ShieldedPoolModule.privateTransfer – fee & assetId args', () => {
     it('passes default fee 0n as named field to tx entry', async () => {
@@ -540,8 +515,6 @@ describe('ShieldedPoolModule.privateTransfer – fee & assetId args', () => {
         expect(arg['asset_id']).toBe(3);
     });
 });
-
-// ─── claimFees ────────────────────────────────────────────────────────────────
 
 describe('ShieldedPoolModule.claimFees', () => {
     it('signs claim_fees with the asset and amount', async () => {
@@ -581,13 +554,9 @@ describe('ShieldedPoolModule.claimFees', () => {
     });
 });
 
-// ─── pendingFees / minSpendFee ────────────────────────────────────────────────
-
-// Alice: the SS58 form and its AccountId32.
 const ALICE_SS58 = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const ALICE_HEX = '0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d';
 
-/** Stub with `ShieldedPool.PendingFees` storage and the `MinSpendFee` constant. */
 function readsClient(pending: unknown, minSpendFee: unknown = 1_000_000_000_000_000n) {
     const getValue = vi.fn().mockResolvedValue(pending);
     const MinSpendFee = vi.fn().mockResolvedValue(minSpendFee);
@@ -644,11 +613,8 @@ describe('ShieldedPoolModule.minSpendFee', () => {
     });
 });
 
-// ─── isKnownRoot ──────────────────────────────────────────────────────────────
-
 const ROOT = '0x' + 'ab'.repeat(32);
 
-/** Stub with the root storage the runtime's `is_known_root` reads. */
 function rootsClient(s: { active?: string; expiresAt?: number; sealed?: number; now?: number }) {
     const historic = vi.fn().mockResolvedValue(s.expiresAt);
     const client = {
@@ -680,7 +646,7 @@ describe('ShieldedPoolModule.isKnownRoot', () => {
 
     it('accepts a historic root inside its window, and the margin narrows it', async () => {
         expect(await known({ expiresAt: 150, now: 100 })).toBe(true);
-        expect(await known({ expiresAt: 100, now: 100 })).toBe(true); // inclusive, as the runtime
+        expect(await known({ expiresAt: 100, now: 100 })).toBe(true);
         expect(await known({ expiresAt: 150, now: 100 }, ROOT, 50)).toBe(true);
         expect(await known({ expiresAt: 150, now: 100 }, ROOT, 51)).toBe(false);
     });

@@ -3,6 +3,7 @@ import { PRIVATE_CALL_EXECUTOR } from '../../../src/protocol';
 import { estimatePrivateCallGas, simulatePrivateCall } from '../../../src/chain/evm';
 import type { EvmClient } from '../../../src/chain/evm';
 
+/** Tests for simulatePrivateCall and estimatePrivateCallGas. */
 const target = '0x' + 'aa'.repeat(20);
 
 describe('simulatePrivateCall', () => {

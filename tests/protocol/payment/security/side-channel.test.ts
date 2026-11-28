@@ -1,11 +1,3 @@
-/**
- * Threat: a caller times the verifier to learn its viewing key.
- *
- * A backend opens slips that anyone can submit, multiplying its viewing secret
- * key by points the submitter chose. `fastMulPoint` takes scalar-dependent time,
- * so the key must only ever reach `secretMulPoint`. This watches every fast
- * multiplication during verification and fails if one sees the key.
- */
 import { describe, expect, it, vi } from 'vitest';
 
 const seen = vi.hoisted(() => ({ fastScalars: [] as bigint[], secretScalars: [] as bigint[] }));
@@ -28,6 +20,7 @@ import { readPaymentSlip, verifyPayment } from '../../../../src/protocol';
 import { bytesToBjjScalar } from '../../../../src/protocol/memo/scalar';
 import { KEY, VECTORS } from '../vectors';
 
+/** Tests for Threat: timing the verifier reveals its viewing key. */
 const IVSK_SCALAR = bytesToBjjScalar(KEY.viewingSecretKey);
 
 describe('Threat: timing the verifier reveals its viewing key', () => {
@@ -45,9 +38,7 @@ describe('Threat: timing the verifier reveals its viewing key', () => {
                 },
             });
         }
-        // The key did go through multiplications (slip, memo, address claims)…
         expect(seen.secretScalars).toContain(IVSK_SCALAR);
-        // …and never through the fast, scalar-dependent one.
         expect(seen.fastScalars).not.toContain(IVSK_SCALAR);
     });
 });

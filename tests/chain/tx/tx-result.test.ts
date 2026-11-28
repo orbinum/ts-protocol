@@ -3,6 +3,7 @@ import { signAndSubmitTx, toTxResult } from '../../../src/chain/tx';
 import type { UnsafeTx } from '../../../src/chain/tx';
 import type { SignerTxCreator as SubstrateSigner } from 'polkadot-api/tx-creator';
 
+/** Tests for toTxResult, signAndSubmitTx with a shielded-pool spend and fee and signed hash. */
 const finalized = (ok: boolean, dispatchError?: unknown) =>
     ({ txHash: '0x01', block: { hash: '0x02', number: 7 }, ok, dispatchError }) as never;
 

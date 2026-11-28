@@ -3,16 +3,13 @@ import { StakingModule } from '../../../../../src/chain/pallet/staking/direct';
 import { OPEN_MODE_MIN_SELF_BOND } from '../../../../../src/chain/pallet/staking/direct/constants';
 import type { SubstrateClient } from '../../../../../src/chain/substrate/client';
 
+/** Tests for `StakingModule`: `validate`. */
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const BOB = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty';
 const ORB = 10n ** 18n;
 const signer = {} as never;
 const FINALIZED_OK: unknown = { txHash: '0xabc', ok: true, block: { hash: '0xb', number: 1 } };
 
-/**
- * A client whose `unsafe.tx.<pallet>.<call>` records its arguments; `candidates` validate,
- * and `maxCommission` is the on-chain ceiling (none by default).
- */
 function txClient(
     candidates: string[] = [ALICE, BOB],
     maxCommission = 1_000_000_000,
@@ -21,11 +18,9 @@ function txClient(
         blocked?: string[];
         nominations?: Record<string, string[]>;
         poolMembers?: string[];
-        /** Active bond by stash. */
         bonded?: Record<string, bigint>;
         minNominatorBond?: bigint;
         minValidatorBond?: bigint;
-        /** Free balance by account; plenty by default. */
         free?: Record<string, bigint>;
         fee?: bigint;
     } = {}
@@ -43,7 +38,6 @@ function txClient(
             }
         );
     const client = {
-        // `Staking.Validators` presence, keyed by the stash itself in this fake.
         getDynamicBuilder: async () => ({
             buildStorage: () => ({ keys: { enc: (stash: string) => stash } }),
         }),
@@ -107,7 +101,6 @@ function txClient(
     return {
         module: new StakingModule(client),
         args: (key: string) => entries[key]?.mock.calls[0]?.[0],
-        // Submitted, not only built: `bond` builds its tx first to estimate the fee.
         called: (key: string) =>
             entries[key]?.mock.results.some(
                 (r) =>
@@ -232,7 +225,6 @@ describe('StakingModule.validate and the commission ceiling', () => {
 });
 
 describe('StakingModule calls the chain would refuse after the fee', () => {
-    // ALICE's account id, as a signer's public key.
     const alice = {
         publicKey: Uint8Array.from(
             Buffer.from('d43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d', 'hex')
@@ -290,7 +282,6 @@ describe('StakingModule calls the chain would refuse after the fee', () => {
     });
 
     it('keeps a current target that stopped validating, as the chain does', async () => {
-        // BOB chilled; ALICE keeps nominating him and adds a validator.
         const { module, called } = txClient([ALICE], 1_000_000_000, {
             nominations: { [ALICE]: [BOB] },
         });
@@ -307,7 +298,6 @@ describe('StakingModule calls the chain would refuse after the fee', () => {
         const { module, called } = txClient([ALICE, BOB], 1_000_000_000, chain);
         await expect(module.unbond(6n * ORB, alice)).rejects.toThrow('nominator minimum');
         expect(called('Staking.unbond')).toBe(false);
-        // Down to the minimum, or everything (the chain chills it), goes through.
         await module.unbond(5n * ORB, alice);
         await module.unbond(15n * ORB, alice);
         expect(called('Staking.unbond')).toBe(true);
@@ -488,12 +478,10 @@ describe('StakingModule reads', () => {
             activeEraStartMs: null,
             plannedEra: null,
         });
-        // Worked out for another era, or not at all: the full bonding duration.
         expect(await config({ index: 8 })).toMatchObject({ nominatorUnbondDuration: 28 });
         expect(await config({ index: 7 }, null)).toMatchObject({
             nominatorUnbondDuration: 28,
         });
-        // Worked out with another bonding duration (an upgrade): the full one.
         expect(await config({ index: 7 }, [7, 27, 2])).toMatchObject({
             nominatorUnbondDuration: 28,
         });

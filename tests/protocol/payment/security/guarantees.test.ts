@@ -1,8 +1,3 @@
-/**
- * Security guarantees of payment verification, one test per property, grouped
- * by the threat each answers. A change that weakens a defence fails the test
- * named after it.
- */
 import { describe, expect, it, vi } from 'vitest';
 import {
     decodePaymentSlip,
@@ -16,6 +11,11 @@ import { readPaymentSlip, verifyPayment, type NoteTreeLookup } from '../../../..
 import { ownerPkPoint } from '../../../../src/protocol';
 import { KEY, RECIPIENT_IVK, vector } from '../vectors';
 
+/**
+ * Security guarantees of payment verification, one test per property, grouped
+ * by the threat each answers. A change that weakens a defence fails the test
+ * named after it.
+ */
 const fieldsOf = (name: string) =>
     openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(vector(name).slip)!)!;
 const reseal = (fields: Parameters<typeof sealPaymentSlip>[1]) =>
@@ -36,7 +36,7 @@ describe('Threat: anyone with the address seals a slip for a payment never made'
             ...fieldsOf('anonymous'),
             commitmentHex: fieldsOf('pseudonym').commitmentHex,
         });
-        expect(openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(forged)!)).not.toBeNull(); // the envelope is valid
+        expect(openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(forged)!)).not.toBeNull();
         expect(readPaymentSlip(forged, KEY)).toBeNull();
     });
 

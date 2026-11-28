@@ -60,7 +60,6 @@ describe('readEntryQueueFull', () => {
     it('is full only when every page of the era is', async () => {
         expect(await readEntryQueueFull(queue([page(5, 0, 2), page(5, 1, 2)]), 1, 5)).toBe(true);
         expect(await readEntryQueueFull(queue([page(5, 0, 2), page(5, 1, 1)]), 1, 5)).toBe(false);
-        // Pages of another era do not count.
         expect(await readEntryQueueFull(queue([page(4, 0, 2), page(4, 1, 2)]), 1, 5)).toBe(false);
     });
 });

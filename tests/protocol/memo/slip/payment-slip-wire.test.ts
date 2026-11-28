@@ -5,6 +5,7 @@ import {
     PAYMENT_SLIP_SCHEME,
 } from '../../../../src/protocol';
 
+/** Tests for payment slip wire format. */
 describe('payment slip wire format', () => {
     it('round-trips a maximum-size envelope', () => {
         const envelope = new Uint8Array(4096).fill(7);

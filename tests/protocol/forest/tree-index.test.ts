@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { isValidLeafIndex, treeIdOf, LEAVES_PER_TREE } from '../../../src/protocol';
 
+/** Tests for isValidLeafIndex and treeIdOf. */
 describe('isValidLeafIndex', () => {
     it('accepts a real u32 position, including zero', () => {
         expect(isValidLeafIndex(0)).toBe(true);
@@ -9,9 +10,6 @@ describe('isValidLeafIndex', () => {
     });
 
     it('rejects the values that break scanning if trusted', () => {
-        // NaN makes every same-tree comparison false; Infinity as a cursor
-        // resumes past the end of the tree forever. Both come from untrusted
-        // scan hints, so both must be caught here.
         for (const bad of [null, undefined, NaN, Infinity, -1, 1.5, 2 ** 32]) {
             expect(isValidLeafIndex(bad as number)).toBe(false);
         }

@@ -1,3 +1,8 @@
+import { describe, it, expect } from 'vitest';
+import { mulPointEscalar, Base8 } from '@zk-kit/baby-jubjub';
+import { fastMulBase, fastMulPoint } from '../../../src/foundation/crypto/curve';
+import { BABYJUB_SUBORDER } from '../../../src/foundation';
+
 /**
  * bjj-fast — the noble-backed BabyJubJub multiplication MUST be byte-identical
  * to @zk-kit/baby-jubjub's, on which every on-chain memo depends. A mismatch
@@ -6,11 +11,6 @@
  * Only the primitive equivalence lives here; the key-derivation half of the
  * contract (viewing keys, ownerPk) is custody and is pinned in the wallet SDK.
  */
-import { describe, it, expect } from 'vitest';
-import { mulPointEscalar, Base8 } from '@zk-kit/baby-jubjub';
-import { fastMulBase, fastMulPoint } from '../../../src/foundation/crypto/curve';
-import { BABYJUB_SUBORDER } from '../../../src/foundation';
-
 describe('bjj-fast ≡ zk-kit', () => {
     it('base multiplication matches over a scalar sweep', () => {
         for (let i = 1; i <= 40; i++) {
@@ -32,7 +32,6 @@ describe('bjj-fast ≡ zk-kit', () => {
         expect(fastMulBase(BABYJUB_SUBORDER - 1n)).toEqual(
             mulPointEscalar(Base8, BABYJUB_SUBORDER - 1n)
         );
-        // k ≡ 0 (mod n) → identity [0, 1] (zk-kit agrees on the reduced scalar).
         expect(fastMulBase(BABYJUB_SUBORDER)).toEqual([0n, 1n]);
     });
 

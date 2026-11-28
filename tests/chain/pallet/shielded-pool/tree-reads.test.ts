@@ -6,6 +6,7 @@ import {
     readTreeSize,
 } from '../../../../src/chain/pallet/shielded-pool/storage';
 
+/** Tests for commitment tree reads and readTaggedMemosFromLeaf. */
 const substrate = (leaves: Record<number, unknown>, size: number) =>
     ({
         unsafe: {

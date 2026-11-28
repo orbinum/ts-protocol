@@ -1,16 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { mapExtrinsicArgs, mapZkEventData } from '../../../src/index';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 /** Build args with semantic keys. */
 const named = (obj: Record<string, unknown>) => obj;
 
-/** Build args with positional keys (arg0, arg1, …). */
 const positional = (...values: unknown[]) =>
     Object.fromEntries(values.map((v, i) => [`arg${i}`, v]));
-
-// ─── mapExtrinsicArgs — passthrough ──────────────────────────────────────────
 
 describe('mapExtrinsicArgs — passthrough', () => {
     it('returns empty object unchanged', () => {
@@ -27,8 +22,6 @@ describe('mapExtrinsicArgs — passthrough', () => {
         expect(mapExtrinsicArgs('balances', 'unknownMethod', raw)).toEqual(raw);
     });
 });
-
-// ─── mapExtrinsicArgs — system ────────────────────────────────────────────────
 
 describe('mapExtrinsicArgs — system', () => {
     it('maps remark (semantic key)', () => {
@@ -52,8 +45,6 @@ describe('mapExtrinsicArgs — system', () => {
     });
 });
 
-// ─── mapExtrinsicArgs — timestamp ────────────────────────────────────────────
-
 describe('mapExtrinsicArgs — timestamp', () => {
     it('maps set (semantic key)', () => {
         const result = mapExtrinsicArgs('timestamp', 'set', named({ now: 1711234567000 }));
@@ -65,8 +56,6 @@ describe('mapExtrinsicArgs — timestamp', () => {
         expect(result).toEqual({ now: 1711234567000 });
     });
 });
-
-// ─── mapExtrinsicArgs — balances ─────────────────────────────────────────────
 
 describe('mapExtrinsicArgs — balances', () => {
     it('maps transfer_keep_alive with dest/value', () => {
@@ -103,8 +92,6 @@ describe('mapExtrinsicArgs — balances', () => {
         expect(result).toEqual({ value: '999', keep_alive: true });
     });
 });
-
-// ─── mapExtrinsicArgs — shieldedPool ─────────────────────────────────────────
 
 describe('mapExtrinsicArgs — shieldedPool', () => {
     it('maps shield with semantic keys', () => {
@@ -230,8 +217,6 @@ describe('mapExtrinsicArgs — shieldedPool', () => {
     });
 });
 
-// ─── mapExtrinsicArgs — ethereum ──────────────────────────────────────────────
-
 describe('mapExtrinsicArgs — ethereum', () => {
     it('maps ethereum.transact with positional key', () => {
         const result = mapExtrinsicArgs(
@@ -248,8 +233,6 @@ describe('mapExtrinsicArgs — ethereum', () => {
         expect(result['transaction']).toEqual(tx);
     });
 });
-
-// ─── mapExtrinsicArgs — zkVerifier ────────────────────────────────────────────
 
 describe('mapExtrinsicArgs — zkVerifier', () => {
     it('maps registerVerificationKey (positional)', () => {
@@ -307,16 +290,12 @@ describe('mapExtrinsicArgs — zkVerifier', () => {
     });
 });
 
-// ─── mapZkEventData — passthrough ─────────────────────────────────────────────
-
 describe('mapZkEventData — passthrough', () => {
     it('returns original data for unknown event', () => {
         const raw = { arg0: 'foo', arg1: 'bar' };
         expect(mapZkEventData('unknownEvent', raw)).toEqual(raw);
     });
 });
-
-// ─── mapZkEventData — shielded-pool events ────────────────────────────────────
 
 describe('mapZkEventData — shielded', () => {
     it('maps shielded event (semantic keys)', () => {
@@ -334,8 +313,6 @@ describe('mapZkEventData — shielded', () => {
         expect(result['index']).toBe(5);
     });
 
-    // Keyed by method name only, so a shielded-pool alias named like a balances
-    // event would swallow it: `Deposit` / `Withdraw` are balances events.
     it('leaves balances Deposit and Withdraw to the balances mapping', () => {
         for (const method of ['deposit', 'withdraw']) {
             expect(mapZkEventData(method, positional('0xWho', '500'))).toEqual({
@@ -402,7 +379,7 @@ describe('mapZkEventData — shielded', () => {
         for (const method of ['FeeCredited', 'feesClaimed']) {
             const positionalMapped = mapZkEventData(method, positional('0xV', 1, '4000'));
             expect(positionalMapped).toMatchObject({ validator: '0xV', asset_id: 1 });
-            expect(positionalMapped['amount']).toMatch(/\d/); // formatted
+            expect(positionalMapped['amount']).toMatch(/\d/);
             const namedMapped = mapZkEventData(
                 method,
                 named({ validator: '0xV', asset_id: 0, amount: '4000' })
@@ -416,8 +393,6 @@ describe('mapZkEventData — shielded', () => {
         expect(result).toEqual({ old_root: '0xold', new_root: '0xnew', size: 100 });
     });
 });
-
-// ─── mapZkEventData — system events ──────────────────────────────────────────
 
 describe('mapZkEventData — system', () => {
     it('maps extrinsicSuccess', () => {
@@ -443,8 +418,6 @@ describe('mapZkEventData — system', () => {
     });
 });
 
-// ─── mapZkEventData — balances events ────────────────────────────────────────
-
 describe('mapZkEventData — balances', () => {
     it('maps transfer event', () => {
         const result = mapZkEventData('transfer', positional('0xFrom', '0xTo', '100'));
@@ -461,8 +434,6 @@ describe('mapZkEventData — balances', () => {
         expect(result).toEqual({ account: '0xAccount', free_balance: '1000' });
     });
 });
-
-// ─── mapZkEventData — zk-verifier events ─────────────────────────────────────
 
 describe('mapZkEventData — zk-verifier', () => {
     it('maps verificationKeyRegistered', () => {
@@ -492,16 +463,8 @@ describe('mapZkEventData — zk-verifier', () => {
     });
 });
 
-/**
- * Los tres desajustes con la cadena que este mapper arrastraba.
- *
- * Ninguno lanzaba: devolvían campos `undefined` o no se alcanzaban nunca, así
- * que un consumidor leía un evento a medias sin señal de que faltara algo.
- */
 describe('mapZkEventData — sincronía con los eventos del pallet', () => {
     it('nombra NullifiersSpent, que es lo que la cadena emite de verdad', () => {
-        // Una transferencia privada emite DOS eventos, nunca uno: el pallet
-        // los separa a propósito para que nadie empareje entradas con salidas.
         const result = mapZkEventData('NullifiersSpent', positional(['0xn1', '0xn2']));
 
         expect(result).toEqual({ nullifiers: ['0xn1', '0xn2'] });
@@ -514,9 +477,6 @@ describe('mapZkEventData — sincronía con los eventos del pallet', () => {
     });
 
     it('`Executed` de ethereum conserva sus cuatro campos', () => {
-        // Los dos pallets declaran `Executed`. La rama de EVM interceptaba el
-        // nombre antes, así que un evento de ethereum se degradaba a
-        // `{ address }` y perdía `to`, `transaction_hash` y `exit_reason`.
         const result = mapZkEventData(
             'Executed',
             named({
@@ -536,19 +496,12 @@ describe('mapZkEventData — sincronía con los eventos del pallet', () => {
     });
 
     it('y el `Executed` de EVM, que solo trae `address`, sigue resolviendo', () => {
-        // El contraste: sin sección no hay forma de distinguirlos, así que la
-        // forma rica gana y `address` se lee como `from`.
         const result = mapZkEventData('Executed', named({ address: '0xevm' }));
 
         expect(result['from']).toBe('0xevm');
     });
 });
 
-/**
- * polkadot.js decodes call args in camelCase (`merkleRoots`, `encryptedMemos`),
- * PAPI in the metadata's snake_case. A mapper that knew only one form dropped
- * every multi-word field of the other, in silence.
- */
 describe('mapExtrinsicArgs — camelCase decoders', () => {
     const roots = ['0x' + '01'.repeat(32), '0x' + '02'.repeat(32)];
 

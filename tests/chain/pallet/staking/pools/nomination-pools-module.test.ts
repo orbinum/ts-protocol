@@ -4,6 +4,7 @@ import type { SubstrateClient } from '../../../../../src/chain/substrate/client'
 import { createWithPoolIdCallArgs } from '../../../../../src/chain/pallet/staking/pools/calls/args';
 import { poolAccounts } from '../../../../../src/chain/pallet/staking/pools/accounts';
 
+/** Tests for `NominationPoolsModule`: `updateRoles`, `setMetadata` and `join`. */
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const BOB = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty';
 const CHARLIE = '5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y';
@@ -11,20 +12,13 @@ const ORB = 10n ** 18n;
 const signer = {} as never;
 const FINALIZED_OK: unknown = { txHash: '0xabc', ok: true, block: { hash: '0xb', number: 1 } };
 
-/**
- * A client whose `unsafe.tx.NominationPools.<call>` records its arguments; `candidates`
- * validate; `reads` adds the UnsafeApi's `query` and `apis`.
- */
-// Pool 1's accounts, derived as the pallet does.
 const POOL_BONDED = poolAccounts(1).bonded;
 const POOL_REWARD = poolAccounts(1).reward;
 
 function txClient(candidates: string[] = [ALICE, BOB], reads: Record<string, unknown> = {}) {
     const entries: Record<string, ReturnType<typeof vi.fn>> = {};
-    // `join` reads the join minimum and whether the signer stakes directly.
     const query = (reads['query'] ?? {}) as Record<string, Record<string, unknown>>;
     const client = {
-        // `Staking.Validators` presence, keyed by the stash itself in this fake.
         getDynamicBuilder: async () => ({
             buildStorage: () => ({ keys: { enc: (stash: string) => stash } }),
         }),
@@ -167,7 +161,6 @@ describe('NominationPoolsModule calls', () => {
             query: {
                 Staking: {
                     ...blocking.query.Staking,
-                    // Already a target: kept even though BOB blocks and chilled since.
                     Nominators: {
                         getValue: async (who: string) =>
                             who === POOL_BONDED ? { targets: [BOB] } : undefined,
@@ -326,12 +319,10 @@ describe('NominationPoolsModule reads', () => {
         const { module, apis } = poolClient(RAW_POOL, { targets: [ALICE], submitted_in: 4 });
         expect(await module.pool(1)).toEqual({
             ...POOL_SUMMARY,
-            // Derived from the pool id, as the pallet does: no runtime call before the reads.
             bondedAccount: poolAccounts(1).bonded,
             rewardAccount: poolAccounts(1).reward,
             balance: 149n * ORB,
             nominations: [ALICE],
-            // 5% of the 1 000 planck paid since the last record (1 000 + 7 + 1 - 8), plus 2 pending.
             rewards: {
                 totalClaimed: 7n,
                 commissionPending: 2n,
@@ -457,7 +448,6 @@ describe('NominationPoolsModule reads', () => {
     });
 
     it('reads the deferred slashes that reach a pool: those naming its bonded account', async () => {
-        // Pool 1's bonded account, derived as the pallet does.
         const POOL_STASH = poolAccounts(1).bonded;
         const slash = (validator: string, others: [string, bigint][]) => ({
             validator,
@@ -485,12 +475,10 @@ describe('NominationPoolsModule reads', () => {
                                     value: slash(BOB, [[BOB, 2n]]),
                                 },
                                 {
-                                    // Cancelled by governance: staking skips it.
                                     keyArgs: [32, [BOB, 100_000_000, 0]],
                                     value: slash(BOB, [[POOL_STASH, 9n]]),
                                 },
                                 {
-                                    // Only partly cancelled: still applies.
                                     keyArgs: [33, [BOB, 100_000_000, 0]],
                                     value: slash(BOB, [[POOL_STASH, 3n]]),
                                 },
@@ -524,14 +512,9 @@ describe('NominationPoolsModule reads', () => {
 const ALICE_KEY = '0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d';
 const BOB_KEY = '0x8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48';
 const keyBytes = (hex: string) => Uint8Array.from(Buffer.from(hex.slice(2), 'hex'));
-/** A signer for `key`'s account: only its public key is read before signing. */
 const signerOf = (hex: string) => ({ publicKey: keyBytes(hex) }) as never;
 const PCT = 10_000_000;
 
-/**
- * A pool 1 whose root is Alice with `commission`, at best block `best`, whose calls
- * record their arguments.
- */
 function commissionClient(
     commission: Record<string, unknown> = {},
     { globalMax, best = 100, pending = 0n } = {} as {
@@ -644,9 +627,7 @@ describe('NominationPoolsModule commission calls', () => {
             reason: 'DoesNotHavePermission',
             detail: { poolId: 1 },
         });
-        // Too soon: 100 + 1 - 95 < 10.
         await expect(set(6)).rejects.toThrow('CommissionChangeThrottled');
-        // Too large.
         await expect(set(8)).rejects.toThrow('CommissionChangeThrottled');
         await expect(module.setCommissionMax(1, 21 * PCT, alice)).rejects.toThrow(
             'CommissionExceedsGlobalMaximum'

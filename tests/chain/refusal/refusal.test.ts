@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ProtocolRefusal, protocolRefusal } from '../../../src/chain/refusal';
 
+/** Tests for protocolRefusal. */
 describe('protocolRefusal', () => {
     it('reads a refusal, also one thrown by another copy of the package', () => {
         const own = new ProtocolRefusal('join', 'BelowMinimumJoin', 'join.amount: below', {

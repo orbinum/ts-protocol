@@ -1,8 +1,3 @@
-/**
- * bjj — viewing-key validation. `unpackUsableViewingKey` is the cheap gate the
- * scan applies to ephemeral keys; `unpackSubgroupViewingKey` is the full check
- * a recipient key must pass. A mixed-order key is exactly where they differ.
- */
 import { describe, it, expect } from 'vitest';
 import { addPoint, Base8, mulPointEscalar, packPoint } from '@zk-kit/baby-jubjub';
 import { unpackSubgroupViewingKey, unpackUsableViewingKey } from '../../../src/foundation';
@@ -11,9 +6,13 @@ import { BN254_R } from '../../../src/foundation';
 import { bigintTo32Le } from '../../../src/foundation';
 import { sealPaymentSlip } from '../../../src/protocol';
 
+/**
+ * bjj — viewing-key validation. `unpackUsableViewingKey` is the cheap gate the
+ * scan applies to ephemeral keys; `unpackSubgroupViewingKey` is the full check
+ * a recipient key must pass. A mixed-order key is exactly where they differ.
+ */
 const K = 123456789012345678901234567890n;
 const P = mulPointEscalar(Base8, K);
-/** (0, -1): the order-2 point. */
 const ORDER_2: [bigint, bigint] = [0n, BN254_R - 1n];
 const MIXED = addPoint(P, ORDER_2);
 

@@ -1,11 +1,3 @@
-/**
- * Runtime parameters the chain enforces.
- *
- * These are values a wallet cannot derive and must not choose. `MIN_SPEND_FEE`
- * in particular is what `planTransfer`/`planUnshield` need for their required
- * `fee` argument — without it a host recovers the number from a rejected
- * extrinsic, which is a poor way to learn a consensus rule.
- */
 import { describe, it, expect } from 'vitest';
 import {
     MIN_SPEND_FEE,
@@ -15,6 +7,14 @@ import {
     isNativeAsset,
 } from '../../../../src/chain/pallet/shielded-pool/constants';
 
+/**
+ * Runtime parameters the chain enforces.
+ *
+ * These are values a wallet cannot derive and must not choose. `MIN_SPEND_FEE`
+ * in particular is what `planTransfer`/`planUnshield` need for their required
+ * `fee` argument — without it a host recovers the number from a rejected
+ * extrinsic, which is a poor way to learn a consensus rule.
+ */
 describe('MIN_SPEND_FEE', () => {
     it('is 0.001 ORB in planck, matching the runtime MinSpendFee', () => {
         expect(MIN_SPEND_FEE).toBe(1_000_000_000_000_000n);
@@ -28,8 +28,6 @@ describe('MIN_SPEND_FEE', () => {
 
 describe('transfer arity', () => {
     it('is 2-in/2-out, as the circuit fixes it', () => {
-        // A spend with one real input pads with a dummy; change is always the
-        // second output even when zero.
         expect(TRANSFER_INPUTS).toBe(2);
         expect(TRANSFER_OUTPUTS).toBe(2);
     });
@@ -55,7 +53,6 @@ describe('isNativeAsset', () => {
     });
 
     it('does not fold an unparseable id into the native total', () => {
-        // Summing an unknown token as ORB produces a balance that means nothing.
         expect(isNativeAsset('not-a-number')).toBe(false);
         expect(isNativeAsset('0x')).toBe(false);
     });

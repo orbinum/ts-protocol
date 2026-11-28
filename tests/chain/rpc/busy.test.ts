@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { isServerBusyError, SERVER_BUSY_CODE } from '../../../src/protocol';
 import { withBusyRetry } from '../../../src/chain/rpc';
 
+/** Tests for isServerBusyError and withBusyRetry. */
 const busy = () =>
     Object.assign(new Error('Merkle proof queue is full, try again later'), {
         code: SERVER_BUSY_CODE,

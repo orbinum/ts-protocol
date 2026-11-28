@@ -5,8 +5,7 @@ import { EvmClient, EvmExplorer } from '../../../src/chain/evm';
 import { StakingModule } from '../../../src/chain/pallet/staking/direct';
 import { NominationPoolsModule } from '../../../src/chain/pallet/staking/pools';
 
-// ─── Module mocks ─────────────────────────────────────────────────────────────
-
+/** Tests for `OrbinumClient`: `connect` and `destroy`. */
 vi.mock('../../../src/chain/substrate/client', () => ({
     SubstrateClient: {
         connect: vi.fn(),
@@ -19,7 +18,6 @@ vi.mock('../../../src/chain/evm', async (importOriginal) => ({
     EvmClient: vi.fn(),
     EvmExplorer: vi.fn(),
 }));
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function makeSubstrate(): SubstrateClient {
     return {
@@ -57,8 +55,6 @@ function makeEvm(): EvmClient {
 beforeEach(() => {
     vi.clearAllMocks();
 });
-
-// ─── OrbinumClient.connect ────────────────────────────────────────────────────
 
 describe('OrbinumClient.connect', () => {
     it('refuses a runtime older than spec 25 and closes the connection', async () => {
@@ -209,8 +205,6 @@ describe('OrbinumClient.connect', () => {
     });
 });
 
-// ─── OrbinumClient modules ────────────────────────────────────────────────────
-
 describe('OrbinumClient modules', () => {
     async function makeConnectedClient(withEvm = false): Promise<OrbinumClient> {
         const substrate = makeSubstrate();
@@ -238,8 +232,6 @@ describe('OrbinumClient modules', () => {
     });
 });
 
-// ─── OrbinumClient.destroy ────────────────────────────────────────────────────
-
 describe('OrbinumClient.destroy', () => {
     it('calls substrate.destroy()', async () => {
         const substrate = makeSubstrate();
@@ -252,8 +244,6 @@ describe('OrbinumClient.destroy', () => {
     });
 });
 
-// ─── Adopting the caller's chain connection ──────────────────────────────────
-
 describe('OrbinumClient.connect with an existing PAPI client', () => {
     it('adopts it instead of opening a second connection', async () => {
         const substrate = makeSubstrate();
@@ -263,8 +253,6 @@ describe('OrbinumClient.connect with an existing PAPI client', () => {
         const client = await OrbinumClient.connect({ papi: papi as never });
 
         expect(SubstrateClient.adopt).toHaveBeenCalledWith(papi, undefined);
-        // Opening one anyway would give the application two WebSockets and two
-        // views of chain state — the whole point of this path.
         expect(SubstrateClient.connect).not.toHaveBeenCalled();
         expect(client.substrate).toBe(substrate);
     });

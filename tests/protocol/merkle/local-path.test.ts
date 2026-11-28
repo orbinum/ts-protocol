@@ -14,7 +14,9 @@ import {
 } from '../../../src/protocol';
 import { LEAVES_PER_TREE } from '../../../src/protocol';
 
-/** An independent reference: the whole tree level by level, as the pallet's frontier builds it. */
+/**
+ *  An independent reference: the whole tree level by level, as the pallet's frontier builds it.
+ */
 function referenceTree(leaves: bigint[]) {
     const layers: bigint[][] = [leaves.slice()];
     for (let l = 0; l < MERKLE_DEPTH; l++) {
@@ -30,7 +32,6 @@ function referenceTree(leaves: bigint[]) {
     return { root, path };
 }
 
-/** What a wallet would hold: the block roots and the leaves of one block. */
 function served(leaves: bigint[]) {
     const blocks = Math.ceil(leaves.length / LEAVES_PER_BLOCK);
     const roots = Array.from(
@@ -51,7 +52,6 @@ const leavesOf = (n: number, seed = 1n) =>
 
 describe('the pallet hash and empty subtrees', () => {
     it('is circom Poseidon(2), with the pallet known answer', () => {
-        // primitives/zk-core/tests/poseidon_vectors.rs
         expect(hashPair(1n, 2n)).toBe(
             7853200120776062878684798364095072458815029376092732009249414926327459813530n
         );
@@ -125,7 +125,6 @@ describe('buildLocalPath', () => {
         expect(reason(() => buildLocalPath({ ...base, leaf: 7n, anchorRoot: ref.root }))).toBe(
             'leaf-absent'
         );
-        // The block kept while scanning is missing leaves that landed since.
         const stale = blockOf(leaves, 140).slice(0, 13);
         expect(
             reason(() =>
@@ -157,7 +156,6 @@ describe('SubtreeRootTree memo', () => {
             if (!hashesFirst) hashesFirst = memo.size - before;
         }
         expect(hashesFirst).toBeGreaterThan(0);
-        // Only nodes made of final blocks are remembered.
         for (const key of memo.keys()) {
             const [level, index] = key.split(':').map(Number);
             expect((index! + 1) * 2 ** (level! - 6)).toBeLessThanOrEqual(9);
@@ -192,12 +190,6 @@ describe('verifyPath', () => {
         expect(verifyPath(leaves[65]!, 65, bad, ref.root)).toBe(false);
     });
 });
-
-// ─── Hostile input ─────────────────────────────────────────────────────────────
-//
-// Subtree roots come from an untrusted node and block leaves from an untrusted
-// feed. Nothing they send may be reduced into a different value, grow memory
-// past a tree's size, or turn into a path for another root.
 
 const R = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 
@@ -244,12 +236,6 @@ describe('hostile input', () => {
         expect(() => buildLocalPath({ ...base, tree: short })).toThrow(LocalPathMismatchError);
     });
 
-    /**
-     * A node that serves different "final" roots across two snapshots poisons
-     * nothing: the memo keeps the first values, the tree no longer folds to the
-     * second anchor, and the path is refused rather than built for a root the
-     * chain never had.
-     */
     it('a final root changed between snapshots fails closed', () => {
         const memo = new Map<string, bigint>();
         const first = served(leaves);

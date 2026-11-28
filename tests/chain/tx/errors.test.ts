@@ -6,6 +6,7 @@ import {
     parseModuleError,
 } from '../../../src/chain/tx';
 
+/** Tests for dispatchErrorPath, parseModuleError, classifyTxError and transactionFeePaid. */
 describe('dispatchErrorPath', () => {
     it('reads a module error as Pallet.Error, skipping the Module wrapper', () => {
         const module = { type: 'Module', value: { type: 'Staking', value: { type: 'NotStash' } } };

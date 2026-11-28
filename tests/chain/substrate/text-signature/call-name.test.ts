@@ -1,17 +1,16 @@
-/**
- * Call names from the metadata: the pallet at the call's first byte and its call variant
- * at the second, as the runtime names them.
- */
 import { describe, it, expect } from 'vitest';
 import { callNameIn } from '../../../../src/chain/substrate/text-signature';
 import type { CallMetadata } from '../../../../src/chain/substrate/text-signature';
 
+/**
+ * Call names from the metadata: the pallet at the call's first byte and its call variant
+ * at the second, as the runtime names them.
+ */
 const variants = (...names: [index: number, name: string][]) => ({
     tag: 'variant' as const,
     value: names.map(([index, name]) => ({ name, index, fields: [], docs: [] })),
 });
 
-/** Two pallets with calls, one without. Lookup ids are the array positions. */
 const METADATA = {
     pallets: [
         { name: 'System', index: 0, calls: { type: 0 } },

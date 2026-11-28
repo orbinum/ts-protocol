@@ -1,4 +1,3 @@
-/** Pallet accounts and the runtime's PalletIds. */
 import { describe, expect, it } from 'vitest';
 import { encodeAddress } from '@polkadot/util-crypto';
 import {
@@ -10,7 +9,7 @@ import {
 import { isPalletAccount } from '../../../../src/foundation';
 import { privateShareAssetMetadata } from '../../../../src/chain/pallet/staking/private/account';
 
-/** `PalletId::into_account_truncating`, spelled out. */
+/** Pallet accounts and the runtime's PalletIds. */
 const modl = (id: string) => {
     const bytes = new Uint8Array(32);
     bytes.set(new TextEncoder().encode(`modl${id}`));

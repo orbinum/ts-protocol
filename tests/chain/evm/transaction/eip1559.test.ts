@@ -1,9 +1,3 @@
-/**
- * A type-2 transaction, hashed, signed with a known key and serialised: the sender
- * recovered from the signature over our hash must be the key's address, and the raw
- * transaction must decode back to the fields and signature that went in. Acceptance
- * by a real node is checked against the dev chain, outside the unit suite.
- */
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { describe, expect, it } from 'vitest';
@@ -13,7 +7,12 @@ import { eip1559SigningHash } from '../../../../src/chain/evm';
 import type { Eip1559Transaction } from '../../../../src/chain/evm';
 import { serializeSignedEip1559 } from '../../../../src/chain/evm';
 
-// web3.js documentation's example key.
+/**
+ * A type-2 transaction, hashed, signed with a known key and serialised: the sender
+ * recovered from the signature over our hash must be the key's address, and the raw
+ * transaction must decode back to the fields and signature that went in. Acceptance
+ * by a real node is checked against the dev chain, outside the unit suite.
+ */
 const PRIVATE_KEY = fromHex('0x4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318');
 const ADDRESS = '0x2c7536e3605d9c16a7a3d7b1898e529396a65c23';
 
@@ -40,7 +39,6 @@ function addressOf(publicKey: Uint8Array): string {
     return toHex(keccak_256(publicKey.slice(1)).slice(-20));
 }
 
-/** A minimal RLP decoder, for reading back what the encoder wrote. */
 type Item = Uint8Array | Item[];
 function decode(bytes: Uint8Array): Item {
     const [item, end] = read(bytes, 0);
@@ -101,7 +99,6 @@ describe('eip1559SigningHash + serializeSignedEip1559', () => {
         expect(int(fields[9]!)).toBe(BigInt(signature.yParity));
         expect(int(fields[10]!)).toBe(signature.r);
         expect(int(fields[11]!)).toBe(signature.s);
-        // The hash a node recomputes from the raw payload is the one that was signed.
         const payload = rlpEncode(fields.slice(0, 9));
         expect(toHex(keccak_256(Uint8Array.of(0x02, ...payload)))).toBe(toHex(hash));
     });

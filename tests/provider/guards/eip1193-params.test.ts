@@ -6,6 +6,10 @@ import {
     isSwitchChainParams,
 } from '../../../src/provider/guards/index';
 
+/**
+ * Tests for isEthSendTransactionParams and isPersonalSignParams /
+ * isSignTypedDataV4Params / isSwitchChainParams.
+ */
 const FROM = '0x2c7536e3605d9c16a7a3d7b1898e529396a65c23';
 
 describe('isEthSendTransactionParams', () => {

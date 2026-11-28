@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { guardedMetadataCache } from '../../../src/chain/substrate/metadata-cache';
 
+/** Tests for guardedMetadataCache. */
 describe('guardedMetadataCache', () => {
     it('serves a stored metadata and stores a new one by code hash', async () => {
         const store = new Map<string, Uint8Array>([['0xaa', new Uint8Array([1, 2])]]);

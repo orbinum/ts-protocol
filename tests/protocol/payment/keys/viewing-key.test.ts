@@ -1,10 +1,10 @@
-/** The `orbview1:` export and the key checks every entry point runs. */
 import { describe, expect, it } from 'vitest';
 import { decodeViewingKey, encodeViewingKey, readPaymentSlip } from '../../../../src/protocol';
 import { usableViewingKey } from '../../../../src/protocol/payment/keys';
 import { BN254_R } from '../../../../src';
 import { KEY, vector } from '../vectors';
 
+/** The `orbview1:` export and the key checks every entry point runs. */
 describe('orbview1', () => {
     it('round-trips into a key that reads the recipient’s slips', () => {
         const back = decodeViewingKey(encodeViewingKey(KEY))!;

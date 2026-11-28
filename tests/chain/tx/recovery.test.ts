@@ -1,3 +1,6 @@
+import { describe, it, expect, vi } from 'vitest';
+import { txLandedAfterError, isConnectionLossError } from '../../../src/chain/tx';
+
 /**
  * txLandedAfterError — the tests this logic never had.
  *
@@ -6,9 +9,6 @@
  * "failed" invites a retry, and the retry double-spends — so pinning the
  * behaviour matters more than most.
  */
-import { describe, it, expect, vi } from 'vitest';
-import { txLandedAfterError, isConnectionLossError } from '../../../src/chain/tx';
-
 const instant = { intervalMs: 0, sleep: async () => {} };
 
 describe('isConnectionLossError', () => {
@@ -27,8 +27,6 @@ describe('isConnectionLossError', () => {
     it.each(['message: Some("InvalidProof")', 'insufficient balance', 'bad signature'])(
         'treats "%s" as a real rejection',
         (msg) => {
-            // Polling after a genuine rejection would delay the error the user
-            // needs to see — and could "confirm" an unrelated earlier tx.
             expect(isConnectionLossError(new Error(msg))).toBe(false);
         }
     );
@@ -54,8 +52,6 @@ describe('txLandedAfterError', () => {
     });
 
     it('keeps polling through a throwing predicate', async () => {
-        // The predicate throws while the client reconnects — the very situation
-        // being recovered from. Giving up there defeats the whole mechanism.
         const landed = vi
             .fn()
             .mockRejectedValueOnce(new Error('still reconnecting'))
@@ -88,8 +84,6 @@ describe('txLandedAfterError', () => {
             },
         });
 
-        // One sleep BEFORE each probe — the tx needs time to land before the
-        // first look, or the poll burns an attempt on a guaranteed miss.
         expect(sleeps).toEqual([5_000, 5_000]);
     });
 });

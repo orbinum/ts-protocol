@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { ZkVerifierModule } from '../../../../src/chain/pallet/zk-verifier';
 import type { SubstrateClient } from '../../../../src/chain/substrate/client';
 
+/** Tests for ZkVerifierModule and ZkVerifierModule storage reads. */
 function makeSubstrate(result: unknown): SubstrateClient {
     return { request: vi.fn().mockResolvedValue(result) } as unknown as SubstrateClient;
 }
 
-/** What the node's `zkVerifier_*` RPC returns (`CircuitVersionInfo`). */
 const RAW = {
     circuit_id: 1,
     active_version: 2,
@@ -53,7 +53,6 @@ describe('ZkVerifierModule', () => {
 });
 
 describe('ZkVerifierModule storage reads', () => {
-    // Field names as the runtime declares them (`VerificationStatistics`): snake_case.
     const raw = { total_verifications: 7n, successful_verifications: 6n, failed_verifications: 1n };
     const module = new ZkVerifierModule({
         unsafe: {

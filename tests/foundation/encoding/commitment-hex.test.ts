@@ -13,7 +13,6 @@ import { toHex } from '../../../src/foundation';
  */
 describe('commitmentHexOf', () => {
     it('encodes little-endian', () => {
-        // 1 is the clearest case: LE puts the byte first, BE puts it last.
         expect(commitmentHexOf(1n)).toBe('0x' + '01' + '00'.repeat(31));
     });
 
@@ -23,8 +22,6 @@ describe('commitmentHexOf', () => {
     });
 
     it('agrees with a plain toHex(bigintTo32Le(x))', () => {
-        // The guarantee that matters: a caller comparing against a note's
-        // own `commitmentHex` must get a match for the same commitment.
         const commitment = 0xdeadbeefn;
         expect(commitmentHexOf(commitment)).toBe(toHex(bigintTo32Le(commitment)));
     });

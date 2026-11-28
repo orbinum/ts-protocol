@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { EvmClient } from '../../../../src/chain/evm';
 
-// ─── fetch mock helpers ───────────────────────────────────────────────────────
-
+/**
+ * Tests for `EvmClient`: `getChainId`, `getBalance`, `getBlockNumber`,
+ * `getTransactionCount`, `getGasPrice`, `sendRawTransaction`, `batchRequest`, `call`,
+ * `estimateGas`, `getTransactionReceipt` and more.
+ */
 function mockFetchOk(result: unknown): void {
     vi.stubGlobal(
         'fetch',
@@ -31,8 +34,6 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-// ─── EvmClient.getChainId ─────────────────────────────────────────────────────
-
 describe('EvmClient.getChainId', () => {
     it('parses hex response to number', async () => {
         mockFetchOk('0x15');
@@ -49,11 +50,9 @@ describe('EvmClient.getChainId', () => {
     });
 });
 
-// ─── EvmClient.getBalance ─────────────────────────────────────────────────────
-
 describe('EvmClient.getBalance', () => {
     it('returns a bigint', async () => {
-        mockFetchOk('0xde0b6b3a7640000'); // 1 ETH in wei
+        mockFetchOk('0xde0b6b3a7640000');
         const balance = await new EvmClient('http://localhost').getBalance('0xabc');
         expect(typeof balance).toBe('bigint');
         expect(balance).toBe(1_000_000_000_000_000_000n);
@@ -65,29 +64,23 @@ describe('EvmClient.getBalance', () => {
     });
 });
 
-// ─── EvmClient.getBlockNumber ─────────────────────────────────────────────────
-
 describe('EvmClient.getBlockNumber', () => {
     it('parses hex block number to number', async () => {
-        mockFetchOk('0x64'); // 100
+        mockFetchOk('0x64');
         expect(await new EvmClient('http://localhost').getBlockNumber()).toBe(100);
     });
 });
 
-// ─── EvmClient.getTransactionCount ───────────────────────────────────────────
-
 describe('EvmClient.getTransactionCount', () => {
     it('parses nonce to number', async () => {
-        mockFetchOk('0x5'); // nonce = 5
+        mockFetchOk('0x5');
         expect(await new EvmClient('http://localhost').getTransactionCount('0xabc')).toBe(5);
     });
 });
 
-// ─── EvmClient.getGasPrice ────────────────────────────────────────────────────
-
 describe('EvmClient.getGasPrice', () => {
     it('pads the reported price so a rising base fee does not evict the tx', async () => {
-        mockFetchOk('0x3b9aca00'); // 1 Gwei
+        mockFetchOk('0x3b9aca00');
         expect(await new EvmClient('http://localhost').getGasPrice()).toBe(1_250_000_000n);
     });
 
@@ -96,8 +89,6 @@ describe('EvmClient.getGasPrice', () => {
         expect(await new EvmClient('http://localhost').getGasPrice(0)).toBe(1_000_000_000n);
     });
 });
-
-// ─── EvmClient.sendRawTransaction ─────────────────────────────────────────────
 
 describe('EvmClient.sendRawTransaction', () => {
     it('returns the transaction hash', async () => {
@@ -108,8 +99,6 @@ describe('EvmClient.sendRawTransaction', () => {
         );
     });
 });
-
-// ─── EvmClient.batchRequest ───────────────────────────────────────────────────
 
 describe('EvmClient.batchRequest', () => {
     it('sends all calls in a single request and returns ordered results', async () => {
@@ -130,20 +119,10 @@ describe('EvmClient.batchRequest', () => {
             { method: 'eth_blockNumber' },
         ]);
 
-        // Reindexed by id, so id=1 (chainId) answers the first call however the
-        // server ordered the array.
         expect(chainId).toBe('0x15');
         expect(blockNumber).toBe('0x64');
     });
 
-    /**
-     * Una respuesta que falta NO puede desplazar a las demás.
-     *
-     * JSON-RPC permite al servidor omitir una respuesta, y un error de parseo
-     * llega con `id: null`. Ordenando el array, los supervivientes se empaquetan
-     * juntos y cada resultado posterior contesta a OTRA llamada — sin error, con
-     * valores bien formados atribuidos al método equivocado.
-     */
     it('una respuesta OMITIDA deja null en su hueco, no desplaza', async () => {
         vi.stubGlobal(
             'fetch',
@@ -151,7 +130,6 @@ describe('EvmClient.batchRequest', () => {
                 ok: true,
                 json: async () => [
                     { jsonrpc: '2.0', id: 1, result: '0x15' },
-                    // id 2 no viene
                     { jsonrpc: '2.0', id: 3, result: '0xdead' },
                 ],
             })
@@ -170,8 +148,6 @@ describe('EvmClient.batchRequest', () => {
     });
 
     it('un `id: null` no se cuela como el primer resultado', async () => {
-        // Un error de parseo del servidor llega sin id. Con `?? 0` ordenaría
-        // ANTES que todo y se leería como la respuesta a la primera llamada.
         vi.stubGlobal(
             'fetch',
             vi.fn().mockResolvedValue({
@@ -189,8 +165,6 @@ describe('EvmClient.batchRequest', () => {
         expect(first).toBe('0x15');
     });
 });
-
-// ─── Error handling ───────────────────────────────────────────────────────────
 
 describe('EvmClient error handling', () => {
     it('throws on non-OK HTTP response', async () => {
@@ -235,8 +209,6 @@ describe('EvmClient error handling', () => {
     });
 });
 
-// ─── EvmClient.call ───────────────────────────────────────────────────────────
-
 describe('EvmClient.call', () => {
     it('returns the hex result from eth_call', async () => {
         mockFetchOk('0xdeadbeef');
@@ -274,11 +246,9 @@ describe('EvmClient.call', () => {
     });
 });
 
-// ─── EvmClient.estimateGas ────────────────────────────────────────────────────
-
 describe('EvmClient.estimateGas', () => {
     it('returns estimated gas as bigint', async () => {
-        mockFetchOk('0x5208'); // 21000 — standard transfer gas
+        mockFetchOk('0x5208');
         const gas = await new EvmClient('http://localhost').estimateGas({ to: '0xto' });
         expect(gas).toBe(21_000n);
     });
@@ -295,8 +265,6 @@ describe('EvmClient.estimateGas', () => {
         expect(body.params[0]).toEqual(params);
     });
 });
-
-// ─── EvmClient.getTransactionReceipt ─────────────────────────────────────────
 
 describe('EvmClient.getTransactionReceipt', () => {
     it('returns the receipt object when found', async () => {
@@ -346,8 +314,6 @@ describe('EvmClient.getTransactionReceipt', () => {
     });
 });
 
-// ─── Rate-limit retry (429/503) ───────────────────────────────────────────────
-
 describe('EvmClient rate-limit retry', () => {
     afterEach(() => {
         vi.useRealTimers();
@@ -388,7 +354,7 @@ describe('EvmClient rate-limit retry', () => {
         const assertion = expect(p).rejects.toThrow(/429/);
         await vi.runAllTimersAsync();
         await assertion;
-        expect(f).toHaveBeenCalledTimes(6); // initial + 5 retries (default)
+        expect(f).toHaveBeenCalledTimes(6);
     });
 
     it('batchRequest retries a 503 then succeeds', async () => {
@@ -434,10 +400,7 @@ describe('EvmClient rate-limit retry', () => {
     });
 });
 
-// ─── EvmClient.waitForReceipt — timeout semantics ─────────────────────────────
-
 describe('EvmClient.waitForReceipt timeout handling', () => {
-    /** Routes fetch by JSON-RPC method; each handler returns the `result` value. */
     function mockFetchByMethod(handlers: Record<string, () => unknown>): void {
         vi.stubGlobal(
             'fetch',
@@ -480,7 +443,6 @@ describe('EvmClient.waitForReceipt timeout handling', () => {
         vi.useFakeTimers();
         let receiptPolls = 0;
         mockFetchByMethod({
-            // Mine the tx well after the soft timeout (10 polls ≈ 1s at 100ms).
             eth_getTransactionReceipt: () =>
                 ++receiptPolls > 15
                     ? { status: '0x1', blockHash: '0x1', blockNumber: '0x2' }
@@ -530,19 +492,11 @@ describe('EvmClient.waitForReceipt timeout handling', () => {
         );
         await vi.advanceTimersByTimeAsync(5_000);
         const err = await p;
-        // A transient RPC error must not report "dropped" (which invites a retry
-        // and a potential double-spend) — it falls through to "still pending".
         expect(err?.message).toMatch(/still pending/);
         expect(err?.message).not.toMatch(/dropped/);
     });
 });
 
-// ─── EvmClient.waitForReceipt — stranded-tx detection ─────────────────────────
-
-/**
- * The node always knows the tx and never mines it; `peerSees` decides whether a
- * second endpoint has heard of it, and `peerOk` whether that endpoint answers.
- */
 function mockStrandedScenario(peerSees: boolean, peerOk = true): void {
     vi.stubGlobal(
         'fetch',
@@ -585,8 +539,6 @@ describe('EvmClient.waitForReceipt stranded-tx detection', () => {
         vi.useFakeTimers();
         mockStrandedScenario(false);
         const err = await runToHardCap(new EvmClient('http://node', 'http://peer'));
-        // Stranded behind an evicted nonce: it can never mine, so the caller
-        // must be told to retry rather than wait.
         expect(err?.message).toMatch(/never propagated/);
         expect(err?.message).toMatch(/dropped from the tx pool/);
     });
@@ -602,7 +554,6 @@ describe('EvmClient.waitForReceipt stranded-tx detection', () => {
         vi.useFakeTimers();
         mockStrandedScenario(false, false);
         const err = await runToHardCap(new EvmClient('http://node', 'http://peer'));
-        // An unreachable peer is not evidence that a live tx is stranded.
         expect(err?.message).toMatch(/still pending/);
     });
 

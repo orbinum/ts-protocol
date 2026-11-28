@@ -1,3 +1,7 @@
+import { describe, it, expect } from 'vitest';
+import type { Transaction } from 'polkadot-api';
+import type { UnsafeTx } from '../../../src/chain/tx';
+
 /**
  * `UnsafeTx` must stay assignable from PAPI's real `Transaction`.
  *
@@ -13,20 +17,11 @@
  * covers `tests/`), not at runtime. The runtime body only exists to give vitest
  * something to report.
  */
-import { describe, it, expect } from 'vitest';
-import type { Transaction } from 'polkadot-api';
-import type { UnsafeTx } from '../../../src/chain/tx';
-
-/** Fails to compile when `T` is not `true`. */
 type Expect<T extends true> = T;
 type Extends<A, B> = A extends B ? true : false;
 
-// PAPI's Transaction satisfies every method UnsafeTx declares. Rename or
-// reshape one of them upstream (or here) and this line stops the build.
 type _PapiSatisfiesUnsafeTx = Expect<Extends<Transaction, UnsafeTx>>;
 
-// Each method pinned individually, so a failure names the one that drifted
-// rather than only the interface as a whole.
 type _HasCreateAndSubmit = Expect<Extends<Transaction, Pick<UnsafeTx, 'createAndSubmit'>>>;
 type _HasCreateSubmitAndWatch = Expect<
     Extends<Transaction, Pick<UnsafeTx, 'createSubmitAndWatch'>>
@@ -35,8 +30,6 @@ type _HasGetBareTx = Expect<Extends<Transaction, Pick<UnsafeTx, 'getBareTx'>>>;
 
 describe('UnsafeTx conformance with polkadot-api', () => {
     it('is pinned at the type level (see the assertions above)', () => {
-        // The assertions are compile-time; nothing to run. This test exists so
-        // the file is reported by vitest rather than silently absent.
         expect(true).toBe(true);
     });
 });

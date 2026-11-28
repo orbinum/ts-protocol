@@ -1,8 +1,3 @@
-/**
- * The finalized lookup: `ShieldedPool.CommitmentToLeafIndex` read at the
- * finalized head. The key must be exactly the runtime's, or every lookup reads
- * an empty slot and every payment looks unpaid (or, worse, a wrong slot).
- */
 import { describe, expect, it, vi } from 'vitest';
 import { xxhashAsU8a } from '@polkadot/util-crypto';
 import { blake2b } from '@noble/hashes/blake2.js';
@@ -14,13 +9,16 @@ import {
 import { PrivacyModule } from '../../../../src/chain/rpc';
 import { fromHex, toHex } from '../../../../src';
 
+/**
+ * The finalized lookup: `ShieldedPool.CommitmentToLeafIndex` read at the
+ * finalized head. The key must be exactly the runtime's, or every lookup reads
+ * an empty slot and every payment looks unpaid (or, worse, a wrong slot).
+ */
 const twox128 = (text: string) => toHex(xxhashAsU8a(text, 128)).slice(2);
-/** A commitment that was leaf 0 of the testnet tree (read 2026-11-08). */
 const TESTNET_LEAF_0 = '0x2b8a4644f5c556c518c834af34b2fa7d0424aee23223806f3b6a81e7a6e1f700';
 
 describe('commitmentLeafIndexKey', () => {
     it('the prefix is twox128("ShieldedPool") ++ twox128("CommitmentToLeafIndex")', () => {
-        // The hash itself, checked on a constant every Substrate chain shares.
         expect(`0x${twox128('System')}${twox128('Account')}`).toBe(
             '0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da9'
         );

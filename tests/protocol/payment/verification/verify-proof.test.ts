@@ -1,4 +1,3 @@
-/** checkPaymentProof / verifyPaymentProof against real notes, with the public address only. */
 import { describe, expect, it } from 'vitest';
 import {
     checkPaymentProof,
@@ -7,6 +6,7 @@ import {
 } from '../../../../src/protocol';
 import { ADDRESS, PROOF_VECTORS, proofVector } from '../vectors';
 
+/** checkPaymentProof / verifyPaymentProof against real notes, with the public address only. */
 const tree: NoteTreeLookup = {
     getFinalizedLeafIndex: async () => 9,
     getMerkleProofByCommitment: async () => ({ leafIndex: 9 }),
@@ -31,7 +31,6 @@ describe('checkPaymentProof (offline)', () => {
                     sender: v.expected!.sender,
                 },
             });
-            // Only what was checked: nothing a payer could set freely to key an order on.
             expect(Object.keys((result as { payment: object }).payment).sort()).toEqual([
                 'assetId',
                 'commitmentHex',

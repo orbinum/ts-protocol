@@ -7,6 +7,7 @@ import {
     getPrecompileLabel,
 } from '../../../../src/chain/evm';
 
+/** Tests for Balances precompile (0x0802). */
 const selectorOf = (signature: string) =>
     keccakAsU8a(new TextEncoder().encode(signature), 256).slice(0, 4);
 

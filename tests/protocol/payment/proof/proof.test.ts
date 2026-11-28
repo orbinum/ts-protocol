@@ -1,4 +1,3 @@
-/** The `orbproof1:` codec: strict on what it accepts, canonical in what it returns. */
 import { describe, expect, it } from 'vitest';
 import {
     decodePaymentProof,
@@ -7,6 +6,7 @@ import {
 } from '../../../../src/protocol';
 import { proofVector } from '../vectors';
 
+/** The `orbproof1:` codec: strict on what it accepts, canonical in what it returns. */
 const text = proofVector('anonymous').proof;
 const fields = decodePaymentProof(text)!;
 

@@ -1,3 +1,11 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { AccountId } from '@polkadot-api/substrate-bindings';
+import {
+    hasInjectedExtensions,
+    getInjectedExtensions,
+    connectInjectedExtension,
+} from '../../../src/chain/substrate/extensions';
+
 /**
  * Extension discovery off-page.
  *
@@ -15,14 +23,6 @@
  *
  * On a page, a connected extension's ed25519 accounts carry the text signer.
  */
-import { describe, it, expect, afterEach, vi } from 'vitest';
-import { AccountId } from '@polkadot-api/substrate-bindings';
-import {
-    hasInjectedExtensions,
-    getInjectedExtensions,
-    connectInjectedExtension,
-} from '../../../src/chain/substrate/extensions';
-
 const textSigner = vi.hoisted(() => vi.fn());
 vi.mock('../../../src/chain/substrate/text-signature', () => ({
     getEd25519TextSigner: textSigner,
@@ -58,8 +58,6 @@ describe('hasInjectedExtensions', () => {
     });
 
     it('is false when injectedWeb3 is present but undefined', () => {
-        // An extension that declares the key without filling it has injected
-        // nothing usable, and pjs-signer would destructure undefined.
         setWindow({ injectedWeb3: undefined });
         expect(hasInjectedExtensions()).toBe(false);
     });
@@ -67,8 +65,6 @@ describe('hasInjectedExtensions', () => {
 
 describe('getInjectedExtensions', () => {
     it('returns an empty list off-page instead of throwing', () => {
-        // A host enumerating wallets to render a picker wants a list. "None"
-        // is the true answer where extensions cannot exist.
         delete globals.window;
         expect(getInjectedExtensions()).toEqual([]);
     });
@@ -93,8 +89,6 @@ describe('connectInjectedExtension', () => {
     });
 
     it('rejects rather than throwing synchronously', () => {
-        // The upstream signature returns a promise; a caller with only .catch()
-        // would otherwise miss the error entirely.
         delete globals.window;
         const result = connectInjectedExtension('talisman');
         expect(result).toBeInstanceOf(Promise);
@@ -106,7 +100,6 @@ describe('connectInjectedExtension on a page', () => {
     const ED = AccountId(42).dec(new Uint8Array(32).fill(1));
     const SR = AccountId(42).dec(new Uint8Array(32).fill(2));
 
-    /** A pjs extension whose account list can change after connecting. */
     function injectExtension(accounts: { address: string; type: string }[]) {
         const signRaw = vi.fn(async () => ({ id: 1, signature: '0x' + '11'.repeat(64) }));
         let notify: (accounts: unknown[]) => void = () => {};

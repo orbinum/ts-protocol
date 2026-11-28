@@ -1,7 +1,3 @@
-/**
- * The pjs `signPayload` of an ed25519 account: it signs the text with call names from the
- * transaction's metadata, checks the signature locally, and tags it by the form signed.
- */
 import { describe, it, expect, vi } from 'vitest';
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { fromHex, toHex } from '../../../../src/foundation';
@@ -18,11 +14,14 @@ import {
 } from '../../../../src/chain/substrate/text-signature';
 import { GENESIS, SHORT_PAYLOAD, nameOf, pjs, remark, remarkSummary } from './fixtures';
 
+/**
+ * The pjs `signPayload` of an ed25519 account: it signs the text with call names from the
+ * transaction's metadata, checks the signature locally, and tags it by the form signed.
+ */
 const callNameFrom = vi.hoisted(() => vi.fn());
 vi.mock('../../../../src/chain/substrate/text-signature/call-name', () => ({ callNameFrom }));
 callNameFrom.mockImplementation((_metadata: string, call: Uint8Array) => nameOf(call));
 
-/** A Phantom signature over the first, hash-only text of `SHORT_PAYLOAD`. */
 const PHANTOM = {
     key: '0x64c602b56868980acc7d978f3e6564079b9d1323b3578660986d9561cbf39ff5',
     short:
@@ -33,7 +32,6 @@ const PHANTOM = {
 const METADATA = '0x6d657461';
 const secret = (n: number) => new Uint8Array(32).fill(n);
 const publicOf = (n: number) => ed25519.getPublicKey(secret(n));
-/** A signer with key `n`, over `transform(message)`: `wrapBytes` is what signRaw does. */
 const signWith =
     (n: number, transform: (m: Uint8Array) => Uint8Array = wrapBytes) =>
     async (message: Uint8Array) =>

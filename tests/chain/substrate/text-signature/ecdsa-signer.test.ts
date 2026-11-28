@@ -1,8 +1,3 @@
-/**
- * EVM accounts sign the same text with `personal_sign` (EIP-191): the runtime's own
- * signature (RFC 6979, Alith's key) is reproduced byte for byte, and only a canonical
- * signature from the expected address is tagged and sent.
- */
 import { describe, it, expect, vi } from 'vitest';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
@@ -20,6 +15,11 @@ import {
 import { Ed25519TextSignatureError } from '../../../../src/chain/substrate/text-signature';
 import { GENESIS, SHORT_PAYLOAD, VECTORS, nameOf, pjs, remark, remarkSummary } from './fixtures';
 
+/**
+ * EVM accounts sign the same text with `personal_sign` (EIP-191): the runtime's own
+ * signature (RFC 6979, Alith's key) is reproduced byte for byte, and only a canonical
+ * signature from the expected address is tagged and sent.
+ */
 const callNameFrom = vi.hoisted(() => vi.fn());
 vi.mock('../../../../src/chain/substrate/text-signature/call-name', () => ({ callNameFrom }));
 callNameFrom.mockImplementation((_metadata: string, call: Uint8Array) => nameOf(call));
@@ -27,7 +27,6 @@ callNameFrom.mockImplementation((_metadata: string, call: Uint8Array) => nameOf(
 const ECDSA = VECTORS.ecdsa.find((v) => v.name === 'transfer')!;
 const utf8 = (s: string) => new TextEncoder().encode(s);
 
-/** `personal_sign` as an EVM wallet returns it: `r ‖ s ‖ v` with `v` 27/28. */
 const personalSign = (key: string) => async (message: Uint8Array) => {
     const sig = secp256k1.sign(keccak_256(eip191Message(message)), fromHex(key), {
         prehash: false,

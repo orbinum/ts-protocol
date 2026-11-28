@@ -1,8 +1,8 @@
-/** readPaymentSlip gives the wallet's answer for every reference vector. */
 import { describe, expect, it } from 'vitest';
 import { readPaymentSlip } from '../../../../src/protocol';
 import { KEY, VECTORS } from '../vectors';
 
+/** readPaymentSlip gives the wallet's answer for every reference vector. */
 describe('readPaymentSlip — same answers as the wallet', () => {
     for (const v of VECTORS) {
         it(v.name, () => {

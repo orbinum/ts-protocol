@@ -4,6 +4,7 @@ import { paidAutomatically } from '../../../../../src/chain/pallet/staking/direc
 import type { SubstrateClient } from '../../../../../src/chain/substrate/client';
 import type { AutoPayoutStatus } from '../../../../../src/chain/pallet/staking/direct/types/index';
 
+/** Tests for StakingModule.autoPayout and paidAutomatically. */
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const BOB = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty';
 const CHARLIE = '5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y';
@@ -89,22 +90,18 @@ describe('paidAutomatically', () => {
     });
 
     it('leaves other pending eras to manual claims', () => {
-        // Skipped by the chain, or older than automatic payment.
         expect(paidAutomatically(5, status)).toBe(false);
     });
 
     it('leaves a validator the cursor passed to a manual claim', () => {
-        // Alice's pages were paid or skipped; still pending means skipped.
         expect(paidAutomatically(8, status, ALICE)).toBe(false);
         expect(paidAutomatically(8, status, BOB)).toBe(true);
         expect(paidAutomatically(8, status, CHARLIE)).toBe(true);
-        // Not among the era's validators: the chain will not pay it.
         expect(paidAutomatically(8, status, DAVE)).toBe(false);
         expect(paidAutomatically(9, status, ALICE)).toBe(true);
     });
 
     it('leaves an era close to leaving the history to a manual claim', () => {
-        // Queued, but the chain may drop it before reaching it.
         expect(paidAutomatically(9, { ...status, safeFrom: 10 })).toBe(false);
         expect(paidAutomatically(9, { ...status, safeFrom: 9 })).toBe(true);
     });

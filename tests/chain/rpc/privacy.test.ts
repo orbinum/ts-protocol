@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { PrivacyModule } from '../../../src/chain/rpc';
 import type { SubstrateClient } from '../../../src/chain/substrate/client';
 
+/**
+ * Tests for `PrivacyModule`: `getMerkleRoot`, `getMerkleProof`, `getNullifierStatus`,
+ * `getPoolStats`, `getMerkleProofByCommitment` and `getSubtreeRoots`.
+ */
 function makeSubstrate(responses: Record<string, unknown>): SubstrateClient {
     return {
         request: vi.fn(async (method: string, _params: unknown[]) => {
@@ -66,11 +70,6 @@ describe('PrivacyModule.getMerkleProof', () => {
     });
 
     it('manda el índice tal cual, sin envolverlo', async () => {
-        // El nodo declara este parámetro `u32`. Un commitment hex lo rechaza la
-        // deserialización antes de mirar el árbol — para eso está
-        // `getMerkleProofByCommitment`, que sí toma string. El test anterior
-        // pasaba un hex contra un MOCK, así que fijaba lo contrario de lo que
-        // la cadena acepta.
         const substrate = makeSubstrate({
             privacy_getMerkleProof: { path: ['0xc'], leaf_index: 5, tree_depth: 32 },
         });
@@ -141,14 +140,10 @@ describe('PrivacyModule.getPoolStats', () => {
         });
         const stats = await new PrivacyModule(substrate).getPoolStats();
         expect(stats.nullifierCount).toBe(8);
-        expect(stats.commitmentCount - stats.nullifierCount).toBe(12); // estimated active notes
+        expect(stats.commitmentCount - stats.nullifierCount).toBe(12);
     });
 
     it('still reports the counts when the node omits the balance fields', async () => {
-        // `request<T>()` asserts a shape and validates nothing, so the body is
-        // whatever the runtime emitted. Mapping an absent `asset_balances` threw
-        // `Cannot read properties of undefined (reading 'map')` and took the
-        // whole call down over statistics nothing signs against.
         const substrate = makeSubstrate({
             privacy_getPoolStats: {
                 merkle_root: '0xroot',

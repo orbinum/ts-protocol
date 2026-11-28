@@ -4,6 +4,7 @@ import {
     poolUnbondCap,
 } from '../../../../../src/chain/pallet/staking/pools/rules';
 
+/** Tests for nomination pool depositor rules. */
 const ORB = 10n ** 18n;
 const config = { minJoinBond: 2n * ORB, minCreateBond: 10n * ORB } as never;
 const DEPOSITOR = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
@@ -24,7 +25,6 @@ describe('nomination pool depositor rules', () => {
         expect(poolUnbondCap(member(DEPOSITOR), pool('Destroying', 1), config, ORB)).toBe(
             30n * ORB
         );
-        // Same account, given as AccountId32 hex.
         const hex = '0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d';
         expect(poolUnbondCap(member(hex), pool(), config, ORB)).toBe(20n * ORB);
     });

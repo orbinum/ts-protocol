@@ -1,7 +1,3 @@
-/**
- * The pool commission rules as `pallet-nomination-pools` checks them: each refusal the
- * chain would return, and the calls it would accept.
- */
 import { describe, it, expect } from 'vitest';
 import {
     canClaimCommission,
@@ -18,6 +14,10 @@ import {
 } from '../../../../../src/chain/pallet/staking/pools/commission';
 import type { PoolCommission } from '../../../../../src/chain/pallet/staking/pools/types/index';
 
+/**
+ * The pool commission rules as `pallet-nomination-pools` checks them: each refusal the
+ * chain would return, and the calls it would accept.
+ */
 const ROOT = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY';
 const BOB = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty';
 const CHARLIE = '5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y';
@@ -52,7 +52,6 @@ describe('setCommission', () => {
         expect(setCommissionRefusal(ctx(), BOB, null)).toBe('DoesNotHavePermission');
         expect(setCommissionRefusal(ctx(), ROOT, to(5))).toBeNull();
         expect(setCommissionRefusal(ctx(), ROOT, null)).toBeNull();
-        // An unknown signer leaves the role to the chain.
         expect(setCommissionRefusal(ctx(), null, to(5))).toBeNull();
     });
 
@@ -64,7 +63,6 @@ describe('setCommission', () => {
         expect(setCommissionRefusal(ctx({}, 10 * PCT), ROOT, to(11))).toBe(
             'CommissionExceedsGlobalMaximum'
         );
-        // The chain checks the global max first.
         expect(setCommissionRefusal(ctx({ max: 5 * PCT }, 10 * PCT), ROOT, to(11))).toBe(
             'CommissionExceedsGlobalMaximum'
         );
@@ -89,10 +87,8 @@ describe('setCommission', () => {
             'CommissionChangeThrottled'
         );
         expect(setCommissionRefusal(rated(5, 90, 100), ROOT, to(7))).toBeNull();
-        // Decreases and removal are never throttled.
         expect(setCommissionRefusal(rated(5, 99, 100), ROOT, to(1))).toBeNull();
         expect(setCommissionRefusal(rated(5, 99, 100), ROOT, null)).toBeNull();
-        // No `throttle_from` with a change rate: the chain throttles any increase.
         expect(isThrottled(rated(5, null, 100).commission, 6 * PCT, 100)).toBe(true);
     });
 
@@ -184,7 +180,6 @@ describe('claimCommission', () => {
             totalCommissionPending: 7n,
             lastRecordedTotalPayouts: 400n,
         };
-        // 10% of 1 000 + 300 + 100 - 400, rounded down.
         expect(claimableCommission(totals, 10 * PCT)).toBe(107n);
         expect(claimableCommission({ ...totals, rewardBalance: 9n }, 10 * PCT)).toBe(7n);
         expect(claimableCommission({ ...totals, lastRecordedTotalPayouts: 5_000n }, 10 * PCT)).toBe(

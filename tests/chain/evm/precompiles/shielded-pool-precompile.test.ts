@@ -10,16 +10,12 @@ import type { ShieldParams } from '../../../../src/chain/pallet/shielded-pool/ty
 /** A stand-in shield proof: the calls carry it, nothing here verifies it. */
 const SHIELD_PROOF = new Uint8Array(128).fill(1);
 
-// ─── Mock helpers ─────────────────────────────────────────────────────────────
-
 function mockEvm(): EvmClient {
     return {
         call: vi.fn(),
         estimateGas: vi.fn().mockResolvedValue(100_000n),
     } as unknown as EvmClient;
 }
-
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
 
 const COMMITMENT = '0x' + 'aa'.repeat(32);
 
@@ -31,8 +27,6 @@ const SHIELD_PARAMS: ShieldParams = {
     proof: SHIELD_PROOF,
     circuitVersion: 1,
 };
-
-// ─── buildShieldCalldata ──────────────────────────────────────────────────────
 
 describe('buildShieldCalldata', () => {
     it('starts with SHIELD selector', () => {
@@ -57,8 +51,6 @@ describe('buildShieldCalldata', () => {
     });
 });
 
-// ─── shield (signer call) ─────────────────────────────────────────────────────
-
 describe('ShieldedPoolPrecompile.shield', () => {
     it('calls signer with SHIELDED_POOL address', async () => {
         const signer: EvmSigner = vi.fn().mockResolvedValue('0xtxhash');
@@ -81,8 +73,6 @@ describe('ShieldedPoolPrecompile.shield', () => {
     });
 });
 
-// ─── Gas estimation ───────────────────────────────────────────────────────────
-
 describe('ShieldedPoolPrecompile.estimateShieldGas', () => {
     it('calls evm.estimateGas and returns bigint', async () => {
         const evm = mockEvm();
@@ -103,10 +93,6 @@ describe('ShieldedPoolPrecompile.estimateShieldGas', () => {
     });
 
     it('manda el VALUE, o la estimación revierte siempre', async () => {
-        // `shield` es payable: el precompile toma el importe de `msg.value` y
-        // rechaza el cero antes de mirar la calldata. Estimar sin él pide al
-        // nodo una llamada que no puede tener éxito, así que la estimación
-        // falla incluso cuando la transferencia real funcionaría.
         const evm = mockEvm();
 
         await new ShieldedPoolPrecompile(evm).estimateShieldGas(SHIELD_PARAMS, '0xfrom');
@@ -116,8 +102,6 @@ describe('ShieldedPoolPrecompile.estimateShieldGas', () => {
     });
 
     it('y el value coincide con el que manda `shield`', async () => {
-        // Las dos rutas tienen que medir la MISMA llamada; si divergen, la
-        // estimación deja de describir la transferencia que se va a enviar.
         const evm = mockEvm();
         const sp = new ShieldedPoolPrecompile(evm);
         let sentValue: bigint | undefined;
@@ -132,8 +116,6 @@ describe('ShieldedPoolPrecompile.estimateShieldGas', () => {
         expect(BigInt(args?.value ?? '0x0')).toBe(sentValue);
     });
 });
-
-// ─── Public surface ───────────────────────────────────────────────────────────
 
 describe('ShieldedPoolPrecompile — surface', () => {
     it('exposes shield only: spends go unsigned through Substrate', () => {

@@ -4,20 +4,19 @@ import { PRECOMPILE_ADDR } from '../../../../src/chain/evm';
 import { toHex } from '../../../../src/foundation';
 import type { EvmClient } from '../../../../src/chain/evm';
 
-// ─── Mock helpers ─────────────────────────────────────────────────────────────
-
+/**
+ * Tests for `CryptoPrecompiles`: `sha256`, `sha3Fips256`, `ripemd160`, `identity`,
+ * `ecRecover`, `ecRecoverPublicKey`, `curve25519Add` and `curve25519ScalarMul`.
+ */
 function mockEvm(callResult: string): EvmClient {
     return {
         call: vi.fn().mockResolvedValue(callResult),
     } as unknown as EvmClient;
 }
 
-/** Build a 32-byte hex string with all bytes set to `v`. */
 function hex32(v = 0xab): string {
     return toHex(new Uint8Array(32).fill(v));
 }
-
-// ─── sha256 ───────────────────────────────────────────────────────────────────
 
 describe('CryptoPrecompiles.sha256', () => {
     it('returns the bytes from the precompile response', async () => {
@@ -41,8 +40,6 @@ describe('CryptoPrecompiles.sha256', () => {
     });
 });
 
-// ─── sha3Fips256 ──────────────────────────────────────────────────────────────
-
 describe('CryptoPrecompiles.sha3Fips256', () => {
     it('returns the bytes from the precompile response', async () => {
         const digest = new Uint8Array(32).fill(0xdd);
@@ -58,11 +55,8 @@ describe('CryptoPrecompiles.sha3Fips256', () => {
     });
 });
 
-// ─── ripemd160 ────────────────────────────────────────────────────────────────
-
 describe('CryptoPrecompiles.ripemd160', () => {
     it('trims the 12-byte left padding and returns 20 bytes', async () => {
-        // Simulate: 12 zero bytes + 20 bytes of 0xeef
         const raw = new Uint8Array(32);
         raw.fill(0xee, 12, 32);
         const evm = mockEvm(toHex(raw));
@@ -85,8 +79,6 @@ describe('CryptoPrecompiles.ripemd160', () => {
     });
 });
 
-// ─── identity ─────────────────────────────────────────────────────────────────
-
 describe('CryptoPrecompiles.identity', () => {
     it('returns input bytes unchanged', async () => {
         const data = new Uint8Array([0x01, 0x02, 0x03]);
@@ -103,12 +95,9 @@ describe('CryptoPrecompiles.identity', () => {
     });
 });
 
-// ─── ecRecover ────────────────────────────────────────────────────────────────
-
 describe('CryptoPrecompiles.ecRecover', () => {
     it('returns address from precompile response (last 20 bytes)', async () => {
         const raw = new Uint8Array(32);
-        // Set bytes 12-31 to '0xab' → address = 0xabab...
         raw.fill(0xab, 12, 32);
         const evm = mockEvm(toHex(raw));
         const hash = new Uint8Array(32).fill(0x01);
@@ -142,7 +131,6 @@ describe('CryptoPrecompiles.ecRecover', () => {
         const r = new Uint8Array(32).fill(0x22);
         const s = new Uint8Array(32).fill(0x33);
         await new CryptoPrecompiles(evm).ecRecover(hash, 27, r, s);
-        // The second argument passed to call() is the hex of the input
         const inputHex = vi.mocked(evm.call).mock.calls[0]?.[1] as string;
         const input = inputHex.startsWith('0x')
             ? Uint8Array.from(
@@ -153,19 +141,13 @@ describe('CryptoPrecompiles.ecRecover', () => {
               )
             : new Uint8Array(0);
         expect(input).toHaveLength(128);
-        // hash at [0..31]
         expect(input[0]).toBe(0x11);
         expect(input[31]).toBe(0x11);
-        // v at [63] (right-aligned in slot [32..63])
         expect(input[63]).toBe(27);
-        // r at [64..95]
         expect(input[64]).toBe(0x22);
-        // s at [96..127]
         expect(input[96]).toBe(0x33);
     });
 });
-
-// ─── ecRecoverPublicKey ───────────────────────────────────────────────────────
 
 describe('CryptoPrecompiles.ecRecoverPublicKey', () => {
     it('returns raw bytes from precompile response (full public key)', async () => {
@@ -190,8 +172,6 @@ describe('CryptoPrecompiles.ecRecoverPublicKey', () => {
     });
 });
 
-// ─── curve25519Add ────────────────────────────────────────────────────────────
-
 describe('CryptoPrecompiles.curve25519Add', () => {
     it('returns the sum point bytes', async () => {
         const sum = new Uint8Array(32).fill(0x99);
@@ -214,8 +194,8 @@ describe('CryptoPrecompiles.curve25519Add', () => {
                 .map((b) => parseInt(b, 16))
         );
         expect(input).toHaveLength(64);
-        expect(input[0]).toBe(0x01); // first point
-        expect(input[32]).toBe(0x02); // second point
+        expect(input[0]).toBe(0x01);
+        expect(input[32]).toBe(0x02);
     });
 
     it('calls CURVE25519_ADD precompile address', async () => {
@@ -247,8 +227,6 @@ describe('CryptoPrecompiles.curve25519Add', () => {
     });
 });
 
-// ─── curve25519ScalarMul ──────────────────────────────────────────────────────
-
 describe('CryptoPrecompiles.curve25519ScalarMul', () => {
     it('returns the result point bytes', async () => {
         const result = new Uint8Array(32).fill(0x77);
@@ -271,8 +249,8 @@ describe('CryptoPrecompiles.curve25519ScalarMul', () => {
                 .map((b) => parseInt(b, 16))
         );
         expect(input).toHaveLength(64);
-        expect(input[0]).toBe(0xaa); // scalar start
-        expect(input[32]).toBe(0xbb); // point start
+        expect(input[0]).toBe(0xaa);
+        expect(input[32]).toBe(0xbb);
     });
 
     it('calls CURVE25519_SCALAR_MUL precompile address', async () => {

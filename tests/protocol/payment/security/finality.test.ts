@@ -1,3 +1,7 @@
+import { describe, expect, it, vi } from 'vitest';
+import { verifyPayment, verifyPaymentProof, type NoteTreeLookup } from '../../../../src/protocol';
+import { ADDRESS, KEY, proofVector, vector } from '../vectors';
+
 /**
  * Threat: a payment confirmed in a block that a reorganisation then reverts.
  *
@@ -6,16 +10,11 @@
  * FINALIZED block unless the caller opts out (`finality: 'best'`), and reports
  * a payment that has landed but is not final as `not-final` — never `ok`.
  */
-import { describe, expect, it, vi } from 'vitest';
-import { verifyPayment, verifyPaymentProof, type NoteTreeLookup } from '../../../../src/protocol';
-import { ADDRESS, KEY, proofVector, vector } from '../vectors';
-
 const slip = vector('anonymous').slip;
 const slipExpected = { value: BigInt(vector('anonymous').expected!.value), assetId: 0n };
 const proof = proofVector('anonymous').proof;
 const proofExpected = { value: 1500n, assetId: 0n };
 
-/** Both verifiers, same tree and options: every property holds for each. */
 const both = (tree: NoteTreeLookup, extra: object = {}) => [
     verifyPayment(slip, { key: KEY, tree, expected: slipExpected, ...extra }),
     verifyPaymentProof(proof, { address: ADDRESS, tree, expected: proofExpected, ...extra }),
@@ -78,7 +77,6 @@ describe('Threat: a miswired tree silently drops the finality requirement', () =
     it('a tree that cannot read the finalized chain throws TypeError before any query', async () => {
         const best = vi.fn(async () => ({ leafIndex: 1 }));
         for (const run of both({ getMerkleProofByCommitment: best })) {
-            // A message that says what to do, not "is not a function".
             await expect(run).rejects.toThrow(/cannot read the finalized chain/);
         }
         expect(best).not.toHaveBeenCalled();

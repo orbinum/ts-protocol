@@ -12,6 +12,10 @@ import {
     poolProfileRefusal,
 } from '../../../../../src/chain/pallet/staking/pools/metadata';
 
+/**
+ * Tests for pool metadata: a name and one link, all ASCII, isPoolName, isPoolUrl,
+ * poolProfileRefusal, reading metadata back, normalizePoolUrl and isPunycodeUrl.
+ */
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -23,7 +27,6 @@ describe('pool metadata: a name and one link, all ASCII', () => {
         expect(
             text(encodePoolMetadata({ name: 'Orbinum Pool', url: ' https://x.com/orbinum ' }))
         ).toBe('Orbinum Pool\nhttps://x.com/orbinum');
-        // A bare host is written as the URL standard spells it; the host in lowercase.
         expect(text(encodePoolMetadata({ name: 'P', url: 'https://Orbinum.Network' }))).toBe(
             'P\nhttps://orbinum.network/'
         );
@@ -120,7 +123,6 @@ describe('poolProfileRefusal', () => {
 describe('reading metadata back', () => {
     it('decodes exactly what the runtime takes, and nothing else', () => {
         expect(decodePoolProfile(bytes(''))).toEqual({ name: '', url: null });
-        // A BOM stays part of the name, as the runtime reads it: refused.
         expect(decodePoolProfile(new Uint8Array([0xef, 0xbb, 0xbf, 0x50]))).toBeNull();
         expect(decodePoolProfile(bytes('Orbinum 🌊'))).toBeNull();
         expect(decodePoolProfile(bytes('A\nhttp://x.com'))).toBeNull();

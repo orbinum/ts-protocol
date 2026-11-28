@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { assertSupportedRuntime, MIN_SPEC_VERSION } from '../../../src/chain/client/runtime-guard';
 
+/** Tests for assertSupportedRuntime. */
 const node = (runtime: unknown) => ({ request: vi.fn().mockResolvedValue(runtime) });
 
 describe('assertSupportedRuntime', () => {

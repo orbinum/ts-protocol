@@ -1,4 +1,3 @@
-/** Token standards: topics pinned to their published values, and transfer logs decoded. */
 import { describe, expect, it } from 'vitest';
 import {
     ERC_EVENT_TOPICS,
@@ -9,6 +8,7 @@ import {
     ercEventName,
 } from '../../../src/chain/evm';
 
+/** Token standards: topics pinned to their published values, and transfer logs decoded. */
 const pad = (hex: string) => hex.replace(/^0x/, '').padStart(64, '0');
 const A = '0x' + '11'.repeat(20);
 const B = '0x' + '22'.repeat(20);
@@ -81,7 +81,6 @@ describe('decodeTokenTransfers', () => {
                 tokenId: 5n,
             },
         ]);
-        // ids at word 2, values at word 5: [offset ids, offset values, len, id, id, len, v, v]
         const data =
             '0x' +
             [
@@ -113,7 +112,6 @@ describe('decodeTokenTransfers', () => {
                 data: '0x',
             })
         ).toEqual([]);
-        // An ERC-20 Transfer with no data word reads as a zero amount: the log is recorded.
         expect(
             decodeTokenTransfers({
                 address: TOKEN,

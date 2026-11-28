@@ -46,25 +46,16 @@ describe('requestCommitment', () => {
     });
 
     it('reproduces the commitment the pallet computed for a GET', () => {
-        // The GET field order is not the Rust struct's — timeoutTimestamp sits next to
-        // `from` and `context` goes last. Swapping keys and height (the mistake that is
-        // easy to make from the struct definition) changes this hash.
         expect(requestCommitment({ Get: GET })).toBe(GET_COMMITMENT);
     });
 
     it('hashes a real testnet GET back to the commitment the chain recorded', () => {
-        // Read from `ismp_queryRequests` on rpc-1 for the first cross-chain read this
-        // chain performed (block #786579 → answered #786580). The RPC's own output,
-        // unmodified: the display strings ARE what gets hashed, so nothing is decoded
-        // first.
         const stored: GetRequest = {
             source: 'SUBSTRATE-orbi',
             dest: 'KUSAMA-4009',
             nonce: 3n,
             from: '0x6f72622f6d736773',
             keys: [
-                // "RequestReceipts" ++ a commitment: a key inside Hyperbridge's ISMP child
-                // trie, which is the only part of it this chain holds a root for.
                 '0x5265717565737452656365697074730034e349c4a5cf537532f5f4263a0e291f6efbbcd1115e2b8fe01d41fa4cceb3',
             ],
             height: 10419134n,
@@ -84,18 +75,12 @@ describe('abi.encode shape', () => {
     });
 
     it('carries the state machines as their display strings, not SCALE variants', () => {
-        // `abi.rs:64-76` does `.to_string().into_bytes()`. This is why the RPC's
-        // human-readable output is hashable as-is, and why a caller must NOT convert
-        // "KUSAMA-4009" into `{ type: 'Kusama', value: 4009 }` first.
         const hex = Buffer.from(encodePostRequest(POST)).toString('hex');
         expect(hex).toContain(Buffer.from('SUBSTRATE-orbi').toString('hex'));
         expect(hex).toContain(Buffer.from('KUSAMA-4009').toString('hex'));
     });
 
     it('a changed field changes the commitment', () => {
-        // Cheap guard against an encoder that drops a field: dropping one silently would
-        // still produce a plausible hash, and the vectors above would be the only thing
-        // catching it. This makes the sensitivity explicit per field.
         const base = requestCommitment({ Get: GET });
         expect(requestCommitment({ Get: { ...GET, nonce: 8n } })).not.toBe(base);
         expect(requestCommitment({ Get: { ...GET, height: 4243n } })).not.toBe(base);

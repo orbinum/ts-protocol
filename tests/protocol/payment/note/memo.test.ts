@@ -1,10 +1,10 @@
-/** Opening a memo: bound to its commitment, its key and its size. */
 import { describe, expect, it } from 'vitest';
 import { decodePaymentSlip, fromHex, openPaymentSlip } from '../../../../src';
 import { memoViewTagMatches } from '../../../../src/protocol';
 import { memoSharedSecret, openMemo } from '../../../../src/protocol/payment/note';
 import { KEY, vector } from '../vectors';
 
+/** Opening a memo: bound to its commitment, its key and its size. */
 const fields = openPaymentSlip(KEY.viewingSecretKey, decodePaymentSlip(vector('anonymous').slip)!)!;
 const memo = fromHex(fields.encryptedMemo);
 const commitment = fromHex(fields.commitmentHex);
@@ -42,7 +42,7 @@ describe('memo', () => {
     it('an ephemeral key outside the prime subgroup gives no secret', () => {
         const forged = memo.slice();
         forged.fill(0, 148);
-        forged[148] = 1; // packed point (0, 1)… is the identity; any small-order key is refused
+        forged[148] = 1;
         expect(memoSharedSecret(forged, KEY.viewingSecretKey)).toBeNull();
     });
 });

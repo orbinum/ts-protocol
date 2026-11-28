@@ -4,6 +4,7 @@ import {
     isOrWrapsUnsignedOnlyCall,
 } from '../../../../src/chain/pallet/shielded-pool/calls/index';
 
+/** Tests for isOrWrapsUnsignedOnlyCall and assertNotSignedSpend. */
 const call = (pallet: string, name: string, value: unknown = {}) => ({
     type: pallet,
     value: { type: name, value },

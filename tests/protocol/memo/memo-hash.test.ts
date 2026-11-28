@@ -1,3 +1,8 @@
+import { describe, it, expect } from 'vitest';
+import { memoHash } from '../../../src/protocol';
+import { bigintTo32Le } from '../../../src/foundation';
+import { BN254_R } from '../../../src/foundation';
+
 /**
  * memoHash — must reproduce the chain's memo digest byte for byte, or every v2
  * proof binds a hash the chain rejects.
@@ -5,11 +10,6 @@
  * The vectors are shared with `node/frame/shielded-pool/src/operations/statement.rs`
  * (`memo_hash_matches_the_cross_repo_vectors`) and `@orbinum/wallet-sdk`.
  */
-import { describe, it, expect } from 'vitest';
-import { memoHash } from '../../../src/protocol';
-import { bigintTo32Le } from '../../../src/foundation';
-import { BN254_R } from '../../../src/foundation';
-
 const hex = (v: bigint) => Buffer.from(bigintTo32Le(v)).toString('hex');
 const memo = (byte: number) => new Uint8Array(180).fill(byte);
 

@@ -1,12 +1,12 @@
-/**
- * RLP against the examples of the Ethereum wiki's RLP page: the encoding is a wire
- * format, so a byte off is a transaction no node accepts.
- */
 import { describe, expect, it } from 'vitest';
 import { toHex } from '../../../../src/foundation';
 import { quantityBytes } from '../../../../src/chain/evm';
 import { rlpEncode, type RlpInput } from '../../../../src/chain/evm';
 
+/**
+ * RLP against the examples of the Ethereum wiki's RLP page: the encoding is a wire
+ * format, so a byte off is a transaction no node accepts.
+ */
 const text = (s: string) => new TextEncoder().encode(s);
 const rlp = (input: RlpInput) => toHex(rlpEncode(input));
 
@@ -28,7 +28,6 @@ describe('rlpEncode', () => {
     it('encodes lists, nested', () => {
         expect(rlp([text('cat'), text('dog')])).toBe('0xc88363617483646f67');
         expect(rlp([])).toBe('0xc0');
-        // The set-theoretical representation of three.
         expect(rlp([[], [[]], [[], [[]]]])).toBe('0xc7c0c1c0c3c0c1c0');
     });
 

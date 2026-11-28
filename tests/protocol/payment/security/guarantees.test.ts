@@ -12,12 +12,8 @@ import {
     toHex,
     fromHex,
 } from '../../../../src';
-import {
-    readPaymentSlip,
-    verifyPayment,
-    type NoteTreeLookup,
-} from '../../../../src/protocol/payment';
-import { ownerPkPoint } from '../../../../src/protocol/payment/owner';
+import { readPaymentSlip, verifyPayment, type NoteTreeLookup } from '../../../../src/protocol';
+import { ownerPkPoint } from '../../../../src/protocol';
 import { KEY, RECIPIENT_IVK, vector } from '../vectors';
 
 const fieldsOf = (name: string) =>

@@ -10,8 +10,8 @@
 import { BN254_R } from '../../foundation';
 import { leHexToBigint } from '../../foundation';
 import { isHexOfLength } from '../../foundation';
-import { LEAVES_PER_TREE } from '../../protocol/spend/treeIndex';
-import { LEAVES_PER_BLOCK, SUBTREE_LEVEL } from '../../protocol/merkle/localPath';
+import { LEAVES_PER_TREE } from '../../protocol';
+import { LEAVES_PER_BLOCK, SUBTREE_LEVEL } from '../../protocol';
 import type { RawRpcV2SubtreeRoots } from './types/raw';
 import type { RpcV2SubtreeRoots } from './types/index';
 

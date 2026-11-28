@@ -1,5 +1,5 @@
 import { toHex } from '../../../foundation';
-import { PRIVATE_CALL_EXECUTOR, type PrivateCallStep } from '../../../protocol/bound/index';
+import { PRIVATE_CALL_EXECUTOR, type PrivateCallStep } from '../../../protocol';
 import type { EvmClient } from '../EvmClient';
 
 const quantity = (n: bigint) => '0x' + n.toString(16);

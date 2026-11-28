@@ -7,11 +7,7 @@
  * a payment that has landed but is not final as `not-final` — never `ok`.
  */
 import { describe, expect, it, vi } from 'vitest';
-import {
-    verifyPayment,
-    verifyPaymentProof,
-    type NoteTreeLookup,
-} from '../../../../src/protocol/payment';
+import { verifyPayment, verifyPaymentProof, type NoteTreeLookup } from '../../../../src/protocol';
 import { ADDRESS, KEY, proofVector, vector } from '../vectors';
 
 const slip = vector('anonymous').slip;

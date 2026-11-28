@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { PRIVATE_CALL_EXECUTOR } from '../../../src/protocol/bound/index';
+import { PRIVATE_CALL_EXECUTOR } from '../../../src/protocol';
 import {
     estimatePrivateCallGas,
     simulatePrivateCall,

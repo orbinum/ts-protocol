@@ -1,4 +1,4 @@
-import type { PrivateCallStep } from '../../../protocol/bound/index';
+import type { PrivateCallStep } from '../../../protocol';
 import type { EvmClient } from '../EvmClient';
 import { callFromExecutor, errorMessage } from './call';
 

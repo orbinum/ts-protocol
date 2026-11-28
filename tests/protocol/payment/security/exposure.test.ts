@@ -27,7 +27,7 @@ import {
     readPaymentSlip,
     verifyPayment,
     verifyPaymentProof,
-} from '../../../../src/protocol/payment';
+} from '../../../../src/protocol';
 import { handle } from '../../../../wasm/handle';
 import { ADDRESS, KEY, RECIPIENT_IVK, VECTORS, proofVector, vector } from '../vectors';
 

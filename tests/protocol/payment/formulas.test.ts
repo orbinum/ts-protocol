@@ -8,8 +8,8 @@ import {
     ownerPkPoint,
     stealthOwnerPk,
     stealthScalar,
-} from '../../../src/protocol/payment';
-import { ENCRYPTED_MEMO_SIZE } from '../../../src/protocol/memo/memoFormat';
+} from '../../../src/protocol';
+import { ENCRYPTED_MEMO_SIZE } from '../../../src/protocol';
 
 const SECRET = new Uint8Array(32).fill(7);
 

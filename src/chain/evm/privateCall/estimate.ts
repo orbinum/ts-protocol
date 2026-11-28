@@ -2,7 +2,7 @@ import {
     PRIVATE_CALL_MAX_GAS,
     privateCallIntrinsicGas,
     type PrivateCallStep,
-} from '../../../protocol/bound/index';
+} from '../../../protocol';
 import type { EvmClient } from '../EvmClient';
 import { callFromExecutor, errorMessage } from './call';
 

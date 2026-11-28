@@ -2,9 +2,9 @@
  * Retrying a request while the node answers busy; what "busy" means is
  * `protocol/rpcErrors`.
  */
-import { isServerBusyError } from '../../protocol/rpcErrors';
+import { isServerBusyError } from '../../protocol/node-errors';
 
-export { isServerBusyError, SERVER_BUSY_CODE, SERVER_BUSY_TEXT } from '../../protocol/rpcErrors';
+export { isServerBusyError, SERVER_BUSY_CODE, SERVER_BUSY_TEXT } from '../../protocol/node-errors';
 
 /** Retry policy for {@link withBusyRetry}. */
 export interface BusyRetryOptions {

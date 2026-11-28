@@ -4,7 +4,7 @@ import {
     decodePaymentProof,
     encodePaymentProof,
     PAYMENT_PROOF_SCHEME,
-} from '../../../../src/protocol/payment';
+} from '../../../../src/protocol';
 import { proofVector } from '../vectors';
 
 const text = proofVector('anonymous').proof;

@@ -10,4 +10,5 @@ export {
     isInPrimeSubgroup,
     secretMulPoint,
 } from './foundation/crypto/curve';
-export { MemoFormat, bytesToBjjScalar } from './protocol/memo/memoFormat';
+export { MemoFormat } from './protocol/memo/envelope';
+export { bytesToBjjScalar } from './protocol/memo/scalar';

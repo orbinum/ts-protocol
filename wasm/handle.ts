@@ -20,8 +20,8 @@
  * `commitmentHex` with the order under a unique constraint — one payment, one
  * order.
  */
-import { commitmentLeafIndexKey } from '../src/protocol/payment/finalizedLeaf';
-import { checkPaymentProof } from '../src/protocol/payment/verifyProof';
+import { commitmentLeafIndexKey } from '../src/protocol/payment/verification/finalized-leaf';
+import { checkPaymentProof } from '../src/protocol';
 
 const DIGITS = /^(0|[1-9]\d{0,77})$/;
 

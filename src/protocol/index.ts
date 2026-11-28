@@ -1,26 +1,118 @@
 /**
- * The public parts of the shielded-pool protocol.
- *
- * ```
- * memo/        the memo wire format and the payment slip a dapp hands a wallet
- * disclosure/  the orbdisc: share/verify pair (prove a note's value, not spend)
- * spend/       forest geometry (tree math) — coin selection is private (wallet)
- * merkle/      Merkle paths a wallet builds itself, from block leaves and subtree roots
- * bound/       the action a bound spend commits to, and its proof's memo_hash
- * types.ts     the shared vocabulary for public chain data
- * ```
- *
- * Note construction, ephemerals, key derivation and proving are NOT here: the
- * witness they assemble carries the spending key, which does not belong in a
- * package anyone can install. The types they need — build params, an opened
- * memo — are absent for the same reason.
- *
- * Pure and offline: no chain access, no storage, no environment.
+ * The public parts of the shielded-pool protocol, pure and offline: the memo wire
+ * format and payment slip, note disclosure, forest geometry, locally built Merkle
+ * paths, bound spends and payment verification. Note construction, ephemerals, key
+ * derivation and proving carry the spending key and live in the wallet.
  */
-export * from './memo/index';
-export * from './disclosure/index';
-export * from './spend/index';
-export * from './merkle/index';
-export * from './payment/index';
-export * from './bound/index';
-export type { MerkleTreeInfo, ScanCommitment, NoteFacts } from './types';
+export {
+    BOUND_SPEND_DOMAIN,
+    assertBoundAction,
+    assertPrivateCallRequest,
+    assertPrivateCallTerms,
+    boundActionArg,
+    boundSpendDigest,
+    decodeBoundAction,
+    encodeBoundAction,
+    PRIVATE_CALL_EXECUTOR,
+    PRIVATE_CALL_EXECUTOR_ACCOUNT_ID,
+    PRIVATE_CALL_MAX_GAS,
+    PRIVATE_CALL_MAX_INPUT,
+    PRIVATE_CALL_MAX_STEPS,
+    privateCallGasLimit,
+    privateCallIntrinsicGas,
+    privateCallMinFee,
+} from './bound';
+export type {
+    BoundAction,
+    FieldKey,
+    PrivateCallRequest,
+    PrivateCallStep,
+    PrivateCallTerms,
+    PrivateStakingAction,
+} from './bound';
+export { createNoteDisclosureKey, decodeNoteDisclosureKey } from './disclosure';
+export type { NoteDisclosure, NoteDisclosureInput } from './disclosure';
+export { isValidLeafIndex, LEAVES_PER_TREE, treeIdOf } from './forest';
+export {
+    decodePaymentSlip,
+    ENCRYPTED_MEMO_SIZE,
+    encodePaymentSlip,
+    MEMO_FORMAT_HANDSHAKE,
+    MEMO_FORMAT_OFFSET,
+    MEMO_FORMAT_TAGGED,
+    MEMO_TAG_OFFSET,
+    MEMO_TAG_SIZE,
+    memoFormatOf,
+    memoHash,
+    openPaymentSlip,
+    PAYMENT_SLIP_SCHEME,
+    QR_SINGLE_CODE_MAX_CHARS,
+    sealPaymentSlip,
+} from './memo';
+export type { MemoFormatByte, PaymentSlipFields } from './memo';
+export {
+    blockPath,
+    BLOCKS_PER_TREE,
+    buildLocalPath,
+    hashPair,
+    LEAVES_PER_BLOCK,
+    LocalPathMismatchError,
+    MERKLE_DEPTH,
+    SUBTREE_LEVEL,
+    SubtreeRootTree,
+    verifyPath,
+    zeroHash,
+} from './merkle';
+export {
+    checkPaymentProof,
+    claimedViewingKey,
+    COMMITMENT_TO_LEAF_INDEX_PREFIX,
+    commitmentLeafIndexKey,
+    decodePaymentAddress,
+    decodePaymentProof,
+    decodePrivacyAddress,
+    decodeSenderClaim,
+    decodeViewingKey,
+    deriveSenderAddressBlinding,
+    encodePaymentProof,
+    encodePrivacyAddress,
+    encodeSenderAddress,
+    encodeSenderPseudonym,
+    encodeViewingKey,
+    isOwnedBy,
+    isValidSenderPseudonym,
+    memoEncryptionKey,
+    memoEphPk,
+    memoViewTag,
+    memoViewTagMatches,
+    noteCommitment,
+    ownerPkPoint,
+    PAYMENT_PROOF_SCHEME,
+    PRIVACY_ADDRESS_SCHEME,
+    readPaymentSlip,
+    SENDER_PSEUDONYM_MAX,
+    senderAddressClaim,
+    stealthOwnerPk,
+    stealthScalar,
+    verifyPayment,
+    verifyPaymentProof,
+    VIEWING_KEY_SCHEME,
+} from './payment';
+export type {
+    ExpectedPayment,
+    Finality,
+    NoteTreeLookup,
+    PaymentAddress,
+    PaymentProof,
+    PaymentProofCheck,
+    PaymentProofVerification,
+    PaymentSender,
+    PaymentVerification,
+    PaymentViewingKey,
+    ProvenPayment,
+    ReceivedPayment,
+    SenderAuth,
+    SenderClaim,
+    VerifiedPayment,
+} from './payment';
+export type { MerkleTreeInfo, NoteFacts, ScanCommitment } from './types';

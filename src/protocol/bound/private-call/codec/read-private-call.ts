@@ -1,0 +1,25 @@
+import { toHex } from '../../../../foundation';
+import { readAmount, readBytes, readStruct } from '../../fields';
+import type { PrivateCallRequest, PrivateCallStep } from '../types';
+
+/** The request from its decoded form, or null; not checked. */
+export function readPrivateCall(raw: unknown): PrivateCallRequest | null {
+    const body = readStruct(raw);
+    const rawSteps = body['steps'];
+    if (!Array.isArray(rawSteps)) return null;
+    const steps: PrivateCallStep[] = [];
+    for (const rawStep of rawSteps) {
+        const s = readStruct(rawStep);
+        const target = readBytes(s['target'], 20);
+        const input = readBytes(s['input']);
+        const value = readAmount(s['value']);
+        if (!target || !input || value === null) return null;
+        steps.push({ target: toHex(target), input, value });
+    }
+    const gasLimit = readAmount(body['gas_limit']);
+    const minReturn = readAmount(body['min_return']);
+    const ownerPk = readBytes(body['owner_pk'], 32);
+    const blinding = readBytes(body['blinding'], 32);
+    if (gasLimit === null || minReturn === null || !ownerPk || !blinding) return null;
+    return { deadline: Number(body['deadline']), gasLimit, steps, minReturn, ownerPk, blinding };
+}

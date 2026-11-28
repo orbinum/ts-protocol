@@ -1,14 +1,16 @@
-/** Merkle paths a wallet builds itself; see `localPath.ts`. */
+/**
+ * Merkle paths a wallet builds itself from data that cannot reveal which note it is
+ * about to spend: levels 0..5 from the 64 leaves of the note's block, kept while
+ * scanning, and levels 6..19 from the tree's level-6 subtree roots every wallet
+ * downloads alike. Hashes and empty subtrees are the pallet's: circom Poseidon(2),
+ * `zero[0] = 0`, `zero[l] = H(zero[l-1], zero[l-1])`.
+ */
+export { BLOCKS_PER_TREE, LEAVES_PER_BLOCK, MERKLE_DEPTH, SUBTREE_LEVEL } from './geometry';
+export { hashPair, zeroHash } from './hash';
 export {
-    MERKLE_DEPTH,
-    SUBTREE_LEVEL,
-    LEAVES_PER_BLOCK,
-    BLOCKS_PER_TREE,
-    zeroHash,
-    hashPair,
     blockPath,
-    SubtreeRootTree,
-    LocalPathMismatchError,
     buildLocalPath,
+    LocalPathMismatchError,
+    SubtreeRootTree,
     verifyPath,
-} from './localPath';
+} from './path';

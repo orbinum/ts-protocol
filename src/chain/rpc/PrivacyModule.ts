@@ -14,7 +14,10 @@ import type {
 import { mapAssetBalance } from './helpers';
 import { withBusyRetry } from './busy';
 import { parseSubtreeRoots } from './subtreeRoots';
-import { commitmentLeafIndexKey, decodeLeafIndex } from '../../protocol/payment/finalizedLeaf';
+import {
+    commitmentLeafIndexKey,
+    decodeLeafIndex,
+} from '../../protocol/payment/verification/finalized-leaf';
 import { isHexOfLength } from '../../foundation';
 
 /**

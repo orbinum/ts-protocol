@@ -7,8 +7,8 @@
  * `shieldBatchCallArgs` are public for that. The spend arguments stay internal
  * — the module submits spends unsigned, and a host has no other way to.
  */
-import { MemoFormat } from '../../../../protocol/memo/memoFormat';
-import { boundActionArg } from '../../../../protocol/bound/index';
+import { MemoFormat } from '../../../../protocol/memo/envelope';
+import { boundActionArg } from '../../../../protocol';
 import { accountIdHexToSs58 } from '../../../../foundation';
 import { toHex } from '../../../../foundation';
 import type {

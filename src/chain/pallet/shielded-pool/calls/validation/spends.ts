@@ -1,5 +1,5 @@
-import { assertBoundAction } from '../../../../../protocol/bound/index';
-import { MemoFormat } from '../../../../../protocol/memo/memoFormat';
+import { assertBoundAction } from '../../../../../protocol';
+import { MemoFormat } from '../../../../../protocol/memo/envelope';
 import { NATIVE_ASSET_ID, TRANSFER_INPUTS, TRANSFER_OUTPUTS } from '../../constants';
 import type { BoundSpendParams, PrivateTransferParams, UnshieldParams } from '../../types/params';
 import {

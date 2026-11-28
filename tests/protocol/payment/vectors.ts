@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fromHex } from '../../../src';
-import type { PaymentViewingKey } from '../../../src/protocol/payment';
+import type { PaymentViewingKey } from '../../../src/protocol';
 
 export interface PaymentVector {
     name: string;

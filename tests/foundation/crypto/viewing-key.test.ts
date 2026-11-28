@@ -9,7 +9,7 @@ import { unpackSubgroupViewingKey, unpackUsableViewingKey } from '../../../src/f
 import { isInPrimeSubgroup } from '../../../src/foundation/crypto/curve';
 import { BN254_R } from '../../../src/foundation';
 import { bigintTo32Le } from '../../../src/foundation';
-import { sealPaymentSlip } from '../../../src/protocol/memo/PaymentSlip';
+import { sealPaymentSlip } from '../../../src/protocol';
 
 const K = 123456789012345678901234567890n;
 const P = mulPointEscalar(Base8, K);

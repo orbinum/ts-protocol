@@ -1,7 +1,4 @@
-import {
-    PRIVATE_CALL_MAX_INPUT,
-    PRIVATE_CALL_MAX_STEPS,
-} from '../../protocol/bound/privateCall/limits';
+import { PRIVATE_CALL_MAX_INPUT, PRIVATE_CALL_MAX_STEPS } from '../../protocol';
 import type {
     OrbinumPrivateCallParams,
     OrbinumPrivateCallStep,

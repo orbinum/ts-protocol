@@ -9,7 +9,7 @@
  * The events come from a node and are trusted no further than a leaf index: a wrong
  * one fails a check against the node's root before any path is built from it.
  */
-import { isValidLeafIndex } from '../../../protocol/spend/index';
+import { isValidLeafIndex } from '../../../protocol';
 import { mapZkEventData } from '../../substrate/extrinsic/index';
 import type { EventRecord } from '../../substrate/types/index';
 import { hash32, integerOf, plain } from '../events/index';

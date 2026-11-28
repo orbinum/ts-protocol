@@ -1,4 +1,4 @@
-import type { BoundAction } from '../../../../protocol/bound/index';
+import type { BoundAction } from '../../../../protocol';
 /**
  * The argument shapes the `shieldedPool` pallet's extrinsics accept.
  *

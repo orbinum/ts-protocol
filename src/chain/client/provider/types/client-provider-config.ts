@@ -1,6 +1,7 @@
 import type { MetadataCache } from '../../../substrate/metadata-cache';
 
 /**
+ * `evmRpc`, `evmRpcPeer` and `evmOverWs` are as in `OrbinumClientConfig`.
  * Connection tuning; every field but `substrateWs` has a default, to override for a
  * network whose latency or stability differs from a normal browser-to-node link.
  * `connectTimeoutMs` bounds the handshake (8000); `metadataCache` keeps the runtime
@@ -19,6 +20,7 @@ export interface ClientProviderConfig {
     substrateWs: string;
     evmRpc?: string;
     evmRpcPeer?: string;
+    evmOverWs?: boolean;
     connectTimeoutMs?: number;
     metadataCache?: MetadataCache;
     heartbeatIntervalMs?: number;

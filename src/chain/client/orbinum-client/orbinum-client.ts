@@ -9,6 +9,7 @@ import { ZkVerifierModule } from '../../pallet/zk-verifier';
 import { ChainModule, PrivacyModule } from '../../rpc';
 import type { SubstrateClient } from '../../substrate/client';
 import type { OrbinumClientConfig } from '../types';
+import { openEvm } from './open-evm';
 import { openSubstrate } from './open-substrate';
 
 /**
@@ -73,8 +74,7 @@ export class OrbinumClient {
 
     static async connect(config: OrbinumClientConfig): Promise<OrbinumClient> {
         const substrate = await openSubstrate(config);
-        const evm = config.evmRpc ? new EvmClient(config.evmRpc, config.evmRpcPeer) : null;
-        return new OrbinumClient(substrate, evm);
+        return new OrbinumClient(substrate, openEvm(config, substrate));
     }
 
     destroy(): void {

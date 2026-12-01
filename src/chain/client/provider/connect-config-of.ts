@@ -13,6 +13,7 @@ export function connectConfigOf(
     };
     if (config.evmRpc) connectConfig.evmRpc = config.evmRpc;
     if (config.evmRpcPeer) connectConfig.evmRpcPeer = config.evmRpcPeer;
+    if (config.evmOverWs) connectConfig.evmOverWs = true;
     if (config.metadataCache) connectConfig.metadataCache = config.metadataCache;
     connectConfig.onSocketReopen = onSocketReopen;
     return connectConfig;

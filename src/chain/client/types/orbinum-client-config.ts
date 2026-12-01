@@ -4,6 +4,7 @@ import type { MetadataCache } from '../../substrate/metadata-cache';
 type OrbinumClientCommon = {
     evmRpc?: string;
     evmRpcPeer?: string;
+    evmOverWs?: boolean;
 };
 
 /**
@@ -17,7 +18,11 @@ type OrbinumClientCommon = {
  * chain state; an adopted client is never destroyed by this one. `evmRpc` is the EVM
  * JSON-RPC endpoint (omit to disable EVM support); `evmRpcPeer` a second, independent
  * one, never used for submission, only to tell a pending transaction from one stranded
- * on `evmRpc`, which reports as pending forever but can never mine.
+ * on `evmRpc`, which reports as pending forever but can never mine. `evmOverWs` sends
+ * single EVM calls over the Substrate WebSocket, which serves `eth_*` too: no HTTP
+ * request per call, and the same node as the Substrate reads. Batches stay on `evmRpc`,
+ * one request for all of them, where a socket would count each call against its rate
+ * limit.
  */
 export type OrbinumClientConfig = OrbinumClientCommon &
     (

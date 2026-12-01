@@ -11,23 +11,26 @@ import {
 } from './reads';
 import type { EvmGasEstimateParams } from './evm-gas-estimate-params';
 import { waitForReceipt } from './receipt';
-import { evmBatchRequest, evmRequest, evmRequestNullable } from './request';
+import { evmBatchRequest, evmHttpSend, evmRequest, evmRequestNullable } from './request';
+import type { EvmSend } from './request';
 
 /**
- * Stateless HTTP JSON-RPC client for the Orbinum EVM endpoint, per the standard
- * Ethereum JSON-RPC: a facade over the functions it calls. `rpcUrl` is the endpoint
- * (e.g. `http://localhost:9933`); `peerRpcUrl`, optional, a second one used only to
- * tell a genuinely pending transaction from one stranded on `rpcUrl` alone
- * (`waitForReceipt`).
+ * Stateless JSON-RPC client for the Orbinum EVM endpoint, per the standard Ethereum
+ * JSON-RPC: a facade over the functions it calls. `rpcUrl` is the HTTP endpoint (e.g.
+ * `http://localhost:9933`); `peerRpcUrl`, optional, a second one used only to tell a
+ * genuinely pending transaction from one stranded on `rpcUrl` alone (`waitForReceipt`).
+ * `send`, optional, carries single calls instead of HTTP; batches always go to `rpcUrl`,
+ * where one request carries them all.
  */
 export class EvmClient {
     constructor(
         private readonly rpcUrl: string,
-        private readonly peerRpcUrl?: string
+        private readonly peerRpcUrl?: string,
+        private readonly send: EvmSend = evmHttpSend(rpcUrl)
     ) {}
 
     request<T>(method: string, params: unknown[] = []): Promise<T> {
-        return evmRequest<T>(this.rpcUrl, method, params);
+        return evmRequest<T>(this.send, method, params);
     }
 
     batchRequest<T extends unknown[]>(calls: JsonRpcCall[]): Promise<T> {
@@ -67,11 +70,11 @@ export class EvmClient {
     }
 
     getTransactionReceipt(txHash: string): Promise<Record<string, unknown> | null> {
-        return evmRequestNullable(this.rpcUrl, 'eth_getTransactionReceipt', [txHash]);
+        return evmRequestNullable(this.send, 'eth_getTransactionReceipt', [txHash]);
     }
 
     getTransactionByHash(txHash: string): Promise<Record<string, unknown> | null> {
-        return evmRequestNullable(this.rpcUrl, 'eth_getTransactionByHash', [txHash]);
+        return evmRequestNullable(this.send, 'eth_getTransactionByHash', [txHash]);
     }
 
     waitForReceipt(

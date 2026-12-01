@@ -1,4 +1,4 @@
-import { evmRequestNullable } from '../request';
+import { evmHttpSend, evmRequestNullable } from '../request';
 
 /**
  * Whether the peer at `peerRpcUrl` does not know a transaction the submitting node
@@ -12,7 +12,9 @@ export async function isStrandedOnNode(
     if (!peerRpcUrl) return false;
     try {
         return (
-            (await evmRequestNullable(peerRpcUrl, 'eth_getTransactionByHash', [txHash])) === null
+            (await evmRequestNullable(evmHttpSend(peerRpcUrl), 'eth_getTransactionByHash', [
+                txHash,
+            ])) === null
         );
     } catch {
         return false;

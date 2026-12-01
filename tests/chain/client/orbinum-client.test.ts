@@ -135,7 +135,28 @@ describe('OrbinumClient.connect', () => {
         });
 
         expect(client.evm).not.toBeNull();
-        expect(vi.mocked(EvmClient)).toHaveBeenCalledWith('http://localhost:9933', undefined);
+        expect(vi.mocked(EvmClient)).toHaveBeenCalledWith(
+            'http://localhost:9933',
+            undefined,
+            undefined
+        );
+    });
+
+    it('with evmOverWs, gives the EvmClient a send over the Substrate socket', async () => {
+        const substrate = makeSubstrate();
+        vi.mocked(SubstrateClient.connect).mockResolvedValue(substrate);
+        vi.mocked(EvmClient).mockImplementation(makeEvm as never);
+
+        await OrbinumClient.connect({
+            substrateWs: 'ws://localhost:9944',
+            evmRpc: 'http://localhost:9933',
+            evmOverWs: true,
+        });
+
+        const send = vi.mocked(EvmClient).mock.calls[0]![2]!;
+        vi.mocked(substrate.request).mockResolvedValueOnce('0x10');
+        await expect(send('eth_blockNumber', [])).resolves.toBe('0x10');
+        expect(vi.mocked(substrate.request)).toHaveBeenLastCalledWith('eth_blockNumber', []);
     });
 
     it('passes evmRpcPeer through to the EvmClient', async () => {
@@ -151,7 +172,8 @@ describe('OrbinumClient.connect', () => {
 
         expect(vi.mocked(EvmClient)).toHaveBeenCalledWith(
             'http://localhost:9933',
-            'http://localhost:9934'
+            'http://localhost:9934',
+            undefined
         );
     });
 

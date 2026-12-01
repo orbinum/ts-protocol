@@ -6,7 +6,7 @@
  * nullable rather than throwing.
  */
 export { EvmClient } from './client';
-export type { EvmGasEstimateParams } from './client';
+export type { EvmGasEstimateParams, EvmSend } from './client';
 export {
     decodeAbiAddressWord,
     decodeAbiString,

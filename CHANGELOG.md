@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-11-30
+
+### Added
+
+- `evmOverWs` in `OrbinumClientConfig` and `ClientProviderConfig`: single EVM calls go
+  over the Substrate WebSocket, which serves `eth_*` too, so each costs no HTTP request
+  and reads the same node as the Substrate side. Batches stay on `evmRpc`: one request
+  for all of them there, where a socket would count each call against its rate limit.
+- `EvmClient` takes an optional third argument, `send` (type `EvmSend`), carrying its
+  single calls instead of HTTP.
+
 ## [0.22.0] - 2026-11-28
 
 ### Security

@@ -110,6 +110,36 @@ describe('EvmClient.sendRawTransaction', () => {
     });
 });
 
+describe('EvmClient with a custom send', () => {
+    it('routes single calls through send and keeps batches on HTTP', async () => {
+        const fetch = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => [{ jsonrpc: '2.0', id: 1, result: '0x15' }],
+        });
+        vi.stubGlobal('fetch', fetch);
+        const send = vi.fn(async (method: string) =>
+            method === 'eth_getTransactionReceipt' ? null : '0x64'
+        );
+        const client = new EvmClient('http://localhost', undefined, send);
+
+        expect(await client.getBlockNumber()).toBe(100);
+        expect(await client.getTransactionReceipt('0xab')).toBeNull();
+        await expect(client.request('eth_getTransactionReceipt', ['0xab'])).rejects.toThrow(
+            'null result'
+        );
+        expect(send.mock.calls).toEqual([
+            ['eth_blockNumber', []],
+            ['eth_getTransactionReceipt', ['0xab']],
+            ['eth_getTransactionReceipt', ['0xab']],
+        ]);
+        expect(fetch).not.toHaveBeenCalled();
+
+        const [chainId] = await client.batchRequest<[string]>([{ method: 'eth_chainId' }]);
+        expect(chainId).toBe('0x15');
+        expect(fetch).toHaveBeenCalledOnce();
+    });
+});
+
 describe('EvmClient.batchRequest', () => {
     it('sends all calls in a single request and returns ordered results', async () => {
         vi.stubGlobal(

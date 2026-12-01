@@ -420,6 +420,7 @@ export type {
     EvmBlock,
     EvmLog,
     EvmLogLike,
+    EvmSend,
     EvmSigner,
     EvmTransaction,
     EvmTxRequest,

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-07
+
+### Fixed
+
+- `EVENT_FIELDS` lists every spec 26 event: `EVM.ContractCreated { address, creator }`, which
+  the runtime emits for every deployment that stays (nested `CREATE`/`CREATE2` and private
+  call steps included), and `PrivateCall.RetiredRecovered { gas_used }`, the root-only
+  recovery of what spec-25 calls left with the retired executor. 0.24.0 was read from a
+  spec 26 build without them.
+
 ## [0.24.0] - 2026-12-04
 
 For runtime spec 26 (transaction version 9). A private call no longer runs from one

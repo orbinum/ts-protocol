@@ -68,6 +68,7 @@ export const EVENT_FIELDS = {
         CreatedFailed: ['address'],
         Executed: ['address'],
         ExecutedFailed: ['address'],
+        ContractCreated: ['address', 'creator'],
     },
     BaseFee: {
         NewBaseFeePerGas: ['fee'],
@@ -326,5 +327,6 @@ export const EVENT_FIELDS = {
     },
     PrivateCall: {
         Executed: ['account', 'success', 'gas_used', 'value', 'commitment'],
+        RetiredRecovered: ['gas_used'],
     },
 } as const;

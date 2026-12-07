@@ -21,7 +21,7 @@ vi.mock('../../../src/chain/evm', async (importOriginal) => ({
 
 function makeSubstrate(): SubstrateClient {
     return {
-        request: vi.fn().mockResolvedValue({ specVersion: 25 }),
+        request: vi.fn().mockResolvedValue({ specVersion: 26 }),
         unsafe: { tx: {} },
         destroy: vi.fn(),
         getChainInfo: vi.fn(),
@@ -57,13 +57,13 @@ beforeEach(() => {
 });
 
 describe('OrbinumClient.connect', () => {
-    it('refuses a runtime older than spec 25 and closes the connection', async () => {
+    it('refuses a runtime older than spec 26 and closes the connection', async () => {
         const substrate = makeSubstrate();
-        vi.mocked(substrate.request).mockResolvedValue({ specVersion: 24 });
+        vi.mocked(substrate.request).mockResolvedValue({ specVersion: 25 });
         vi.mocked(SubstrateClient.connect).mockResolvedValue(substrate);
 
         await expect(OrbinumClient.connect({ substrateWs: 'ws://localhost:9944' })).rejects.toThrow(
-            /spec 24.*spec 25 or later/
+            /spec 25.*spec 26 or later/
         );
         expect(substrate.destroy).toHaveBeenCalledTimes(1);
     });

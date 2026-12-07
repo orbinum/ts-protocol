@@ -1,16 +1,32 @@
 /**
- * Private calls (`evm::private_call`, runtime spec 25): a bound spend that pays the
- * executor, a keyless address every private call shares, which makes each step's call
- * and hands back what it holds as one note.
+ * Private calls (`evm::private_call`, runtime spec 26): a bound spend that pays a call
+ * account, an EOA the wallet derives for the call, whose key signs it for that spend.
+ * Each step's call is made from the account, then the ORB it holds comes back as one
+ * note; anything else it is left holding stays with it, for the key's owner.
  */
-export { assertPrivateCallRequest, assertPrivateCallTerms } from './check';
-export { privateCallCodec, privateCallFields, readPrivateCall } from './codec';
-export { privateCallGasLimit, privateCallIntrinsicGas, privateCallMinFee } from './gas';
 export {
-    PRIVATE_CALL_EXECUTOR,
-    PRIVATE_CALL_EXECUTOR_ACCOUNT_ID,
-    PRIVATE_CALL_MAX_GAS,
-    PRIVATE_CALL_MAX_INPUT,
-    PRIVATE_CALL_MAX_STEPS,
-} from './limits';
-export type { PrivateCallRequest, PrivateCallStep, PrivateCallTerms } from './types';
+    callAccountAddress,
+    PRIVATE_CALL_AUTH_VALIDATOR,
+    privateCallAuthDigest,
+    signPrivateCall,
+} from './auth';
+export {
+    assertPrivateCallAuthorized,
+    assertPrivateCallRequest,
+    assertPrivateCallTerms,
+} from './check';
+export {
+    privateCallCodec,
+    privateCallFields,
+    privateCallRequestCodec,
+    privateCallRequestFields,
+    readPrivateCall,
+} from './codec';
+export { privateCallGasLimit, privateCallIntrinsicGas, privateCallMinFee } from './gas';
+export { PRIVATE_CALL_MAX_GAS, PRIVATE_CALL_MAX_INPUT, PRIVATE_CALL_MAX_STEPS } from './limits';
+export type {
+    PrivateCallAuthorized,
+    PrivateCallRequest,
+    PrivateCallStep,
+    PrivateCallTerms,
+} from './types';

@@ -1,24 +1,14 @@
-import type { PrivateCallRequest } from '../types';
+import type { PrivateCallAuthorized } from '../types';
+import { privateCallRequestFields } from './private-call-request-fields';
 
-/**
- * The request with the runtime's field names: `key` renders the 32-byte keys and
- * `address` a step's 20-byte target; calldata stays bytes.
- */
+/** `privateCallRequestFields`, and the signature rendered by `bytes`. */
 export function privateCallFields<K, A>(
-    call: PrivateCallRequest,
-    key: (bytes: Uint8Array) => K,
+    call: PrivateCallAuthorized,
+    bytes: (bytes: Uint8Array) => K,
     address: (hex: string) => A
 ) {
     return {
-        deadline: call.deadline,
-        gas_limit: call.gasLimit,
-        steps: call.steps.map((step) => ({
-            target: address(step.target.toLowerCase()),
-            input: step.input,
-            value: step.value,
-        })),
-        min_return: call.minReturn,
-        owner_pk: key(call.ownerPk),
-        blinding: key(call.blinding),
+        request: privateCallRequestFields(call.request, bytes, address),
+        signature: bytes(call.signature),
     };
 }

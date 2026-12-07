@@ -7,6 +7,71 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-04
+
+For runtime spec 26 (transaction version 9). A private call no longer runs from one
+executor every call shares: it runs from a call account, an EOA the wallet derives for
+it, whose key signs the call for one spend.
+
+### Security
+
+- **A private call's steps run from the caller's own account.** Under spec 25 every
+  call ran from `H160("orbinum/private-call")`, so anyone with a note could act as that
+  address: use a role, allowance or position a contract granted it, or take what an
+  earlier call left with it. Each call now names its `account` and carries the
+  account's secp256k1 signature over `privateCallAuthDigest`, which binds the chain
+  (genesis hash), the spend (its nullifier) and every field of the request. The runtime
+  refuses a call whose signature does not recover `account`, before verifying the proof.
+
+### Added
+
+- `PrivateCallAuthorized { request, signature }`: what `BoundAction::PrivateCall` holds
+  now. `signature` is `r ‖ s ‖ v`, 65 bytes, low `s` and `v` the raw recovery id.
+- `privateCallAuthDigest(genesisHash, nullifier, request)`:
+  `keccak256(0x19 ‖ 0x00 ‖ PRIVATE_CALL_AUTH_VALIDATOR ‖ genesis_hash ‖ nullifier ‖
+  blake2_256(SCALE(request)))`, an EIP-191 version-0 message, matching the runtime's
+  vector (`the_signed_digest_is_what_clients_sign`).
+- `signPrivateCall(secretKey, genesisHash, nullifier, request)`: the request signed by
+  its account's key (RFC 6979, so deterministic), as `PrivateCallAuthorized`; throws
+  when the key is not `request.account`'s.
+- `callAccountAddress(secretKey)`: the EVM address of a call account's key.
+- `PRIVATE_CALL_AUTH_VALIDATOR`: the 20-byte tag `orbinum/private-call` the digest names.
+- `assertPrivateCallAuthorized(call, where, amount?)`: `assertPrivateCallRequest` and a
+  65-byte signature; `assertBoundAction` runs it for a private call.
+- `privateCallRequestCodec` and `privateCallRequestFields`: the request alone, as the
+  digest hashes it.
+- `PrivateCallOutcome.account`: the call account `PrivateCall.Executed` names.
+- `orbinum_privateCall`: an optional `account` param reuses a call account of the
+  wallet's, with a `minReturn` of at least 1 (such a call must mint, or the wallet cannot
+  recover its output key), and the receipt names the `account` the steps ran from.
+
+### Changed
+
+- **`MIN_SPEC_VERSION` is 26**: a private call this SDK signs is one only spec 26
+  decodes, and `OrbinumClient.connect` refuses older runtimes.
+- `BoundAction`'s `PrivateCall` is variant 2 and holds a `PrivateCallAuthorized`.
+  Variant 1 is retired: an old encoding fails to decode instead of meaning something
+  else.
+- `PrivateCallRequest` gains `account` (`0x`, 20 bytes), its first field on the wire;
+  `assertPrivateCallRequest` checks it.
+- `simulatePrivateCall(evm, account, steps, amount)` and
+  `estimatePrivateCallGas(evm, account, steps, amount)` call from the call account,
+  holding its balance at the latest block and `amount` on top, as the spend leaves it.
+- `EVENT_FIELDS` read from spec 26: `PrivateCall.Executed` starts with `account`.
+- **`privateCallOutcome(events, account, extrinsic?)` takes the call account** and reads
+  only its `PrivateCall.Executed`: a block may run other private calls, and the first one
+  among its events need not be the caller's. A reused account may run twice in one
+  block: `extrinsic`, the call's index in its block, keeps only that extrinsic's events.
+- `PRIVATE_CALL_MAX_GAS` is 16 777 216, an Ethereum transaction's most gas (EIP-7825):
+  spec 26 caps a call there, below a quarter of a block's.
+- The `ed25519_text_vectors.json` fixture follows the runtime's spec 26 and
+  transaction version 9.
+
+### Removed
+
+- `PRIVATE_CALL_EXECUTOR` and `PRIVATE_CALL_EXECUTOR_ACCOUNT_ID`: there is no shared
+  executor. A call's recipient is its account's id, `evmToMappedAccountHex(account)`.
+
 ## [0.23.0] - 2026-11-30
 
 ### Added

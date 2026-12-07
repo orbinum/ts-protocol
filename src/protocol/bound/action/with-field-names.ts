@@ -4,8 +4,8 @@ import type { BoundAction } from './bound-action';
 import { checkBoundAction } from './check-bound-action';
 
 /**
- * The action checked and with the runtime's field names: `key` renders the 32-byte
- * keys and `address` a private call step's 20-byte target.
+ * The action checked and with the runtime's field names: `key` renders the fixed-size
+ * byte arrays (keys, a signature) and `address` the 20-byte addresses of a private call.
  */
 export function withFieldNames<K, A>(
     action: BoundAction,

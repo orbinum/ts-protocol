@@ -238,21 +238,25 @@ describe('ShieldedPoolModule.boundSpend', () => {
             action: {
                 type: 'PrivateCall' as const,
                 value: {
-                    deadline: 9,
-                    gasLimit: 21_000n,
-                    steps: [
-                        { target: '0x' + 'aa'.repeat(20), input: new Uint8Array(), value: 10n },
-                    ],
-                    minReturn: 0n,
-                    ownerPk: key(1),
-                    blinding: key(2),
+                    request: {
+                        account: '0x' + 'cc'.repeat(20),
+                        deadline: 9,
+                        gasLimit: 21_000n,
+                        steps: [
+                            { target: '0x' + 'aa'.repeat(20), input: new Uint8Array(), value: 10n },
+                        ],
+                        minReturn: 0n,
+                        ownerPk: key(1),
+                        blinding: key(2),
+                    },
+                    signature: new Uint8Array(65),
                 },
             },
         };
         const client = bareTxClient('bound_spend');
         const mod = new ShieldedPoolModule(client);
         expect((await mod.boundSpend(call)).ok).toBe(true);
-        expect(client._txEntry.mock.calls[0]![0].action.value.gas_limit).toBe(21_000n);
+        expect(client._txEntry.mock.calls[0]![0].action.value.request.gas_limit).toBe(21_000n);
         await expect(mod.boundSpend({ ...call, assetId: 1 })).rejects.toThrow(/assetId/);
         await expect(mod.boundSpend({ ...call, amount: 9n })).rejects.toThrow(/more than/);
     });

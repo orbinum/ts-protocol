@@ -1,13 +1,8 @@
-import { Bytes, Struct, Vector, u128, u32, u64 } from '@polkadot-api/substrate-bindings';
+import { Bytes, Struct } from '@polkadot-api/substrate-bindings';
+import { privateCallRequestCodec } from './private-call-request-codec';
 
-const key32 = Bytes(32);
-
-/** The SCALE codec of the runtime's `evm::private_call::Request`. */
+/** The SCALE codec of the runtime's `evm::private_call::Authorized`, what `BoundAction::PrivateCall` holds. */
 export const privateCallCodec = Struct({
-    deadline: u32,
-    gas_limit: u64,
-    steps: Vector(Struct({ target: Bytes(20), input: Bytes(), value: u128 })),
-    min_return: u128,
-    owner_pk: key32,
-    blinding: key32,
+    request: privateCallRequestCodec,
+    signature: Bytes(65),
 });

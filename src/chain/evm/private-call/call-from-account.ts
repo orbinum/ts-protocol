@@ -1,27 +1,29 @@
 import { toHex } from '../../../foundation';
-import { PRIVATE_CALL_EXECUTOR } from '../../../protocol';
 import type { PrivateCallStep } from '../../../protocol';
 import type { RpcRequester } from '../../rpc';
 
 const quantity = (n: bigint) => '0x' + n.toString(16);
 
 /**
- * `step` as an `eth_call` from the executor holding `amount` (a state override, since
- * the executor holds nothing between calls), at the latest block, with `gas` if given.
+ * `step` as an `eth_call` from `account` holding `balance` (a state override: the
+ * account holds what the spend pays it on top of its own), at the latest block, with
+ * `gas` if given.
  */
-export function callFromExecutor(
+export function callFromAccount(
     evm: RpcRequester,
+    account: string,
     step: PrivateCallStep,
-    amount: bigint,
+    balance: bigint,
     gas?: bigint
 ): Promise<string> {
+    const from = account.toLowerCase();
     const tx = {
-        from: PRIVATE_CALL_EXECUTOR,
+        from,
         to: step.target,
         data: toHex(step.input),
         value: quantity(step.value),
         ...(gas !== undefined && { gas: quantity(gas) }),
     };
-    const override = { [PRIVATE_CALL_EXECUTOR]: { balance: quantity(amount) } };
+    const override = { [from]: { balance: quantity(balance) } };
     return evm.request<string>('eth_call', [tx, 'latest', override]);
 }

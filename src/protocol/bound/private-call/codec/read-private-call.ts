@@ -1,28 +1,11 @@
-import { toHex } from '../../../../foundation/encoding';
-import { readAmount, readBytes, readInteger, readStruct } from '../../fields';
-import type { PrivateCallRequest, PrivateCallStep } from '../types';
+import { readBytes, readStruct } from '../../fields';
+import type { PrivateCallAuthorized } from '../types';
+import { readPrivateCallRequest } from './read-private-call-request';
 
-/** The request from its decoded form, or null; not checked. */
-export function readPrivateCall(raw: unknown): PrivateCallRequest | null {
+/** The authorized call from its decoded form, or null; not checked. */
+export function readPrivateCall(raw: unknown): PrivateCallAuthorized | null {
     const body = readStruct(raw);
-    const rawSteps = body['steps'];
-    if (!Array.isArray(rawSteps)) return null;
-    const steps: PrivateCallStep[] = [];
-    for (const rawStep of rawSteps) {
-        const s = readStruct(rawStep);
-        const target = readBytes(s['target'], 20);
-        const input = readBytes(s['input']);
-        const value = readAmount(s['value']);
-        if (!target || !input || value === null) return null;
-        steps.push({ target: toHex(target), input, value });
-    }
-    const gasLimit = readAmount(body['gas_limit']);
-    const minReturn = readAmount(body['min_return']);
-    const ownerPk = readBytes(body['owner_pk'], 32);
-    const blinding = readBytes(body['blinding'], 32);
-    const deadline = readInteger(body['deadline']);
-    if (gasLimit === null || minReturn === null || !ownerPk || !blinding || deadline === null) {
-        return null;
-    }
-    return { deadline, gasLimit, steps, minReturn, ownerPk, blinding };
+    const request = readPrivateCallRequest(body['request']);
+    const signature = readBytes(body['signature'], 65);
+    return request && signature && { request, signature };
 }

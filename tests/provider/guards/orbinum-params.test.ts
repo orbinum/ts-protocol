@@ -77,6 +77,11 @@ describe('isOrbinumPrivateCallParams', () => {
         ).toBe(false);
         expect(isOrbinumPrivateCallParams({ ...base, amount: '9' })).toBe(false);
         expect(isOrbinumPrivateCallParams({ ...base, amount: '0' })).toBe(false);
+        expect(isOrbinumPrivateCallParams({ ...base, account: EVM, minReturn: '1' })).toBe(true);
+        expect(isOrbinumPrivateCallParams({ ...base, account: EVM })).toBe(false);
+        expect(isOrbinumPrivateCallParams({ ...base, account: '0x12', minReturn: '1' })).toBe(
+            false
+        );
         const huge = { ...step, input: '0x' + '00'.repeat(16 * 1024 + 1) };
         expect(isOrbinumPrivateCallParams({ ...base, steps: [huge] })).toBe(false);
         expect(isOrbinumPrivateCallParams({ ...base, steps: [{ ...step, input: '0xabc' }] })).toBe(

@@ -8,7 +8,7 @@ import type { PrivateCallTerms } from '../types';
  * Throws on what the runtime refuses of a call's terms, before any proof is paid for:
  * its deadline, a gas limit between the steps' intrinsic gas and a quarter of a
  * block's, 1 to 8 steps to 20-byte targets with bounded calldata, and `minReturn`.
- * `amount`, when given, is what the spend pays the executor: the steps may send no
+ * `amount`, when given, is what the spend pays the call account: the steps may send no
  * more. Whether the deadline has passed, and the fee, the runtime checks on chain.
  */
 export function assertPrivateCallTerms(
